@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numeria | Obsidian Arcade</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="../../assets/game-shell.css"></head><body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.1</span></nav>
+<main id="game">
+  <header><small>THE ARITHMETIC OF POWER</small><h1>NUMERIA</h1><p>PROTOTYPE V0.1</p></header>
+  <div class="stats"><span>STAGE <b id="stage">1</b></span><span>SCORE <b id="score">0</b></span><span>BEST <b id="best">0</b></span></div>
+  <section class="arena">
+    <article class="fighter"><div class="portrait hero">Σ</div><strong>ARITHMANCER</strong><div class="meter"><i id="hpBar"></i></div><small id="hpText"></small><small id="shieldText"></small></article>
+    <span class="vs">VS</span>
+    <article class="fighter"><div class="portrait foe" id="enemyIcon">∅</div><strong id="enemyName"></strong><div class="meter"><i id="enemyBar"></i></div><small id="enemyText"></small><small id="enemyShield"></small></article>
+  </section>
+  <div class="intent" id="intent"></div>
+  <div class="target"><span>RESONANCE TARGET</span><b id="target">12</b><small>Match this result for +8 damage and +2 energy.</small></div>
+  <section class="panel">
+    <div class="eyebrow">01 / SELECT TWO NUMBER RUNES</div>
+    <div id="hand" class="hand"></div>
+    <div class="eyebrow">02 / CHOOSE AN OPERATOR</div>
+    <div id="operators" class="operators"></div>
+    <div id="equation" aria-live="polite">? + ? = ?</div>
+    <div class="eyebrow">03 / CHOOSE YOUR SPELL</div>
+    <div id="spells" class="spells"></div>
+    <div id="preview" aria-live="polite"></div>
+    <div class="actions"><button id="clear">CLEAR</button><button id="cast">CAST SPELL</button></div>
+  </section>
+  <section class="panel power"><div class="eyebrow">ULTIMATE ENERGY <b id="energyText"></b></div><div class="meter"><i id="energyBar"></i></div><button id="ultimate">∞ INFINITY BREAK</button></section>
+  <section class="panel log"><div class="eyebrow">COMBAT JOURNAL</div><div id="log" aria-live="polite"></div></section>
+  <details class="panel"><summary>Spellbook &amp; rules</summary><p>Select two separate rune tiles in order, then an operator and a spell. Only positive whole-number results from 1 to 256 are allowed; division must be exact and exponents are limited to 1–3. Used runes are replaced after casting.</p><p>Strike: prime bonus. Ward: even bonus. Mend: divisible-by-3 bonus. Charge: perfect-square bonus. Large results give diminishing returns. All spells gain resonance when their result equals the target.</p><p>Each cast uses a turn. Energy fills through casting and resonance. Infinity Break uses 12 energy and does not consume runes. Defeat enemies to progress; each victory restores 24 HP. Your best score is stored locally when supported.</p></details>
+  <button id="restart">NEW RUN</button>
+  <footer>EVERY NUMBER IS A POSSIBILITY.</footer>
+</main>
+<script src="script.js" defer></script></body></html>
