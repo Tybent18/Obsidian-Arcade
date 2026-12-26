@@ -174,24 +174,84 @@ The homepage sorts the registry alphabetically automatically. Favorites are scop
 
 [Open the interactive showcase gallery](https://tybent18.github.io/Obsidian-Arcade/showcase.html) · [Live guided interface tour](https://tybent18.github.io/Obsidian-Arcade/showcase.html#tour)
 
-The guided tour runs the real arcade in an embedded, isolated session. It demonstrates themes, layouts, search, developer mode, favorites and game navigation without requiring a video.
+The guided tour demonstrates themes, layouts, search, developer mode, favorites and game navigation. It runs independently of video uploads.
 
-| Showcase | Media file (available once uploaded) | Details |
-| --- | --- | --- |
-| Obsidian Arcade — Interface & Navigation | [MP4](demos/arcade-interface.mp4) | [Gallery](https://tybent18.github.io/Obsidian-Arcade/showcase.html) |
-| Obsidian Arcade — Complete Game Collection | [MP4](demos/arcade-collection.mp4) | [Gallery](https://tybent18.github.io/Obsidian-Arcade/showcase.html) |
-| Chainbound | [MP4](demos/chainbound.mp4) | [Game guide](#chainbound) |
-| Evolutia | [MP4](demos/evolutia.mp4) | [Game guide](#evolutia) |
-| Hive Protocol | [MP4](demos/hive-protocol.mp4) | [Game guide](#hive-protocol) |
-| Numeria | [MP4](demos/numeria.mp4) | [Game guide](#numeria) |
-| Paradox | [MP4](demos/paradox.mp4) | [Game guide](#paradox) |
-| Spinfinity | [MP4](demos/spinfinity.mp4) | [Game guide](#spinfinity) |
+### Arcade walkthrough and collection
 
-The six game videos are ordered alphabetically. The gallery checks media availability and displays an explicit pending state when files are absent. Optional animated README previews can be added from `demos/previews/` after media upload.
+- **Interface & Navigation:** [Interactive tour](https://tybent18.github.io/Obsidian-Arcade/showcase.html#tour). Recorded MP4 not yet published.
+- **Complete Game Collection:** compilation video not yet published.
+
+### Individual gameplay videos (A–Z)
+
+[Chainbound](#chainbound-demo) · [Evolutia](#evolutia-demo) · [Hive Protocol](#hive-protocol-demo) · [Numeria](#numeria-demo) · [Paradox](#paradox-demo) · [Spinfinity](#spinfinity-demo)
+
+The six gameplay videos have been produced. Inline playback requires uploading the actual MP4s through GitHub's Markdown editor; the repository currently does not contain those media files.
+
+#### Chainbound demo
+
+[Game guide](#chainbound) · [Game source](games/chainbound/)
+
+<!-- INSERT GITHUB VIDEO ATTACHMENT URL: chainbound.mp4. Leave the generated URL on its own line, with blank lines around it. -->
+
+*Video awaiting upload.*
+
+[Back to gameplay video index](#individual-gameplay-videos-az)
+
+#### Evolutia demo
+
+[Game guide](#evolutia) · [Game source](games/evolutia/)
+
+<!-- INSERT GITHUB VIDEO ATTACHMENT URL: evolutia.mp4. Leave the generated URL on its own line, with blank lines around it. -->
+
+*Video awaiting upload.*
+
+[Back to gameplay video index](#individual-gameplay-videos-az)
+
+#### Hive Protocol demo
+
+[Game guide](#hive-protocol) · [Game source](games/hive-protocol/)
+
+<!-- INSERT GITHUB VIDEO ATTACHMENT URL: hive-protocol.mp4. Leave the generated URL on its own line, with blank lines around it. -->
+
+*Video awaiting upload.*
+
+[Back to gameplay video index](#individual-gameplay-videos-az)
+
+#### Numeria demo
+
+[Game guide](#numeria) · [Game source](games/numeria/)
+
+<!-- INSERT GITHUB VIDEO ATTACHMENT URL: numeria.mp4. Leave the generated URL on its own line, with blank lines around it. -->
+
+*Video awaiting upload.*
+
+[Back to gameplay video index](#individual-gameplay-videos-az)
+
+#### Paradox demo
+
+[Game guide](#paradox) · [Game source](games/paradox/)
+
+<!-- INSERT GITHUB VIDEO ATTACHMENT URL: paradox.mp4. Leave the generated URL on its own line, with blank lines around it. -->
+
+*Video awaiting upload.*
+
+[Back to gameplay video index](#individual-gameplay-videos-az)
+
+#### Spinfinity demo
+
+[Game guide](#spinfinity) · [Game source](games/spinfinity/)
+
+<!-- INSERT GITHUB VIDEO ATTACHMENT URL: spinfinity.mp4. Leave the generated URL on its own line, with blank lines around it. -->
+
+*Video awaiting upload.*
+
+[Back to gameplay video index](#individual-gameplay-videos-az)
 
 ## Developer demos
 
-The arcade supports optional MP4 gameplay videos at `demos/<slug>.mp4` and two collection-level demos at `demos/arcade-interface.mp4` and `demos/arcade-collection.mp4`. See [demo instructions](demos/README.md). Watch buttons appear only when the video is available. Demo videos are not required for gameplay.
+To embed playable videos directly in this README, open the GitHub web editor, attach each MP4 under its matching demo heading, and leave the generated GitHub attachment URL on its own line. Remove the corresponding pending note once attached. Ordinary relative MP4 links do not guarantee inline playback.
+
+For playback on the arcade website as well, upload the same named MP4 files to `demos/`. The gallery and individual game cards automatically detect published files. See [media upload instructions](demos/README.md). The six original games remain playable without any videos.
 
 ## Roadmap
 
