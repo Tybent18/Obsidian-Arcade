@@ -1,8 +1,9 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
-const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
-const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
+const tourMode=new URLSearchParams(location.search).get('tour')==='1';
+const read=(key,fallback)=>{try{return tourMode?fallback:(JSON.parse(localStorage.getItem(key))??fallback);}catch{return fallback;}};
+const write=(key,value)=>{try{if(!tourMode)localStorage.setItem(key,JSON.stringify(value));}catch{}};
 const themes=['obsidian','cyber','retro','monolith'],layouts=['library','cabinet','showcase'],modes=['player','developer'];
 const valid=(v,options,fallback)=>options.includes(v)?v:fallback;
 const saved=read('obsidian-preferences-v2',{})||{};
@@ -13,7 +14,7 @@ let history=array(read('obsidian-history-v1',[])).filter(x=>x&&typeof x.slug==='
 let catalog=[],featuredSlug=(typeof saved.featured==='string'?saved.featured:'paradox'),demoState=new Map(),demoChecks=new Map();
 const repo='https://github.com/Tybent18/Obsidian-Arcade';
 const detailSlug=new URLSearchParams(location.search).get('game');
-const detailHref=g=>'./index.html?game='+encodeURIComponent(g.slug);
+const detailHref=g=>'./index.html?game='+encodeURIComponent(g.slug)+(tourMode?'&tour=1':'');
 function anchor(text,url,cls){const a=node('a',cls,text);a.href=url;return a;}
 function button(text,cls,action){const b=node('button',cls,text);b.type='button';b.onclick=action;return b;}
 function bySlug(slug){return catalog.find(g=>g.slug===slug);}

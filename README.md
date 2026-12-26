@@ -129,6 +129,8 @@ Architecture: a static catalog separated from isolated game implementations. Eac
 ```text
 Obsidian-Arcade/
 ├── index.html              # A–Z catalog
+├── showcase.html           # Video gallery and live guided tour
+├── showcases.json          # Media registry
 ├── games.json              # Game registry
 ├── assets/                 # Arcade UI, shared navigation, original covers
 │   └── covers/             # Game-specific SVG illustrations
@@ -168,9 +170,28 @@ In this repository, open **Settings → Pages → Build and deployment**, select
 
 The homepage sorts the registry alphabetically automatically. Favorites are scoped to the browser and use stable game slugs.
 
+## Showcase gallery
+
+[Open the interactive showcase gallery](https://tybent18.github.io/Obsidian-Arcade/showcase.html) · [Live guided interface tour](https://tybent18.github.io/Obsidian-Arcade/showcase.html#tour)
+
+The guided tour runs the real arcade in an embedded, isolated session. It demonstrates themes, layouts, search, developer mode, favorites and game navigation without requiring a video.
+
+| Showcase | Media file (available once uploaded) | Details |
+| --- | --- | --- |
+| Obsidian Arcade — Interface & Navigation | [MP4](demos/arcade-interface.mp4) | [Gallery](https://tybent18.github.io/Obsidian-Arcade/showcase.html) |
+| Obsidian Arcade — Complete Game Collection | [MP4](demos/arcade-collection.mp4) | [Gallery](https://tybent18.github.io/Obsidian-Arcade/showcase.html) |
+| Chainbound | [MP4](demos/chainbound.mp4) | [Game guide](#chainbound) |
+| Evolutia | [MP4](demos/evolutia.mp4) | [Game guide](#evolutia) |
+| Hive Protocol | [MP4](demos/hive-protocol.mp4) | [Game guide](#hive-protocol) |
+| Numeria | [MP4](demos/numeria.mp4) | [Game guide](#numeria) |
+| Paradox | [MP4](demos/paradox.mp4) | [Game guide](#paradox) |
+| Spinfinity | [MP4](demos/spinfinity.mp4) | [Game guide](#spinfinity) |
+
+The six game videos are ordered alphabetically. The gallery checks media availability and displays an explicit pending state when files are absent. Optional animated README previews can be added from `demos/previews/` after media upload.
+
 ## Developer demos
 
-The arcade supports optional MP4 gameplay videos at `demos/<slug>.mp4`. See [demo instructions](demos/README.md). Watch buttons appear only when the video is available. Demo videos are not required for gameplay.
+The arcade supports optional MP4 gameplay videos at `demos/<slug>.mp4` and two collection-level demos at `demos/arcade-interface.mp4` and `demos/arcade-collection.mp4`. See [demo instructions](demos/README.md). Watch buttons appear only when the video is available. Demo videos are not required for gameplay.
 
 ## Roadmap
 
