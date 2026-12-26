@@ -12,14 +12,27 @@ All titles are listed alphabetically. Jump directly to a game, browse its implem
 
 | Game | Genre | Computational focus | Links |
 | --- | --- | --- | --- |
-| [Chainbound](#chainbound) | Elemental puzzle RPG | Grid adjacency, combo multipliers, gravity refill, guaranteed available moves, character abilities. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/chainbound/index.html) · [Source](games/chainbound/) · [SoloLearn](https://sololearn.com/compiler-playground/WYKF2q0cPd9c/) |
-| [Evolutia](#evolutia) | Adaptive creature RPG | Deterministic trait accumulation, branching and hybrid evolution, dynamic SVG art. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/evolutia/index.html) · [Source](games/evolutia/) · [SoloLearn](https://sololearn.com/compiler-playground/Wsooo2d97mX5/) |
-| [Hive Protocol](#hive-protocol) | Autonomous colony simulator | Multi-agent behaviors, shared resource discovery, pheromone grid with exponential decay, adaptive rival policy. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/hive-protocol/index.html) · [Source](games/hive-protocol/) · [SoloLearn](https://sololearn.com/compiler-playground/WX9dTJZldV6s/) |
-| [Numeria](#numeria) | Mathematical combat RPG | Integer arithmetic validation, primality and divisibility, achievable target enumeration, local best score. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/numeria/index.html) · [Source](games/numeria/) · [SoloLearn](https://sololearn.com/compiler-playground/WfVL4ty67jrj/) |
-| [Paradox](#paradox) | Gravity puzzle | Deterministic state transitions, breadth-first search, bitmask collectibles, snapshot rewind and cycle detection. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/paradox/index.html) · [Source](games/paradox/) · [SoloLearn](https://sololearn.com/compiler-playground/WEQoyMiKj12B/) |
-| [Spinfinity](#spinfinity) | Spinning-top battle simulator | Vector movement, inverse-mass collision impulses, exponential friction, stamina and Canvas particles. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/spinfinity/index.html) · [Source](games/spinfinity/) · [SoloLearn](https://sololearn.com/compiler-playground/Wsk4FGwXqThV/) |
+| [Chainbound](#chainbound) | Elemental puzzle RPG | Grid adjacency, combo multipliers, gravity refill, guaranteed available moves, character abilities. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/chainbound/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=chainbound) · [Source](games/chainbound/) · [SoloLearn](https://sololearn.com/compiler-playground/WYKF2q0cPd9c/) |
+| [Evolutia](#evolutia) | Adaptive creature RPG | Deterministic trait accumulation, branching and hybrid evolution, dynamic SVG art. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/evolutia/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=evolutia) · [Source](games/evolutia/) · [SoloLearn](https://sololearn.com/compiler-playground/Wsooo2d97mX5/) |
+| [Hive Protocol](#hive-protocol) | Autonomous colony simulator | Multi-agent behaviors, shared resource discovery, pheromone grid with exponential decay, adaptive rival policy. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/hive-protocol/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=hive-protocol) · [Source](games/hive-protocol/) · [SoloLearn](https://sololearn.com/compiler-playground/WX9dTJZldV6s/) |
+| [Numeria](#numeria) | Mathematical combat RPG | Integer arithmetic validation, primality and divisibility, achievable target enumeration, local best score. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/numeria/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=numeria) · [Source](games/numeria/) · [SoloLearn](https://sololearn.com/compiler-playground/WfVL4ty67jrj/) |
+| [Paradox](#paradox) | Gravity puzzle | Deterministic state transitions, breadth-first search, bitmask collectibles, snapshot rewind and cycle detection. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/paradox/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=paradox) · [Source](games/paradox/) · [SoloLearn](https://sololearn.com/compiler-playground/WEQoyMiKj12B/) |
+| [Spinfinity](#spinfinity) | Spinning-top battle simulator | Vector movement, inverse-mass collision impulses, exponential friction, stamina and Canvas particles. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/spinfinity/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=spinfinity) · [Source](games/spinfinity/) · [SoloLearn](https://sololearn.com/compiler-playground/Wsk4FGwXqThV/) |
 
 ## For players
+
+### Customize the arcade
+
+- **Themes:** Obsidian Elite (default), Cyber Nexus, Retro Genesis and Monolith.
+- **Layouts:** Showcase (default), Library and Cabinets. The game selection stays alphabetical in all layouts; a separate featured panel can highlight any game.
+- **Experience:** Player mode emphasizes gameplay; Developer mode adds technical notes and source links to the catalog. Every game also has a shareable Details view with controls and engineering notes.
+- **Personal library:** Favorites, recent launches and five local achievement milestones. These do not represent in-game saves or wins.
+- **Surprise me:** Launch a random game from the active filters.
+- **Audio:** Optional original synthesized ambient tones. Audio is off at each page load and requires an explicit click; it pauses when the tab is hidden or a trailer is playing.
+- **Covers:** Original game-specific SVG illustrations with reduced-motion-aware hover effects. These are abstract covers, not gameplay screenshots.
+
+Theme, layout, experience and manually selected featured game preferences persist locally. Demo buttons appear only for published MP4 files.
+
 
 Open the arcade, search or filter the A–Z catalog, and choose a game. Games are designed for modern desktop and mobile browsers. Favorites are stored in your browser; Numeria also stores a local best score. Other progress is generally session-based. These are prototypes: balance, content and accessibility will continue to evolve.
 
@@ -35,7 +48,7 @@ Connect matching elements to cast attacks, shields, healing and ultimates.
 
 **Engineering focus:** Grid adjacency, combo multipliers, gravity refill, guaranteed available moves, character abilities.
 
-[Play](https://tybent18.github.io/Obsidian-Arcade/games/chainbound/index.html) · [HTML](games/chainbound/index.html) · [CSS](games/chainbound/style.css) · [JavaScript](games/chainbound/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/WYKF2q0cPd9c/) · [Back to game index](#game-index)
+[Play](https://tybent18.github.io/Obsidian-Arcade/games/chainbound/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=chainbound) · [HTML](games/chainbound/index.html) · [CSS](games/chainbound/style.css) · [JavaScript](games/chainbound/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/WYKF2q0cPd9c/) · [Back to game index](#game-index)
 
 ### Evolutia
 
@@ -47,7 +60,7 @@ Train, explore and battle to evolve a creature through behavioral imprints.
 
 **Engineering focus:** Deterministic trait accumulation, branching and hybrid evolution, dynamic SVG art.
 
-[Play](https://tybent18.github.io/Obsidian-Arcade/games/evolutia/index.html) · [HTML](games/evolutia/index.html) · [CSS](games/evolutia/style.css) · [JavaScript](games/evolutia/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/Wsooo2d97mX5/) · [Back to game index](#game-index)
+[Play](https://tybent18.github.io/Obsidian-Arcade/games/evolutia/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=evolutia) · [HTML](games/evolutia/index.html) · [CSS](games/evolutia/style.css) · [JavaScript](games/evolutia/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/Wsooo2d97mX5/) · [Back to game index](#game-index)
 
 ### Hive Protocol
 
@@ -59,7 +72,7 @@ Guide autonomous agents using high-level directives instead of individual comman
 
 **Engineering focus:** Multi-agent behaviors, shared resource discovery, pheromone grid with exponential decay, adaptive rival policy.
 
-[Play](https://tybent18.github.io/Obsidian-Arcade/games/hive-protocol/index.html) · [HTML](games/hive-protocol/index.html) · [CSS](games/hive-protocol/style.css) · [JavaScript](games/hive-protocol/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/WX9dTJZldV6s/) · [Back to game index](#game-index)
+[Play](https://tybent18.github.io/Obsidian-Arcade/games/hive-protocol/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=hive-protocol) · [HTML](games/hive-protocol/index.html) · [CSS](games/hive-protocol/style.css) · [JavaScript](games/hive-protocol/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/WX9dTJZldV6s/) · [Back to game index](#game-index)
 
 ### Numeria
 
@@ -71,7 +84,7 @@ Construct equations and exploit numerical properties to cast strategic spells.
 
 **Engineering focus:** Integer arithmetic validation, primality and divisibility, achievable target enumeration, local best score.
 
-[Play](https://tybent18.github.io/Obsidian-Arcade/games/numeria/index.html) · [HTML](games/numeria/index.html) · [CSS](games/numeria/style.css) · [JavaScript](games/numeria/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/WfVL4ty67jrj/) · [Back to game index](#game-index)
+[Play](https://tybent18.github.io/Obsidian-Arcade/games/numeria/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=numeria) · [HTML](games/numeria/index.html) · [CSS](games/numeria/style.css) · [JavaScript](games/numeria/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/WfVL4ty67jrj/) · [Back to game index](#game-index)
 
 ### Paradox
 
@@ -83,7 +96,7 @@ Shift gravity, collect shards, traverse portals and escape nine realities.
 
 **Engineering focus:** Deterministic state transitions, breadth-first search, bitmask collectibles, snapshot rewind and cycle detection.
 
-[Play](https://tybent18.github.io/Obsidian-Arcade/games/paradox/index.html) · [HTML](games/paradox/index.html) · [CSS](games/paradox/style.css) · [JavaScript](games/paradox/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/WEQoyMiKj12B/) · [Back to game index](#game-index)
+[Play](https://tybent18.github.io/Obsidian-Arcade/games/paradox/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=paradox) · [HTML](games/paradox/index.html) · [CSS](games/paradox/style.css) · [JavaScript](games/paradox/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/WEQoyMiKj12B/) · [Back to game index](#game-index)
 
 ### Spinfinity
 
@@ -95,7 +108,7 @@ Battle spinning tops using directional dashes, collision physics and charged abi
 
 **Engineering focus:** Vector movement, inverse-mass collision impulses, exponential friction, stamina and Canvas particles.
 
-[Play](https://tybent18.github.io/Obsidian-Arcade/games/spinfinity/index.html) · [HTML](games/spinfinity/index.html) · [CSS](games/spinfinity/style.css) · [JavaScript](games/spinfinity/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/Wsk4FGwXqThV/) · [Back to game index](#game-index)
+[Play](https://tybent18.github.io/Obsidian-Arcade/games/spinfinity/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=spinfinity) · [HTML](games/spinfinity/index.html) · [CSS](games/spinfinity/style.css) · [JavaScript](games/spinfinity/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/Wsk4FGwXqThV/) · [Back to game index](#game-index)
 
 
 ## For recruiters
@@ -117,7 +130,8 @@ Architecture: a static catalog separated from isolated game implementations. Eac
 Obsidian-Arcade/
 ├── index.html              # A–Z catalog
 ├── games.json              # Game registry
-├── assets/                 # Arcade UI and shared navigation
+├── assets/                 # Arcade UI, shared navigation, original covers
+│   └── covers/             # Game-specific SVG illustrations
 ├── demos/                  # Optional MP4 gameplay showcase files
 ├── games/
 │   ├── chainbound/
@@ -147,7 +161,7 @@ In this repository, open **Settings → Pages → Build and deployment**, select
 ## Add a game
 
 1. Create `games/your-game/index.html`, `style.css` and `script.js`.
-2. Add an object to `games.json` following an existing record, with unique slug, title, category, description, controls, technical notes, version, path and original link. Optional `demo` points to a local MP4.
+2. Add an object to `games.json` following an existing record, with unique slug, title, category, description, controls, technical notes, version, path and original link. Optional `demo` points to a local MP4, `cover` to a local SVG/image, and `tagline` and `hook` provide additional card copy. Missing covers use the game icon.
 3. Link the shared navigation stylesheet and add a return link to the arcade.
 4. Run `node scripts/validate.mjs`, test the game in a browser, then commit and push.
 5. Add the new game to this README's alphabetical index and guide section.
@@ -161,7 +175,7 @@ The arcade supports optional MP4 gameplay videos at `demos/<slug>.mp4`. See [dem
 ## Roadmap
 
 - Additional games and content updates.
-- Per-game persistence where appropriate, achievement tracking and an optional shared score interface.
+- Per-game persistence where appropriate and an optional shared score interface. Arcade-local launch milestones are already implemented.
 - Accessibility improvements and automated browser-level regression tests.
 - Privacy-conscious analytics and commercial-hosting evaluation before any monetization.
 

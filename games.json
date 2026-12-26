@@ -12,7 +12,10 @@
     "version": "0.1",
     "path": "games/chainbound/index.html",
     "demo": "demos/chainbound.mp4",
-    "original": "https://sololearn.com/compiler-playground/WYKF2q0cPd9c/"
+    "original": "https://sololearn.com/compiler-playground/WYKF2q0cPd9c/",
+    "cover": "assets/covers/chainbound.svg",
+    "tagline": "ELEMENTAL WARFARE",
+    "hook": "Link the elements. Unleash the chain."
   },
   {
     "title": "Evolutia",
@@ -27,7 +30,10 @@
     "version": "0.1",
     "path": "games/evolutia/index.html",
     "demo": "demos/evolutia.mp4",
-    "original": "https://sololearn.com/compiler-playground/Wsooo2d97mX5/"
+    "original": "https://sololearn.com/compiler-playground/Wsooo2d97mX5/",
+    "cover": "assets/covers/evolutia.svg",
+    "tagline": "EVOLUTION THROUGH EXPERIENCE",
+    "hook": "Every action leaves an imprint."
   },
   {
     "title": "Hive Protocol",
@@ -42,7 +48,10 @@
     "version": "0.1",
     "path": "games/hive-protocol/index.html",
     "demo": "demos/hive-protocol.mp4",
-    "original": "https://sololearn.com/compiler-playground/WX9dTJZldV6s/"
+    "original": "https://sololearn.com/compiler-playground/WX9dTJZldV6s/",
+    "cover": "assets/covers/hive-protocol.svg",
+    "tagline": "AUTONOMOUS COLONY SIMULATOR",
+    "hook": "Guide the swarm. Never control it."
   },
   {
     "title": "Numeria",
@@ -57,7 +66,10 @@
     "version": "0.1",
     "path": "games/numeria/index.html",
     "demo": "demos/numeria.mp4",
-    "original": "https://sololearn.com/compiler-playground/WfVL4ty67jrj/"
+    "original": "https://sololearn.com/compiler-playground/WfVL4ty67jrj/",
+    "cover": "assets/covers/numeria.svg",
+    "tagline": "THE ARITHMETIC OF POWER",
+    "hook": "Every number is a possibility."
   },
   {
     "title": "Paradox",
@@ -72,7 +84,10 @@
     "version": "0.1",
     "path": "games/paradox/index.html",
     "demo": "demos/paradox.mp4",
-    "original": "https://sololearn.com/compiler-playground/WEQoyMiKj12B/"
+    "original": "https://sololearn.com/compiler-playground/WEQoyMiKj12B/",
+    "cover": "assets/covers/paradox.svg",
+    "tagline": "REALITY IS A SUGGESTION",
+    "hook": "Shift gravity. Rewrite the rules."
   },
   {
     "title": "Spinfinity",
@@ -87,6 +102,9 @@
     "version": "0.1",
     "path": "games/spinfinity/index.html",
     "demo": "demos/spinfinity.mp4",
-    "original": "https://sololearn.com/compiler-playground/Wsk4FGwXqThV/"
+    "original": "https://sololearn.com/compiler-playground/Wsk4FGwXqThV/",
+    "cover": "assets/covers/spinfinity.svg",
+    "tagline": "THE PHYSICS OF POWER",
+    "hook": "Momentum meets mastery."
   }
 ]
