@@ -3,7 +3,7 @@
 const CENTER=180, SIZE=360, clamp=C.clamp;
 const unit=(x,y)=>{const d=Math.hypot(x,y);return d>1e-8?[x/d,y/d]:[1,0];};
 const capSpeed=(t,max)=>{const v=Math.hypot(t.vx,t.vy);if(v>max){t.vx*=max/v;t.vy*=max/v;}};
-function top(x,y,b,side){return {x,y,vx:0,vy:0,r:14,hp:100,lock:100,angle:0,b,side,guard:0,power:0,powerMult:1,leap:0,leapPower:0,ringOut:false,rimCD:0,dashCD:0,aero:0,functionTime:0,functionCD:0};}
+function top(x,y,b,side){return {x,y,vx:0,vy:0,r:14,hp:100,lock:100,angle:0,b,side,guard:0,power:0,powerMult:1,leap:0,leapPower:0,ringOut:false,rimCD:0,dashCD:0,aero:0,functionTime:0,functionCD:0,weak:0,slow:0,exposed:0,lastAction:'',actionTime:0};}
 function make({player=C.build('attack'),rival=C.build('defense'),arena='nexus',mode='duel',stage=1}={}){
  const difficulty=clamp(stage,1,80),r={...rival};
  if(mode==='duel'||mode==='exhibition'){
@@ -11,7 +11,7 @@ function make({player=C.build('attack'),rival=C.build('defense'),arena='nexus',m
   r.atk*=(1-.18*introductory)*(1+Math.min(1.35,(difficulty-1)*.039));r.drain=Math.max(.75,r.drain*(.98+.17*introductory-Math.min(.30,(difficulty-1)*.006)));r.lock*=(1-.09*introductory)*(1+Math.min(.62,(difficulty-1)*.014));
   r.dash*=1+Math.min(.17,(difficulty-1)*.005);
  }
- return {p:top(96,180,player,'player'),e:top(264,180,r,'rival'),mode,stage:difficulty,arena:C.arenas[arena]||C.arenas.nexus,state:'ready',result:null,reason:'',energy:0,burstCD:0,rawCD:0,darkUsed:false,hitCD:0,aiCD:1.7,time:0,lastHit:0,events:[],stats:{hits:0,peak:0,dashes:0,abilities:0,functions:0,damage:0}};
+ return {p:top(96,180,player,'player'),e:top(264,180,r,'rival'),mode,stage:difficulty,arena:C.arenas[arena]||C.arenas.nexus,state:'ready',result:null,reason:'',energy:0,burstCD:0,rawCD:0,darkUsed:false,aiMoves:{energy:0,burstCD:0,rawCD:0,darkUsed:false},aiThinkCD:1.7,hitCD:0,aiCD:1.7,time:0,lastHit:0,events:[],stats:{hits:0,peak:0,dashes:0,abilities:0,functions:0,damage:0}};
 }
 function emit(s,type,more={}){s.events.push({type,...more});if(s.events.length>100)s.events.splice(0,s.events.length-100);}
 function start(s,dx=1,dy=-.15,strength=220){
@@ -23,29 +23,42 @@ function start(s,dx=1,dy=-.15,strength=220){
 function dash(s,dx,dy){
  const p=s.p;if(s.state!=='battle'||p.dashCD>0||p.hp<=4||p.leap>0)return false;
  const wings=active(p,'wings'),[x,y]=unit(dx,dy),cost=wings?2:3;
- p.vx=x*p.b.dash*(wings?1.16:1);p.vy=y*p.b.dash*(wings?1.16:1);p.hp-=cost;p.dashCD=p.b.dashCooldown;p.aero=wings?.85:0;
+ p.vx=x*effectiveStats(p).dash;p.vy=y*effectiveStats(p).dash;p.hp-=cost;p.dashCD=p.b.dashCooldown;p.aero=wings?.85:0;
  s.stats.dashes++;emit(s,'dash',{x:p.x,y:p.y,color:p.b.color,message:'Dash −'+cost+' spin'});return true;
 }
 function active(t,id){return t.b.function===id&&t.functionTime>0;}
-function functionPart(s){const part=C.items.function[s.p.b.function];return part?.cost?part:null;}
-function canUseFunction(s){
- const part=functionPart(s),p=s.p;
- return s.state==='battle'&&p.leap<=0&&!!part&&p.functionCD<=0&&p.hp>part.cost;
+function actor(s,side='player'){return side==='rival'?s.e:s.p;}
+function moveState(s,side='player'){return side==='rival'?s.aiMoves:s;}
+const weakness=t=>t.weak>0?.82:1,slowFactor=t=>t.slow>0?.75:1;
+const incoming=t=>t.b.guard*(t.guard>0?.36:1)*(t.exposed>0?1.2:1);
+const lockFactor=t=>(t.guard>0?.42:1)*(active(t,'shield')?.28:1);
+function effectiveStats(t){
+ return {...t.b,atk:t.b.atk*weakness(t)*(t.power>0?t.powerMult:1)*(active(t,'horns')?1.45:1),
+  dash:t.b.dash*slowFactor(t)*(active(t,'wings')?1.16:1),guard:incoming(t),drain:t.b.drain*(active(t,'gyro')?.4:1),lock:t.b.lock/lockFactor(t)};
 }
-function useFunction(s){
- if(!canUseFunction(s))return false;
- const p=s.p,part=functionPart(s),id=p.b.function;
- p.hp-=part.cost;p.functionTime=part.duration;p.functionCD=part.cooldown;s.stats.functions++;
+function debuff(s,target,key,duration,label){
+ const entering=target[key]<=0;target[key]=Math.max(target[key],duration);
+ if(entering)emit(s,'debuff',{side:target.side,key,message:(target.side==='player'?'Your top':'Rival')+' · '+label});
+}
+function functionPart(s,side='player'){const part=C.items.function[actor(s,side).b.function];return part?.cost?part:null;}
+function canUseFunction(s,side='player'){
+ const part=functionPart(s,side),p=actor(s,side);
+ return s.state==='battle'&&(side!=='rival'||s.mode!=='training')&&p.leap<=0&&!!part&&p.functionCD<=0&&p.hp>part.cost;
+}
+function useFunction(s,side='player'){
+ if(!canUseFunction(s,side))return false;
+ const p=actor(s,side),part=functionPart(s,side),id=p.b.function;
+ p.hp-=part.cost;p.functionTime=part.duration;p.functionCD=part.cooldown;p.lastAction='function';p.actionTime=1.5;if(side==='player')s.stats.functions++;
  if(id==='gyro'||id==='springs'){const braking=id==='springs'?.55:.72;p.vx*=braking;p.vy*=braking;}
- emit(s,'function',{id,x:p.x,y:p.y,color:part.color,message:'SPECIAL FUNCTION · '+part.name+' · −'+part.cost+' stamina'});
+ emit(s,'function',{id,side,x:p.x,y:p.y,color:part.color,message:(side==='rival'?'RIVAL · ':'')+'SPECIAL FUNCTION · '+part.name+' · −'+part.cost+' stamina'});
  return true;
 }
-function modifyLock(t,amount){const block=(t.guard>0?.42:1)*(active(t,'shield')?.28:1);t.lock-=Math.max(0,amount*block/Math.max(.4,t.b.lock));}
-function damage(s,target,amount,lock=0){const actual=Math.max(0,amount*target.b.guard*(target.guard>0?.36:1));target.hp-=actual;modifyLock(target,lock);return actual;}
+function modifyLock(t,amount){t.lock-=Math.max(0,amount*lockFactor(t)/Math.max(.4,t.b.lock));}
+function damage(s,target,amount,lock=0){const actual=Math.max(0,amount*incoming(target));target.hp-=actual;modifyLock(target,lock);return actual;}
 function impulse(s,target,source,power){const [nx,ny]=unit(target.x-source.x,target.y-source.y);const shock=power/Math.sqrt(target.b.mass)*(target.guard>0?.6:1)*(active(target,'springs')?.55:1);target.vx+=nx*shock;target.vy+=ny*shock;capSpeed(target,410);}
 function radial(s,source,target,mult,range,kind){
  const distance=Math.hypot(target.x-source.x,target.y-source.y);
- if(distance<range){const falloff=clamp(1-distance/range,.12,1),dealt=damage(s,target,(10+18*falloff)*mult,12*mult*falloff);impulse(s,target,source,(92+100*falloff)*mult);if(source===s.p){s.stats.hits++;s.stats.damage+=dealt;s.stats.peak=Math.max(s.stats.peak,dealt);}emit(s,'impact',{x:target.x,y:target.y,color:source.b.color,damage:dealt,kind});}
+ if(distance<range){const falloff=clamp(1-distance/range,.12,1),dealt=damage(s,target,(10+18*falloff)*mult*weakness(source),12*mult*falloff);impulse(s,target,source,(92+100*falloff)*mult);if(source===s.p){s.stats.hits++;s.stats.damage+=dealt;s.stats.peak=Math.max(s.stats.peak,dealt);}emit(s,'impact',{x:target.x,y:target.y,color:source.b.color,damage:dealt,kind});if(kind==='pulse')debuff(s,target,'weak',2+mult*.6,'Attack −18%');if(kind==='descent')debuff(s,target,'exposed',2+mult*.6,'Defense reduced');}
  emit(s,'wave',{x:source.x,y:source.y,color:source.b.color,range,kind});
 }
 const tiers={
@@ -53,38 +66,57 @@ const tiers={
  dark:{mult:1.75,label:'DARK MOVE',cost:12,charge:65,cooldown:0,maxHP:38},
  raw:{mult:2.8,label:'RAW MOVE',cost:20,charge:100,cooldown:10}
 };
-function canUse(s,category){
- const t=tiers[category],p=s.p;
- if(s.state!=='battle'||p.leap>0||!t||p.hp<=t.cost||s.energy<t.charge)return false;
- if(category==='burst')return s.burstCD<=0;
- if(category==='raw')return s.rawCD<=0;
- return p.b.type==='dark'&&!!p.b.dark&&!s.darkUsed&&p.hp<=t.maxHP;
+function canUse(s,category,side='player'){
+ const t=tiers[category],p=actor(s,side),meter=moveState(s,side);
+ if(s.state!=='battle'||(side==='rival'&&s.mode==='training')||p.leap>0||!t||p.hp<=t.cost||meter.energy<t.charge)return false;
+ if(category==='burst')return meter.burstCD<=0;
+ if(category==='raw')return meter.rawCD<=0;
+ return p.b.type==='dark'&&!!p.b.dark&&!meter.darkUsed&&p.hp<=t.maxHP;
 }
 function applyStyle(s,source,target,style,m,category,aim){
  const [x,y]=unit(target.x-source.x,target.y-source.y);
- if(style==='ram'){source.vx=x*(240+65*m);source.vy=y*(240+65*m);source.power=.75+1.1*m;source.powerMult=1+.75*m;}
- else if(style==='charge'){source.vx=x*(265+80*m);source.vy=y*(265+80*m);source.power=.7+.9*m;source.powerMult=1+.65*m;source.aero=.6+m*.7;source.dashCD=0;}
+ if(style==='ram'){source.vx=x*(240+65*m)*slowFactor(source);source.vy=y*(240+65*m)*slowFactor(source);source.power=.75+1.1*m;source.powerMult=1+.75*m;}
+ else if(style==='charge'){source.vx=x*(265+80*m)*slowFactor(source);source.vy=y*(265+80*m)*slowFactor(source);source.power=.7+.9*m;source.powerMult=1+.65*m;source.aero=.6+m*.7;source.dashCD=0;}
  else if(style==='pulse'){radial(s,source,target,m,85+14*m,'pulse');}
  else if(style==='dive'){source.leap=.65;source.leapPower=m;source.leapFromX=source.x;source.leapFromY=source.y;source.leapToX=aim.x;source.leapToY=aim.y;source.vx=source.vy=0;}
  else if(style==='guard'){source.guard=Math.max(source.guard,2.4+2.1*m);source.lock=Math.min(100,source.lock+6*m);}
  else if(style==='recover'){source.hp=Math.min(100,source.hp+19*m);source.lock=Math.min(100,source.lock+9*m);}
- else if(style==='vortex'){const distance=Math.hypot(target.x-source.x,target.y-source.y);if(distance<165){target.vx-=x*(85+72*m);target.vy-=y*(85+72*m);radial(s,source,target,m*.72,75,'vortex');}source.power=.9+1.2*m;source.powerMult=1+.4*m;}
+ else if(style==='vortex'){const distance=Math.hypot(target.x-source.x,target.y-source.y);if(distance<165){target.vx-=x*(85+72*m);target.vy-=y*(85+72*m);radial(s,source,target,m*.72,75,'vortex');debuff(s,target,'slow',2+m*.6,'Dash speed −25%');}source.power=.9+1.2*m;source.powerMult=1+.4*m;}
  
  capSpeed(source,410);
 }
 function validTarget(s,aim){return !!aim&&Number.isFinite(aim.x)&&Number.isFinite(aim.y)&&Math.hypot(aim.x-CENTER,aim.y-CENTER)<=s.arena.radius-5;}
-function ability(s,category,aim){
- if(!canUse(s,category))return false;
- const p=s.p,style=p.b[category],tier=tiers[category],m=tier.mult;
+function ability(s,category,aim,side='player'){
+ if(!canUse(s,category,side))return false;
+ const p=actor(s,side),enemy=side==='rival'?s.p:s.e,meter=moveState(s,side),style=p.b[category],tier=tiers[category],m=tier.mult;
  if(style==='dive'&&!validTarget(s,aim))return false;
- p.hp-=tier.cost;s.energy-=tier.charge;
- if(category==='burst')s.burstCD=tier.cooldown;
- if(category==='raw')s.rawCD=tier.cooldown;
- if(category==='dark')s.darkUsed=true;
- applyStyle(s,p,s.e,style,m,category,aim);
- s.stats.abilities++;
- emit(s,'ability',{category,style,color:category==='dark'?'#c395ff':p.b.color,x:p.x,y:p.y,tx:style==='dive'?aim.x:s.e.x,ty:style==='dive'?aim.y:s.e.y,art:p.b.art,side:p.side,message:tier.label+' · '+C.styles[style].name+' · −'+tier.cost+' stamina'});
+ p.hp-=tier.cost;meter.energy-=tier.charge;
+ if(category==='burst')meter.burstCD=tier.cooldown;
+ if(category==='raw')meter.rawCD=tier.cooldown;
+ if(category==='dark')meter.darkUsed=true;
+ applyStyle(s,p,enemy,style,m,category,aim);
+ p.lastAction=category;p.actionTime=1.5;
+ if(side==='player')s.stats.abilities++;
+ emit(s,'ability',{category,style,color:category==='dark'?'#c395ff':p.b.color,x:p.x,y:p.y,tx:style==='dive'?aim.x:enemy.x,ty:style==='dive'?aim.y:enemy.y,art:p.b.art,side:p.side,message:(side==='rival'?'RIVAL · ':'')+tier.label+' · '+C.styles[style].name+' · −'+tier.cost+' stamina'});
  return true;
+}
+// CPU uses the same costs, cooldowns, activation constraints and actual execution events.
+function rivalThink(s){
+ const e=s.e,p=s.p,d=Math.hypot(p.x-e.x,p.y-e.y),meter=s.aiMoves;
+ if(s.mode==='training'||e.leap>0||e.hp<=0||p.hp<=0)return;
+ const suitable=style=>style==='recover'?e.hp<65:style==='guard'?d<110:style==='pulse'?d<95:style==='vortex'?d<150:d<180;
+ const rawIntent=s.stage>=5&&e.hp>34&&(meter.energy>=55||s.stage>=12);
+ for(const cat of ['dark','raw','burst']){
+  if(cat==='raw'&&s.stage<5)continue;
+  if(cat==='burst'&&rawIntent)continue;
+  if(!canUse(s,cat,'rival')||!suitable(e.b[cat]))continue;
+  const r=s.arena.radius-5,dx=p.x-CENTER,dy=p.y-CENTER,dist=Math.hypot(dx,dy),factor=Math.min(1,r/Math.max(1,dist));
+  if(ability(s,cat,{x:CENTER+dx*factor,y:CENTER+dy*factor},'rival')){s.aiThinkCD=Math.max(2.2,4.8-s.stage*.09);return;}
+ }
+ if(s.stage>=5&&canUseFunction(s,'rival')&&e.hp>18&&((['horns','thorns','shield','springs'].includes(e.b.function)&&d<90)||(['wings','gyro'].includes(e.b.function)&&e.hp<75))){
+  useFunction(s,'rival');s.aiThinkCD=2.5;return;
+ }
+ s.aiThinkCD=.55;
 }
 function collide(s){
  const {p,e}=s;if(p.leap>0||e.leap>0)return false;
@@ -99,7 +131,7 @@ function collide(s){
  s.hitCD=.18;const base=clamp(2+speed*.033,2.6,14),height=p.b.height-e.b.height;
  const boost=t=>t.power>0?t.powerMult:1;
  const horn=t=>active(t,'horns')&&speed>80;
- const hit=(source,target,delta)=>base*source.b.atk*boost(source)*(horn(source)?1.45:1)/Math.sqrt(target.b.mass)*(1+Math.max(0,delta)*.15);
+ const hit=(source,target,delta)=>base*source.b.atk*weakness(source)*boost(source)*(horn(source)?1.45:1)/Math.sqrt(target.b.mass)*(1+Math.max(0,delta)*.15);
  // Empowered contact adds directional shove proportional to move tier. Guard and springs still resist it.
  if(p.power>0||horn(p))impulse(s,e,p,Math.max(0,boost(p)-1)*38+(horn(p)?48:0));
  if(e.power>0||horn(e))impulse(s,p,e,Math.max(0,boost(e)-1)*38+(horn(e)?48:0));
@@ -108,7 +140,7 @@ function collide(s){
  if(active(p,'thorns'))dealt+=damage(s,e,initialReceived*.4,0);
  if(active(e,'thorns'))received+=damage(s,p,initialDealt*.4,0);
  if(horn(p))p.functionTime=0;if(horn(e))e.functionTime=0;
- p.power=e.power=0;p.powerMult=e.powerMult=1;s.energy=Math.min(100,s.energy+14);s.stats.hits++;s.stats.damage+=dealt;s.stats.peak=Math.max(s.stats.peak,dealt);
+ p.power=e.power=0;p.powerMult=e.powerMult=1;s.energy=Math.min(100,s.energy+14);if(s.mode!=='training')s.aiMoves.energy=Math.min(100,s.aiMoves.energy+10);s.stats.hits++;s.stats.damage+=dealt;s.stats.peak=Math.max(s.stats.peak,dealt);
  emit(s,'clash',{x:(p.x+e.x)/2,y:(p.y+e.y)/2,color:'#ffe2a0',damage:dealt,received,message:'Clash · '+Math.round(dealt)+' dealt / '+Math.round(received)+' received'});return true;
 }
 function finish(s,result,reason){if(s.state!=='battle')return;s.state='end';s.result=result;s.reason=reason;emit(s,'finish',{result,reason,message:result.toUpperCase()+' · '+reason});}
@@ -128,20 +160,21 @@ function checkRim(s,t){
 function lossReason(s,t){return t.ringOut?'Ring out':t.lock<=0?'Burst finish':t.hp<=0?'Spin finish':null;}
 function step(s,dt){
  if(s.state!=='battle')return;
- s.time+=dt;s.hitCD=Math.max(0,s.hitCD-dt);s.burstCD=Math.max(0,s.burstCD-dt);s.rawCD=Math.max(0,s.rawCD-dt);s.aiCD=Math.max(0,s.aiCD-dt);
+ s.time+=dt;s.hitCD=Math.max(0,s.hitCD-dt);s.burstCD=Math.max(0,s.burstCD-dt);s.rawCD=Math.max(0,s.rawCD-dt);s.aiCD=Math.max(0,s.aiCD-dt);s.aiThinkCD=Math.max(0,s.aiThinkCD-dt);s.aiMoves.burstCD=Math.max(0,s.aiMoves.burstCD-dt);s.aiMoves.rawCD=Math.max(0,s.aiMoves.rawCD-dt);if(s.mode!=='training')s.aiMoves.energy=Math.min(100,s.aiMoves.energy+(3.8+Math.min(s.stage,20)*.11)*dt);
  s.energy=Math.min(100,s.energy+(s.mode==='training'?20:5.6)*dt);
  const {p,e}=s;const [nx,ny]=unit(p.x-e.x,p.y-e.y);
  if(s.mode!=='training'&&e.leap<=0){
-  const drive=70+Math.min(s.stage-1,32)*3.2;
+  const drive=(70+Math.min(s.stage-1,32)*3.2)*slowFactor(e);
   e.vx+=(nx*drive-ny*(20+Math.min(s.stage,15)))*dt;e.vy+=(ny*drive+nx*(20+Math.min(s.stage,15)))*dt;
-  if(s.stage>=3&&s.aiCD<=0&&Math.hypot(p.x-e.x,p.y-e.y)>50&&e.hp>8){
-    e.vx=nx*e.b.dash*.82;e.vy=ny*e.b.dash*.82;e.hp-=2.4;
+  if(s.aiThinkCD<=0)rivalThink(s);
+  if(e.actionTime<=0&&e.leap<=0&&s.stage>=3&&s.aiCD<=0&&Math.hypot(p.x-e.x,p.y-e.y)>50&&e.hp>8){
+    e.vx=nx*effectiveStats(e).dash*.82;e.vy=ny*effectiveStats(e).dash*.82;e.hp-=2.4;
     if(s.stage>=7){e.power=.75;e.powerMult=1.78;}
     s.aiCD=Math.max(1.4,3.4-s.stage*.035);emit(s,'enemyDash',{x:e.x,y:e.y,color:e.b.color});
   }
  }else{e.vx*=Math.exp(-2.1*dt);e.vy*=Math.exp(-2.1*dt);}
  for(const t of [p,e]){
-  t.guard=Math.max(0,t.guard-dt);t.power=Math.max(0,t.power-dt);t.dashCD=Math.max(0,t.dashCD-dt);t.aero=Math.max(0,t.aero-dt);t.rimCD=Math.max(0,t.rimCD-dt);t.functionTime=Math.max(0,t.functionTime-dt);t.functionCD=Math.max(0,t.functionCD-dt);
+  t.guard=Math.max(0,t.guard-dt);t.power=Math.max(0,t.power-dt);t.dashCD=Math.max(0,t.dashCD-dt);t.aero=Math.max(0,t.aero-dt);t.rimCD=Math.max(0,t.rimCD-dt);t.functionTime=Math.max(0,t.functionTime-dt);t.functionCD=Math.max(0,t.functionCD-dt);for(const key of ['weak','slow','exposed','actionTime'])t[key]=Math.max(0,t[key]-dt);
   if(t.leap<=0){
   const x=t.x-CENTER,y=t.y-CENTER,d=Math.hypot(x,y),force=.55*s.arena.pull*(1-.58*clamp((d-95)/56,0,1));
   t.vx-=x*force*dt;t.vy-=y*force*dt;
@@ -160,5 +193,5 @@ function step(s,dt){
 }
 function tick(s,dt){let time=clamp(Number.isFinite(dt)?dt:0,0,.1);while(time>1e-8){const d=Math.min(time,1/120);step(s,d);time-=d;}}
 function consume(s){const e=s.events;s.events=[];return e;}
-return {CENTER,SIZE,tiers,make,start,dash,canUse,ability,canUseFunction,useFunction,collide,step,tick,consume,lossReason,validTarget};
+return {CENTER,SIZE,tiers,moveState,effectiveStats,make,start,dash,canUse,ability,canUseFunction,useFunction,collide,step,tick,consume,lossReason,validTarget};
 });

@@ -127,3 +127,24 @@ test('Spinfinity moderately stronger rim catches intermediate impacts but ejects
  const s=SpinP.make({mode:'training'});SpinP.start(s);s.p.x=330.99;s.p.y=180;s.p.vx=85;s.p.vy=0;SpinP.step(s,.001);assert.equal(s.state,'battle');assert.ok(s.p.vx<0);
  s.p.x=330.99;s.p.vx=130;SpinP.step(s,.001);assert.equal(s.result,'lose');assert.equal(s.reason,'Ring out');
 });
+
+test('Spinfinity rivals use genuine charge, costs, cooldowns and Dark eligibility',()=>{
+ const dl={...SpinC.freshLoadout('dark'),burst:'pulse',dark:'pulse',raw:'pulse',function:'horns'};
+ const s=SpinP.make({player:SpinC.build('attack'),rival:SpinC.build('dark',dl),stage:5});
+ SpinP.start(s);s.p.x=150;s.e.x=195;s.p.y=s.e.y=180;s.e.hp=30;s.aiMoves.energy=65;
+ assert.ok(SpinP.canUse(s,'dark','rival'));assert.ok(SpinP.ability(s,'dark',null,'rival'));assert.equal(s.aiMoves.energy,0);assert.equal(s.e.hp,18);assert.equal(s.aiMoves.darkUsed,true);assert.equal(s.energy,0);assert.equal(s.stats.abilities,0);assert.ok(s.p.weak>0);
+ assert.ok(SpinP.consume(s).some(e=>e.type==='ability'&&e.side==='rival'&&e.category==='dark'));assert.equal(s.e.lastAction,'dark');
+ const n=SpinP.make({rival:SpinC.build('attack')});SpinP.start(n);n.aiMoves.energy=100;n.e.hp=30;assert.equal(SpinP.canUse(n,'dark','rival'),false);
+ const dummy=SpinP.make({rival:SpinC.build('dark',dl),mode:'training'});SpinP.start(dummy);dummy.aiMoves.energy=100;dummy.e.hp=30;assert.equal(SpinP.canUse(dummy,'dark','rival'),false);assert.equal(SpinP.useFunction(dummy,'rival'),false);
+ const ai=SpinP.make({rival:SpinC.build('defense'),stage:5});SpinP.start(ai);ai.aiMoves.energy=30;ai.aiThinkCD=0;ai.p.x=150;ai.e.x=195;ai.p.y=ai.e.y=180;SpinP.step(ai,.001);
+ assert.ok(ai.e.guard>0);assert.equal(ai.e.lastAction,'burst');assert.ok(ai.aiMoves.burstCD>0);assert.ok(ai.aiMoves.energy<1);
+});
+test('Spinfinity stat debuffs alter mechanics, display values, and expire',()=>{
+ const make=(style)=>{const p=SpinC.build('attack',{...SpinC.freshLoadout('attack'),burst:style});const s=SpinP.make({player:p,mode:'training'});SpinP.start(s);s.p.x=150;s.e.x=205;s.p.y=s.e.y=180;s.p.vx=s.p.vy=s.e.vx=s.e.vy=0;return s;};
+ const pulse=make('pulse');assert.ok(SpinP.ability(pulse,'burst'));assert.ok(pulse.e.weak>0);assert.equal(SpinP.effectiveStats(pulse.e).atk,pulse.e.b.atk*.82);assert.ok(SpinP.consume(pulse).some(e=>e.type==='debuff'&&e.key==='weak'));
+ // A weakened contact really does less damage; isolate the collision from the earlier pulse.
+ const collide=(weakened)=>{const s=make('pulse');s.e.weak=weakened?2:0;s.p.x=165;s.e.x=189;s.p.vx=150;s.e.vx=-150;SpinP.collide(s);return s.p.hp;};assert.ok(collide(true)>collide(false));
+ const vortex=make('vortex');assert.ok(SpinP.ability(vortex,'burst'));assert.equal(SpinP.effectiveStats(vortex.e).dash,vortex.e.b.dash*.75);
+ const dive=make('dive');assert.ok(SpinP.ability(dive,'burst',{x:185,y:180}));for(let i=0;i<80;i++)SpinP.step(dive,1/120);assert.ok(dive.e.exposed>0);assert.ok(SpinP.effectiveStats(dive.e).guard>dive.e.b.guard);
+ const recover=make('pulse');recover.e.weak=.01;SpinP.step(recover,.02);assert.equal(SpinP.effectiveStats(recover.e).atk,recover.e.b.atk);
+});

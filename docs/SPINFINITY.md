@@ -1,4 +1,4 @@
-# Spinfinity: Workshop Awakening (V0.4)
+# Spinfinity: Workshop Awakening (V0.5)
 
 An original spinning-top combat game. Real mechanical toys inform the *functions* of parts, not the appearance, names, branded designs or exact product assemblies. The pilots, chassis, arena designs, names and fantasy move families are original; no Koma story names or characters are used.
 
@@ -19,7 +19,7 @@ The simulation is an arcade model, not a calibrated model of physical toys. Valu
 
 ## Archetypes and motifs
 
-Attack, Defense, Stamina, Speed, Balance, Control, Dark. Visual specializations (Animal, Plant, Mythology, Celestial/deity, Mechanical, Elemental, Cosmic, Abstract) are a separate taxonomy; the seven currently illustrated starters represent five of these motifs. Pilots are cosmetic for V0.4 and may be mixed with any chassis. Future skins or motifs should not imply mechanical superiority.
+Attack, Defense, Stamina, Speed, Balance, Control, Dark. Visual specializations (Animal, Plant, Mythology, Celestial/deity, Mechanical, Elemental, Cosmic, Abstract) are a separate taxonomy; the seven currently illustrated starters represent five of these motifs. Pilots are cosmetic for V0.5 and may be mixed with any chassis. Future skins or motifs should not imply mechanical superiority.
 
 ## Abilities
 
@@ -51,3 +51,9 @@ Start with 300 earned-game credits and all seven chassis, default rings/tips and
 ## Visuals
 
 The seven original alpha WebP top and pilot images, four painted overhead stadiums and six special module illustrations are generated art. Canvas sprites rotate, trail, glow, flash on collisions and render ability waves; seven spirit sprites use move-specific animated motion, shockwaves, shielding and trails. Compact pilot cut-ins leave the arena visible. Match setup, Garage, Parts Shop and Guide are separate screens; the isolated Battle screen freezes customization until the player leaves. The workshop stat and module changes are reflected in combat; full 3D modular geometry and hand-drawn frame-by-frame spirit animation are not yet implemented. The body uses each chassis's top artwork plus small visible add-on silhouettes, rather than individually rendered combinations of every part.
+
+## Arena HUD and rival intelligence (V0.5)
+
+The battle view uses opposing rails: player controls and charge on the left, read-only rival ability states and charge on the right. Cards retain the pilot, stamina and lock meters. Both builds show six live stats, with colored directional indicators for temporary changes relative to their starting values; match setup previews the exact selected and difficulty-scaled loadouts. On portrait phones the cards sit above the arena while the abilities remain beside it; short landscape views compress the side cards and controls.
+
+Rivals in Duel and Exhibition accumulate their own charge and use the same stamina, move-tier and Dark eligibility rules as the player. Advanced rivals have a class-appropriate function mount; training rivals remain passive. Detonation reduces attack by 18%, Vortex reduces dash speed by 25%, and a landed Sky Descent temporarily increases incoming damage by 20%. Timers scale with tier and restore the original stats when expired. Temporary barriers, empowered strikes and equipped active functions also affect effective stats. These are initial playtest balance values, not permanent part changes.

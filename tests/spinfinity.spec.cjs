@@ -43,3 +43,24 @@ test('Spinfinity equipped functions launch ready without building charge and can
  await page.locator('#functionAction').click();await expect(page.locator('#functionAction')).toBeDisabled();await expect(page.locator('#functionState')).toContainText('Active');await expect(page.locator('#cutinCategory')).toHaveText('SPECIAL FUNCTION');
  await page.locator('#reset').click();await expect(page.locator('#functionState')).toHaveText('On launch');
 });
+
+test('Spinfinity previews the actual opponent and displays both live stat cards',async({page})=>{
+ await page.goto(url+'?tour=1&mode=exhibition&core=dark&pilot=dax&difficulty=5');
+ await expect(page.locator('#comparePlayerStats .live-stat')).toHaveCount(6);await expect(page.locator('#compareEnemyStats .live-stat')).toHaveCount(6);
+ await page.locator('#rival').selectOption('stamina');await expect(page.locator('#compareEnemyName')).toContainText('Verdant Halo');
+ const attack=await page.locator('#compareEnemyStats [data-stat=atk] b').textContent();
+ await page.locator('#enterBattle').click();await expect(page.locator('#enemyName')).toHaveText('Verdant Halo');await expect(page.locator('#enemyStats [data-stat=atk] b')).toHaveText(attack);
+ await expect(page.locator('#enemyDark')).toBeHidden();await expect(page.locator('#enemyFunctionName')).toHaveText('Gyro Stabilizer');await expect(page.locator('#enemyBurstName')).toHaveText('Spin Recovery');
+ await expect(page.locator('#playerStats .live-stat')).toHaveCount(6);await expect(page.locator('#enemyStats .live-stat')).toHaveCount(6);
+});
+test('Spinfinity battle controls, stats, and rivals fit compact portrait and landscape viewports',async({page})=>{
+ await page.goto(url+'?tour=1&mode=exhibition&core=dark&pilot=dax&rival=dark&difficulty=5');
+ await page.locator('#shopTab').click();await page.getByRole('button',{name:'Buy and equip Aero Wings'}).click();
+ await page.locator('#setupTab').click();await page.locator('#enterBattle').click();
+ for(const [width,height] of [[320,568],[390,844],[844,390],[1280,720]]){
+  await page.setViewportSize({width,height});
+  const overflow=await page.evaluate(()=>{const ids=['arena','playerCard','enemyCard','playerStats','enemyStats','special','dark','raw','functionAction','enemyBurst','enemyDark','enemyRaw','enemyFunction','launch','reset','leaveBattle'];return ids.filter(id=>{const r=document.getElementById(id).getBoundingClientRect();return r.width<=0||r.height<=0||r.left<-.5||r.top<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5;});});
+  expect(overflow,`Controls outside ${width}×${height}`).toEqual([]);
+  const sides=await page.evaluate(()=>{const a=document.querySelector('#arena').getBoundingClientRect(),p=document.querySelector('#special').getBoundingClientRect(),e=document.querySelector('#enemyBurst').getBoundingClientRect();return p.right<=a.left+1&&e.left>=a.right-1;});expect(sides).toBe(true);
+ }
+});
