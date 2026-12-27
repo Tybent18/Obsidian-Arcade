@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1222"><title>Spinfinity | Obsidian Arcade</title><link rel="stylesheet" href="../../assets/game-shell.css"><link rel="stylesheet" href="style.css"></head>
-<body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.7</span></nav>
+<body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.8</span></nav>
 <main id="game">
 <header class="masthead menu-chrome"><div><p class="eyebrow">THE PHYSICS OF POWER</p><h1>SPIN<span>FINITY</span></h1></div><div class="profile-stats"><div><span>Rival stage</span><strong id="stage">1</strong></div><div><span>Wins</span><strong id="wins">0</strong></div><div><span>Workshop credits</span><strong class="currency" id="credits">300</strong></div></div></header>
 <nav class="workbench-nav menu-chrome" role="tablist" aria-label="Game sections"><button id="journeyTab" role="tab" aria-selected="false" aria-controls="journeyPanel">Journey</button><button id="setupTab" role="tab" aria-selected="true" aria-controls="setupPanel">Match setup</button><button id="garageTab" role="tab" aria-selected="false" aria-controls="garagePanel">Garage</button><button id="shopTab" role="tab" aria-selected="false" aria-controls="shopPanel">Parts shop</button><button id="guideTab" role="tab" aria-selected="false" aria-controls="guidePanel">Guide</button></nav>
@@ -63,8 +63,9 @@
   <section id="journeyPanel" class="pane journey-panel" role="tabpanel" aria-labelledby="journeyTab" hidden>
     <div class="journey-header"><div><p class="eyebrow" id="journeyCycle">EXPEDITION 01</p><h2>Journey circuit</h2><p id="journeyProgress" class="field-note"></p></div><button id="journeyPlay" class="primary">Prepare next battle →</button></div>
     <div class="journey-current" id="journeyCurrent"><img id="journeyCurrentArt" alt=""><div><small id="journeyCurrentLabel">CURRENT LOCATION</small><h3 id="journeyCurrentName"></h3><p id="journeyCurrentRival"></p></div></div>
+    <div class="expedition-nav" aria-label="Browse expeditions"><button id="previousExpedition" class="secondary" aria-label="Previous expedition">←</button><label for="expeditionNumber">Expedition <input id="expeditionNumber" type="number" min="1" max="1" value="1" step="1"></label><button id="nextExpedition" class="secondary" aria-label="Next expedition">→</button><button id="currentExpedition" class="secondary">Current expedition</button></div>
     <div id="journeyMap" class="journey-map" aria-label="Campaign route"></div>
-    <p class="field-note journey-note">Clear five battles to open a new region. Gatekeepers guard the final tile. Defeats and practice matches do not advance the route.</p>
+    <p class="field-note journey-note">Clear five battles to open a new region. Gatekeepers guard the final tile. Select cleared tiles to replay earlier battles, including past expeditions. Only first-time victories advance the route and award credits or points.</p>
   </section>
   <section id="setupPanel" class="pane" role="tabpanel" aria-labelledby="setupTab">
     <div class="section-head"><h2>Match setup</h2></div><div id="setupJourney" class="setup-journey"><div><small>JOURNEY</small><b id="setupJourneyName"></b><span id="setupJourneyProgress"></span></div><button id="openJourney" class="secondary">View route</button></div>

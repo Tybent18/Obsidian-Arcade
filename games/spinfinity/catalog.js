@@ -143,6 +143,13 @@
   const defaultStyle={attack:'ram',defense:'guard',stamina:'recover',speed:'charge',balance:'pulse',control:'vortex',dark:'pulse'};
   function freshLoadout(core){return {face:'native',points:{},ring:defaultRing[core],weight:'standard',coupler:'mid',tip:defaultTip[core],function:'none',burst:defaultStyle[core],raw:'ram',dark:core==='dark'?'dive':null};}
   const free = Object.entries(items).flatMap(([slot,parts])=>Object.entries(parts).filter(([,p])=>p.price===0).map(([id])=>slot+':'+id));
+  // A replay selects an already-unlocked battle without moving the saved frontier.
+  function journeySelection(frontier,requested=frontier){
+    return Number.isSafeInteger(frontier)&&Number.isSafeInteger(requested)&&frontier>=1&&frontier<=999999&&requested>=1&&requested<=frontier?requested:null;
+  }
+  function nextJourneyBattle(frontier,completed){
+    return journeySelection(frontier,completed)===null?null:Math.min(frontier,completed+1);
+  }
   function fresh(){return {version,credits:300,stage:1,wins:0,pilot:'riven',core:'attack',arena:'nexus',owned:[...free],loadouts:Object.fromEntries(Object.keys(cores).map(id=>[id,freshLoadout(id)]))};}
   function has(dict,id){return typeof id==='string'&&Object.hasOwn(dict,id);}
   // Canonical six-stat scale: low drain and low incoming-damage multiplier are better.
@@ -207,7 +214,7 @@
     const amount=65+Math.min(45,Math.floor(Math.max(1,stage)/3)*5);
     profile.credits=Math.min(999999,profile.credits+amount);profile.wins=Math.min(999999,profile.wins+1);profile.stage=Math.min(999999,stage+1);return amount;
   }
-  return {version,storageKey,types,themes,cores,wheels,pilots,items,slots,styles,arenas,modes,regions,tilesPerRegion,expeditionLength,journey,selectWheel,attributes,pointCap,pointBudget,availablePoints,allocate,strongest,clamp,fresh,sanitize,freshLoadout,buyOrEquip,build,award};
+  return {version,storageKey,types,themes,cores,wheels,pilots,items,slots,styles,arenas,modes,regions,tilesPerRegion,expeditionLength,journey,journeySelection,nextJourneyBattle,selectWheel,attributes,pointCap,pointBudget,availablePoints,allocate,strongest,clamp,fresh,sanitize,freshLoadout,buyOrEquip,build,award};
 });
 
 

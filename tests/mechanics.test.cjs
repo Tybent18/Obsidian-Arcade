@@ -233,3 +233,12 @@ test('Spinfinity journey advances one tile per actual victory, new region every 
  }
  assert.equal(SpinC.journey(profile.stage).cycle,2);assert.equal(SpinC.journey(profile.stage).tile,1);assert.equal(SpinC.journey(profile.stage).arena,'nexus');assert.equal(SpinC.sanitize(profile).stage,21);
 });
+
+test('Spinfinity Journey replay selection and sequential continuation never bypass the frontier',()=>{
+ const profile=SpinC.fresh();profile.stage=42;profile.wins=41;
+ const old=JSON.stringify(profile);assert.equal(SpinC.journeySelection(profile.stage,1),1);assert.equal(SpinC.journeySelection(profile.stage,20),20);assert.equal(SpinC.journeySelection(profile.stage),42);
+ for(const invalid of [-1,0,43,NaN,1.5,'2',999999])assert.equal(SpinC.journeySelection(profile.stage,invalid),null);
+ assert.equal(SpinC.nextJourneyBattle(42,20),21);assert.equal(SpinC.nextJourneyBattle(42,41),42);assert.equal(SpinC.nextJourneyBattle(42,43),null);
+ assert.equal(SpinC.award(profile,'duel','win',20),0);assert.equal(JSON.stringify(profile),old);
+ assert.ok(SpinC.award(profile,'duel','win',42)>0);assert.equal(SpinC.nextJourneyBattle(profile.stage,42),43);assert.equal(SpinC.nextJourneyBattle(999999,999999),999999);
+});

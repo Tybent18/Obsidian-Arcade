@@ -96,3 +96,34 @@ test('Spinfinity journey renders completed, current and locked tiles and sets th
  await page.locator('.route-tile[aria-current=step]').click();await expect(page.locator('#stadium')).toHaveValue('nexus');await expect(page.locator('#stadium')).toBeDisabled();
  await page.goto(url+'?tour=1&stage=6&screen=journey');await expect(page.locator('#journeyCurrentName')).toHaveText('Cinder Wastes');await expect(page.locator('.route-tile[data-state=cleared]')).toHaveCount(5);await page.locator('#journeyPlay').click();await expect(page.locator('#stadium')).toHaveValue('foundry');await page.locator('#enterBattle').click();await expect(page.locator('#arenaName')).toHaveText('Ember Foundry');await page.locator('#leaveBattle').click();await page.locator('#mode').selectOption('training');await expect(page.locator('#stadium')).toBeEnabled();
 });
+
+// Capture the real simulation in the test harness only, allowing deterministic finishes
+// without weakening the production campaign rules or waiting for random collisions.
+async function captureSpinMatch(page){
+ await page.addInitScript(()=>Object.defineProperty(window,'SpinPhysics',{configurable:true,set(api){
+  const make=api.make;api.make=(...args)=>{const match=make(...args);window.__testSpinMatch=match;return match;};
+  Object.defineProperty(window,'SpinPhysics',{value:api,configurable:true,writable:true});
+ }}));
+}
+async function finishSpinWin(page){
+ await page.locator('#launch').click();await page.evaluate(()=>{window.__testSpinMatch.e.hp=0;});
+ await expect(page.locator('#resultType')).toHaveText('VICTORY');await expect(page.locator('#launch')).toHaveText('Next match');await expect(page.locator('#reset')).toHaveText('Exit to Journey');
+}
+test('Spinfinity Journey victory continues directly across a region, or exits to the map',async({page})=>{
+ await captureSpinMatch(page);await page.goto(url+'?tour=1&stage=5&screen=journey');
+ await page.locator('#journeyPlay').click();await page.locator('#enterBattle').click();await expect(page.locator('#modeName')).toContainText('Battle 5');
+ await finishSpinWin(page);await expect(page.locator('#resultReward')).toContainText('New location: Cinder Wastes');
+ await page.locator('#launch').click();await expect(page.locator('#battlePanel')).toBeVisible();await expect(page.locator('#journeyPanel')).toBeHidden();await expect(page.locator('#arenaName')).toHaveText('Ember Foundry');await expect(page.locator('#modeName')).toContainText('Battle 6');await expect(page.locator('#launch')).toHaveText('Launch');
+ await finishSpinWin(page);await page.locator('#reset').click();await expect(page.locator('#journeyPanel')).toBeVisible();await expect(page.locator('.route-tile[aria-current=step]')).toHaveAttribute('data-stage','7');
+ await expect(page.locator('#wins')).toHaveText('2');await expect(page.locator('#credits')).toHaveText('445');
+});
+test('Spinfinity earlier expeditions and cleared gatekeepers replay without duplicate progression',async({page})=>{
+ await captureSpinMatch(page);await page.goto(url+'?tour=1&stage=22&screen=journey');
+ await expect(page.locator('#expeditionNumber')).toHaveValue('2');await expect(page.locator('.route-tile[data-stage="21"]')).toBeEnabled();await expect(page.locator('.route-tile[data-stage="23"]')).toBeDisabled();
+ await page.locator('#previousExpedition').click();await expect(page.locator('#expeditionNumber')).toHaveValue('1');await expect(page.locator('.route-tile[data-state=cleared]')).toHaveCount(20);
+ await page.locator('.route-tile[data-stage="20"]').click();await expect(page.locator('#setupJourneyProgress')).toContainText('Replay · Battle 20');await expect(page.locator('#stadium')).toHaveValue('astral');await expect(page.locator('#compareEnemyName')).toContainText('Dark Gemini');
+ await page.locator('#enterBattle').click();await expect(page.locator('#modeName')).toContainText('Replay · Battle 20');await finishSpinWin(page);await expect(page.locator('#resultReward')).toContainText('no repeat rewards');
+ await page.locator('#launch').click();await expect(page.locator('#modeName')).toContainText('Replay · Battle 21');await expect(page.locator('#arenaName')).toHaveText('Nexus Circuit');
+ await finishSpinWin(page);await page.locator('#launch').click();await expect(page.locator('#modeName')).toHaveText('Battle 22');await expect(page.locator('#stage')).toHaveText('22');await expect(page.locator('#wins')).toHaveText('0');await expect(page.locator('#credits')).toHaveText('300');
+ await page.locator('#leaveBattle').click();await page.locator('#journeyTab').click();await expect(page.locator('.route-tile[aria-current=step]')).toHaveAttribute('data-stage','22');
+});
