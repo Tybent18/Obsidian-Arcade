@@ -10,15 +10,24 @@ function run(game,marker,body){
  const end=game==='evolutia'?'} init();})();':'} init();';
  vm.runInNewContext(src.slice(0,i)+body+'\n'+end,context,{timeout:5000,filename:game});
 }
-test('Chainbound adjacency, valid chains, combos, refill and available moves',()=>run('chainbound',"$('ultimate').addEventListener",`
- renderBoard=()=>{};renderStats=()=>{};startGame();
- assert.equal(adjacent(4,5),false);assert.equal(adjacent(0,6),true);
- assert.equal(multiplier(3),1);assert.equal(multiplier(4),1.5);assert.equal(multiplier(6),2);
- board=Array(25).fill(0);board[1]=1;selectTile(0);selectTile(1);assert.equal(chain.length,1);
- selectTile(6);assert.equal(chain.length,2);selectTile(0);assert.equal(chain.length,1);
- board=Array.from({length:25},(_,i)=>i%5);chain=[0,5];refillBoard();assert.equal(board.length,25);assert.ok(board.every(x=>Number.isInteger(x)&&x>=0&&x<5));assert.equal(board[20],0);
- for(let n=0;n<100;n++){newBoard();assert.ok(board.some((x,a)=>board.some((y,b)=>x===y&&adjacent(a,b))));}
-`));
+const CB=require('../games/chainbound/rules.js');
+test('Chainbound adjacency, valid chains, combos, refill and available moves',()=>{
+ assert.equal(CB.adjacent(4,5,5),false);assert.equal(CB.adjacent(0,6,5),true);
+ assert.equal(CB.multiplier(3),1);assert.equal(CB.multiplier(4),1.5);assert.equal(CB.multiplier(6),2);
+ const b=Array(25).fill(0);b[1]=1;assert.equal(CB.validChain(b,[0,1],5),false);assert.equal(CB.validChain(b,[0,6],5),true);assert.equal(CB.validChain(b,[0,6,0],5),false);
+ const next=CB.refill(Array.from({length:25},(_,i)=>i%5),[0,5],5,CB.rng('test'));assert.equal(next.length,25);assert.equal(next[20],0);assert.ok(CB.findMove(next,5));
+});
+test('Chainbound 72 campaign stages and 1200 seeded encounters are deterministic with valid opening moves',()=>{
+ const objectives=new Set(),sizes=new Set();
+ for(let floor=1;floor<=72;floor++){const c=CB.config('campaign','awakening',floor);assert.equal(c.region,Math.floor((floor-1)/12));assert.equal(c.boss,floor%12===0);objectives.add(c.objective);sizes.add(c.size);}
+ assert.equal(objectives.size,5);assert.equal(sizes.size,3);
+ for(const mode of ['campaign','endless','daily','laboratory'])for(let i=1;i<=300;i++){
+  const c=CB.config(mode,'seed-'+i,i),a=CB.generate(c),b=CB.generate(c);assert.deepEqual(a.board,b.board);assert.equal(a.board.length,c.size*c.size);assert.ok(a.board.every(x=>Number.isInteger(x)&&x>=0&&x<5));assert.ok(CB.findMove(a.board,c.size));
+  if(['mastery','precision'].includes(c.objective)){assert.equal(a.witness.length,c.target);assert.equal(a.board[a.witness[0]],c.targetElement);assert.ok(CB.validChain(a.board,a.witness,c.size));}
+  const move=CB.findMove(a.board,c.size);assert.deepEqual(CB.refill(a.board,move,c.size,a.random),CB.refill(b.board,move,c.size,b.random));
+ }
+ assert.equal(CB.config('endless','seed',1000000000).floor,1000000000);
+});
 test('Evolutia evolution thresholds, dominant branch and hybrid',()=>run('evolutia',"$('training').addEventListener",`
  render=()=>{};say=()=>{};fresh();gain('power',7);evolve();assert.equal(s.tier,0);gain('power');evolve();assert.equal(s.tier,1);assert.equal(s.form,'power');gain('power',16);evolve();assert.equal(s.tier,2);assert.equal(s.form,'power');
  fresh();gain('power',8);evolve();gain('power',4);gain('guard',12);evolve();assert.equal(s.form,'hybrid');assert.equal(s.tier,2);
