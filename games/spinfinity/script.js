@@ -92,7 +92,7 @@ function init(){
    }
   }
  }
- function start(dx=1,dy=-.15,strength=220){if(!P.start(match,dx,dy,strength))return;$('readyPrompt').hidden=true;$('launch').disabled=true;$('setupFields').disabled=true;$('abilityFields').disabled=true;renderShop();actionEvents();ui();document.querySelector('.combat').scrollIntoView({block:'start',behavior:'auto'});}
+ function start(dx=1,dy=-.15,strength=220){if(!P.start(match,dx,dy,strength))return;$('readyPrompt').hidden=true;$('launch').disabled=true;$('setupFields').disabled=true;$('abilityFields').disabled=true;renderShop();actionEvents();ui();const layout=document.querySelector('.layout');window.scrollTo({top:Math.max(0,layout.getBoundingClientRect().top+window.scrollY-8),behavior:'auto'});}
  function move(dx,dy,strength){if(match.state==='ready')start(dx,dy,strength);else if(match.state==='battle'){P.dash(match,dx,dy);actionEvents();ui();}}
  $('launch').onclick=()=>{if(match.state==='end'){setup();return;}start();};
  $('reset').onclick=()=>setup();
