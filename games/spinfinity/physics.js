@@ -3,7 +3,7 @@
 const CENTER=180, SIZE=360, clamp=C.clamp;
 const unit=(x,y)=>{const d=Math.hypot(x,y);return d>1e-8?[x/d,y/d]:[1,0];};
 const capSpeed=(t,max)=>{const v=Math.hypot(t.vx,t.vy);if(v>max){t.vx*=max/v;t.vy*=max/v;}};
-function top(x,y,b,side){return {x,y,vx:0,vy:0,r:14,hp:100,lock:100,angle:0,b,side,guard:0,power:0,leap:0,leapPower:0,dashCD:0,aero:0};}
+function top(x,y,b,side){return {x,y,vx:0,vy:0,r:14,hp:100,lock:100,angle:0,b,side,guard:0,power:0,leap:0,leapPower:0,ringOut:false,rimCD:0,dashCD:0,aero:0};}
 function make({player=C.build('attack'),rival=C.build('defense'),arena='nexus',mode='duel',stage=1}={}){
  const difficulty=clamp(stage,1,80),r={...rival};
  if(mode==='duel'||mode==='exhibition'){
@@ -39,29 +39,31 @@ function canUse(s,category){
  if(s.state!=='battle'||s.p.leap>0||!tier[category])return false;
  if(category==='burst')return s.energy>=100;
  if(category==='raw')return s.rawCD<=0&&s.p.hp>12;
- return !s.darkUsed&&s.p.hp<=38&&s.p.hp>9&&s.energy>=65;
+ return s.p.b.type==='dark'&&!!s.p.b.dark&&!s.darkUsed&&s.p.hp<=38&&s.p.hp>9&&s.energy>=65;
 }
-function applyStyle(s,source,target,style,m,category){
+function applyStyle(s,source,target,style,m,category,aim){
  const [x,y]=unit(target.x-source.x,target.y-source.y);
  if(style==='ram'){source.vx=x*(240+65*m);source.vy=y*(240+65*m);source.power=.75+1.1*m;}
  else if(style==='charge'){source.vx=x*(265+80*m);source.vy=y*(265+80*m);source.power=.7+.9*m;source.aero=.6+m*.7;source.dashCD=0;}
  else if(style==='pulse'){radial(s,source,target,m,85+14*m,'pulse');}
- else if(style==='dive'){source.leap=.48;source.leapPower=m;source.vx=x*(115+52*m);source.vy=y*(115+52*m);}
+ else if(style==='dive'){source.leap=.65;source.leapPower=m;source.leapFromX=source.x;source.leapFromY=source.y;source.leapToX=aim.x;source.leapToY=aim.y;source.vx=source.vy=0;}
  else if(style==='guard'){source.guard=Math.max(source.guard,2.4+2.1*m);source.lock=Math.min(100,source.lock+6*m);}
  else if(style==='recover'){source.hp=Math.min(100,source.hp+19*m);source.lock=Math.min(100,source.lock+9*m);}
  else if(style==='vortex'){const distance=Math.hypot(target.x-source.x,target.y-source.y);if(distance<165){target.vx-=x*(85+72*m);target.vy-=y*(85+72*m);radial(s,source,target,m*.72,75,'vortex');}source.power=.9+1.2*m;}
  if(category==='dark'){source.power=Math.max(source.power,1.5);source.guard=Math.max(source.guard,.65);}
  capSpeed(source,410);
 }
-function ability(s,category){
+function validTarget(s,aim){return !!aim&&Number.isFinite(aim.x)&&Number.isFinite(aim.y)&&Math.hypot(aim.x-CENTER,aim.y-CENTER)<=s.arena.radius-5;}
+function ability(s,category,aim){
  if(!canUse(s,category))return false;
  const p=s.p,style=p.b[category],m=tier[category].mult;
+ if(style==='dive'&&!validTarget(s,aim))return false;
  if(category==='burst')s.energy=0;
  if(category==='raw'){p.hp-=8;s.rawCD=8;}
  if(category==='dark'){p.hp-=7;s.energy-=65;s.darkUsed=true;}
- applyStyle(s,p,s.e,style,m,category);
+ applyStyle(s,p,s.e,style,m,category,aim);
  s.stats.abilities++;
- emit(s,'ability',{category,style,color:category==='dark'?'#c395ff':p.b.color,x:p.x,y:p.y,message:tier[category].label+' · '+C.styles[style].name});
+ emit(s,'ability',{category,style,color:category==='dark'?'#c395ff':p.b.color,x:p.x,y:p.y,tx:style==='dive'?aim.x:s.e.x,ty:style==='dive'?aim.y:s.e.y,art:p.b.art,side:p.side,message:tier[category].label+' · '+C.styles[style].name});
  return true;
 }
 function collide(s){
@@ -82,13 +84,26 @@ function collide(s){
  emit(s,'clash',{x:(p.x+e.x)/2,y:(p.y+e.y)/2,color:'#ffe2a0',damage:dealt,received,message:'Clash · '+Math.round(dealt)+' dealt / '+Math.round(received)+' received'});return true;
 }
 function finish(s,result,reason){if(s.state!=='battle')return;s.state='end';s.result=result;s.reason=reason;emit(s,'finish',{result,reason,message:result.toUpperCase()+' · '+reason});}
-function lossReason(s,t){return Math.hypot(t.x-CENTER,t.y-CENTER)>s.arena.radius?'Ring out':t.lock<=0?'Burst finish':t.hp<=0?'Spin finish':null;}
+// A shallow boundary catches grazing movement, while committed outward momentum
+// crosses the rim. Heavy/guarded tops are harder to eject.
+function checkRim(s,t){
+ if(t.leap>0||t.ringOut)return;
+ const dx=t.x-CENTER,dy=t.y-CENTER,d=Math.hypot(dx,dy);
+ if(d<=s.arena.radius)return;
+ const [nx,ny]=unit(dx,dy),out=t.vx*nx+t.vy*ny;
+ const threshold=76*s.arena.edge*Math.sqrt(t.b.mass)*(t.guard>0?1.22:1);
+ if(out>=threshold){t.ringOut=true;emit(s,'ringout',{x:t.x,y:t.y,color:t.b.color});return;}
+ t.x=CENTER+nx*(s.arena.radius-.6);t.y=CENTER+ny*(s.arena.radius-.6);
+ if(out>0){t.vx-=nx*out*1.46;t.vy-=ny*out*1.46;}
+ if(out>12&&t.rimCD<=0){t.rimCD=.65;t.hp-=.6;emit(s,'rimSave',{x:t.x,y:t.y,color:t.b.color});}
+}
+function lossReason(s,t){return t.ringOut?'Ring out':t.lock<=0?'Burst finish':t.hp<=0?'Spin finish':null;}
 function step(s,dt){
  if(s.state!=='battle')return;
  s.time+=dt;s.hitCD=Math.max(0,s.hitCD-dt);s.rawCD=Math.max(0,s.rawCD-dt);s.aiCD=Math.max(0,s.aiCD-dt);
  s.energy=Math.min(100,s.energy+(s.mode==='training'?20:5.6)*dt);
  const {p,e}=s;const [nx,ny]=unit(p.x-e.x,p.y-e.y);
- if(s.mode!=='training'){
+ if(s.mode!=='training'&&e.leap<=0){
   const drive=70+Math.min(s.stage-1,32)*3.2;
   e.vx+=(nx*drive-ny*(20+Math.min(s.stage,15)))*dt;e.vy+=(ny*drive+nx*(20+Math.min(s.stage,15)))*dt;
   if(s.stage>=3&&s.aiCD<=0&&Math.hypot(p.x-e.x,p.y-e.y)>50&&e.hp>8){
@@ -98,15 +113,17 @@ function step(s,dt){
   }
  }else{e.vx*=Math.exp(-2.1*dt);e.vy*=Math.exp(-2.1*dt);}
  for(const t of [p,e]){
-  t.guard=Math.max(0,t.guard-dt);t.power=Math.max(0,t.power-dt);t.dashCD=Math.max(0,t.dashCD-dt);t.aero=Math.max(0,t.aero-dt);
-  const x=t.x-CENTER,y=t.y-CENTER,d=Math.hypot(x,y),force=(.70+Math.max(0,d-110)*.087*s.arena.edge)*s.arena.pull;
+  t.guard=Math.max(0,t.guard-dt);t.power=Math.max(0,t.power-dt);t.dashCD=Math.max(0,t.dashCD-dt);t.aero=Math.max(0,t.aero-dt);t.rimCD=Math.max(0,t.rimCD-dt);
+  if(t.leap<=0){
+  const x=t.x-CENTER,y=t.y-CENTER,d=Math.hypot(x,y),force=.55*s.arena.pull*(1-.58*clamp((d-95)/56,0,1));
   t.vx-=x*force*dt;t.vy-=y*force*dt;
   const friction=Math.exp(-t.b.friction*s.arena.friction*(t.aero>0?.64:1)*dt);t.vx*=friction;t.vy*=friction;capSpeed(t,410);t.x+=t.vx*dt;t.y+=t.vy*dt;
+  }
   const sp=Math.hypot(t.vx,t.vy);t.hp-=t.b.drain*(t.b.function==='gyro'&&sp<60?.78:1)*dt*(t===e&&s.mode==='training'?0:1);
   t.angle+=(t===p?1:-1)*dt*(5+clamp(t.hp,0,100)*.18);
-  if(t.leap>0){t.leap=Math.max(0,t.leap-dt);if(t.leap===0){radial(s,t,t===p?e:p,t.leapPower,82+10*t.leapPower,'descent');t.leapPower=0;}}
+  if(t.leap>0){t.leap=Math.max(0,t.leap-dt);const f=1-t.leap/.65;const u=f*f*(3-2*f);t.x=t.leapFromX+(t.leapToX-t.leapFromX)*u;t.y=t.leapFromY+(t.leapToY-t.leapFromY)*u;if(t.leap===0){radial(s,t,t===p?e:p,t.leapPower,82+10*t.leapPower,'descent');t.leapPower=0;}}
  }
- collide(s);
+ collide(s);checkRim(s,p);checkRim(s,e);
  const lostP=lossReason(s,p),lostE=lossReason(s,e);
  if(lostP&&lostE)finish(s,'draw','Double finish');
  else if(lostE)finish(s,'win',lostE);
@@ -115,5 +132,5 @@ function step(s,dt){
 }
 function tick(s,dt){let time=clamp(Number.isFinite(dt)?dt:0,0,.1);while(time>1e-8){const d=Math.min(time,1/120);step(s,d);time-=d;}}
 function consume(s){const e=s.events;s.events=[];return e;}
-return {CENTER,SIZE,make,start,dash,canUse,ability,collide,step,tick,consume,lossReason};
+return {CENTER,SIZE,make,start,dash,canUse,ability,collide,step,tick,consume,lossReason,validTarget};
 });

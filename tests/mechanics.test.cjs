@@ -44,10 +44,10 @@ test('Spinfinity impulse, spin drain, lock loss, dash cooldown and victory',()=>
  const hp=s.p.hp;assert.ok(SpinP.dash(s,1,0));assert.equal(s.p.hp,hp-3);assert.equal(SpinP.dash(s,1,0),false);
  s.e.hp=0;SpinP.step(s,.001);assert.equal(s.state,'end');assert.equal(s.result,'win');assert.equal(s.reason,'Spin finish');
  const b=SpinP.make();SpinP.start(b);b.e.lock=0;SpinP.step(b,.001);assert.equal(b.reason,'Burst finish');
- const r=SpinP.make();SpinP.start(r);r.e.x=355;SpinP.step(r,.001);assert.equal(r.reason,'Ring out');
+ const r=SpinP.make();SpinP.start(r);r.e.x=330.99;r.e.vx=200;r.e.vy=0;SpinP.step(r,.001);assert.equal(r.reason,'Ring out');
 });
 test('Spinfinity garage validates saves, prices and persistent loadouts',()=>{
- const profile=SpinC.fresh();assert.equal(Object.keys(SpinC.cores).length,6);assert.equal(Object.keys(SpinC.arenas).length,4);assert.equal(profile.credits,300);
+ const profile=SpinC.fresh();assert.equal(Object.keys(SpinC.cores).length,7);assert.equal(Object.keys(SpinC.arenas).length,4);assert.equal(profile.credits,300);
  assert.ok(SpinC.buyOrEquip(profile,'function','wings').ok);assert.equal(profile.credits,160);assert.equal(profile.loadouts.attack.function,'wings');
  assert.ok(SpinC.buyOrEquip(profile,'function','wings').ok);assert.equal(profile.credits,160);assert.equal(SpinC.buyOrEquip(profile,'function','shield').ok,false);assert.equal(profile.credits,160);
  const old=SpinC.build('attack');const upgraded=SpinC.build('attack',profile.loadouts.attack);assert.ok(upgraded.dash>old.dash);assert.ok(upgraded.drain<old.drain);
@@ -58,18 +58,28 @@ test('Spinfinity garage validates saves, prices and persistent loadouts',()=>{
 });
 test('Spinfinity all seven reusable move families work across each move category',()=>{
  for(const style of Object.keys(SpinC.styles)){
-  const load=SpinC.freshLoadout('attack');load.burst=load.raw=load.dark=style;
-  const build=SpinC.build('attack',load),s=SpinP.make({player:build,mode:'training'});SpinP.start(s);
+  const load=SpinC.freshLoadout('dark');load.burst=load.raw=load.dark=style;
+  const build=SpinC.build('dark',load),s=SpinP.make({player:build,mode:'training'});SpinP.start(s);
   s.p.x=170;s.e.x=193;s.p.y=s.e.y=180;
-  assert.ok(SpinP.canUse(s,'burst'));assert.ok(SpinP.ability(s,'burst'));assert.equal(s.energy,0);
+  assert.ok(SpinP.canUse(s,'burst'));assert.ok(SpinP.ability(s,'burst',{x:190,y:180}));assert.equal(s.energy,0);
   for(let k=0;k<60;k++)SpinP.tick(s,1/120);
-  const raw=SpinP.make({player:build,mode:'training'});SpinP.start(raw);assert.ok(SpinP.ability(raw,'raw'));assert.equal(raw.rawCD,8);assert.equal(SpinP.ability(raw,'raw'),false);
-  const dark=SpinP.make({player:build,mode:'training'});SpinP.start(dark);assert.equal(SpinP.canUse(dark,'dark'),false);dark.p.hp=30;assert.ok(SpinP.ability(dark,'dark'));assert.equal(dark.energy,35);assert.equal(dark.darkUsed,true);assert.equal(SpinP.ability(dark,'dark'),false);
+  const raw=SpinP.make({player:build,mode:'training'});SpinP.start(raw);assert.ok(SpinP.ability(raw,'raw',{x:190,y:180}));assert.equal(raw.rawCD,8);assert.equal(SpinP.ability(raw,'raw',{x:190,y:180}),false);
+  const dark=SpinP.make({player:build,mode:'training'});SpinP.start(dark);assert.equal(SpinP.canUse(dark,'dark'),false);dark.p.hp=30;assert.ok(SpinP.ability(dark,'dark',{x:190,y:180}));assert.equal(dark.energy,35);assert.equal(dark.darkUsed,true);assert.equal(SpinP.ability(dark,'dark',{x:190,y:180}),false);
  }
 });
 test('Spinfinity all starter/arena combinations simulate without non-finite physics',()=>{
  for(const core of Object.keys(SpinC.cores))for(const arena of Object.keys(SpinC.arenas)){
   const s=SpinP.make({player:SpinC.build(core),arena,stage:14});SpinP.start(s);
-  for(let i=0;i<2000&&s.state==='battle';i++){if(i%90===0)SpinP.dash(s,s.e.x-s.p.x,s.e.y-s.p.y);if(SpinP.canUse(s,'burst'))SpinP.ability(s,'burst');if(SpinP.canUse(s,'dark'))SpinP.ability(s,'dark');SpinP.tick(s,1/60);for(const t of [s.p,s.e])for(const k of ['x','y','vx','vy','hp','lock'])assert.ok(Number.isFinite(t[k]));}
+  for(let i=0;i<2000&&s.state==='battle';i++){if(i%90===0)SpinP.dash(s,s.e.x-s.p.x,s.e.y-s.p.y);if(SpinP.canUse(s,'burst'))SpinP.ability(s,'burst',{x:190,y:180});if(SpinP.canUse(s,'dark'))SpinP.ability(s,'dark',{x:s.e.x,y:s.e.y});SpinP.tick(s,1/60);for(const t of [s.p,s.e])for(const k of ['x','y','vx','vy','hp','lock'])assert.ok(Number.isFinite(t[k]));}
  }
+});
+
+test('Spinfinity Dark is exclusive, aim validates before spending, and rim momentum matters',()=>{
+ const normal=SpinC.freshLoadout('attack');normal.dark='dive';const b=SpinC.build('attack',normal);assert.equal(b.dark,null);
+ const old=SpinC.fresh();old.loadouts.attack.dark='dive';delete old.loadouts.dark;const migrated=SpinC.sanitize(old);assert.equal(migrated.loadouts.attack.dark,null);assert.equal(migrated.loadouts.dark.dark,'dive');
+ const n=SpinP.make({player:b,mode:'training'});SpinP.start(n);n.p.hp=30;assert.equal(SpinP.canUse(n,'dark'),false);assert.equal(SpinP.ability(n,'dark'),false);
+ const load=SpinC.freshLoadout('dark');load.burst='dive';const s=SpinP.make({player:SpinC.build('dark',load),mode:'training'});SpinP.start(s);assert.equal(SpinP.ability(s,'burst'),false);assert.equal(SpinP.ability(s,'burst',{x:0,y:0}),false);assert.equal(s.energy,100);
+ assert.ok(SpinP.ability(s,'burst',{x:160,y:100}));for(let i=0;i<79;i++)SpinP.step(s,1/120);assert.ok(Math.hypot(s.p.x-160,s.p.y-100)<1);assert.equal(s.p.leap,0);
+ const rim=SpinP.make({mode:'training'});SpinP.start(rim);rim.p.x=330.99;rim.p.y=180;rim.p.vx=20;rim.p.vy=0;SpinP.step(rim,.02);assert.equal(rim.state,'battle');assert.ok(rim.p.x<331);assert.ok(rim.p.vx<0);
+ rim.p.x=330.99;rim.p.vx=230;SpinP.step(rim,.02);assert.equal(rim.reason,'Ring out');assert.equal(rim.result,'lose');
 });

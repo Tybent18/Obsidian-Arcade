@@ -62,13 +62,13 @@ Shift gravity, collect shards, traverse portals and escape nine realities.
 
 ### Spinfinity
 
-**Spinning-top battle simulator · V0.2 — Workshop Awakening**
+**Spinning-top battle simulator · V0.3 — Spirit Clash**
 
-Six original chassis and pilots, four painted stadiums, Rival Duel, Exhibition and Training. Build a top with a contact ring, weight disc, height coupler, drive tip and optional function mount. Five physical components including the chassis are separate from fantasy move families. Earn workshop credits by winning Rival Duels; all starters are free, and no purchases use real money.
+Seven original chassis and pilots, four painted stadiums, Rival Duel, Exhibition and Training. Build a top with a contact ring, weight disc, height coupler, drive tip and optional function mount. Five physical components including the chassis are separate from fantasy move families. Earn workshop credits by winning Rival Duels; all starters are free, and no purchases use real money.
 
-**How to play:** Swipe, use arrow keys, or tap the directional buttons to launch and dash. Spin determines endurance; lock integrity determines burst resistance. Win by spin finish, burst finish, ring out, or leading at the time limit. Burst Moves require full charge; Raw Moves trade spin for power with a cooldown; Dark Moves are a once-per-bout low-spin option. Function modules give persistent mechanical advantages. Training is a passive sparring mode with accelerated charge and no credit rewards.
+**How to play:** Swipe, use arrow keys, or tap the directional buttons to launch and dash. Spin determines endurance; lock integrity determines burst resistance. Win by spin finish, burst finish, ring out, or leading at the time limit. Burst Moves require full charge; Raw Moves trade spin for power with a cooldown; Dark Moves are a once-per-bout low-spin option exclusive to Dark-class tops. Aim Sky Descent inside the stadium; strong outward momentum produces ring-outs. Function modules give persistent mechanical advantages. Training is a passive sparring mode with accelerated charge and no credit rewards.
 
-**Engineering focus:** fixed-step collision impulses, modular stat composition, arena-specific traction and pull, original WebP combat sprites, pilot cut-ins, local save validation and an earned-credit shop. The existing video demo depicts the earlier V0.1 prototype. See [Spinfinity design notes](SPINFINITY.md) for the mechanical research and implementation decisions.
+**Engineering focus:** fixed-step collision impulses, modular stat composition, arena-specific traction and pull, original WebP combat sprites, animated spirit attacks, separate battle and workshop screens, local save validation and an earned-credit shop. The existing video demo depicts the earlier V0.1 prototype. See [Spinfinity design notes](SPINFINITY.md) for the mechanical research and implementation decisions.
 
 [Play](https://tybent18.github.io/Obsidian-Arcade/games/spinfinity/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=spinfinity) · [HTML](../games/spinfinity/index.html) · [CSS](../games/spinfinity/style.css) · [JavaScript](../games/spinfinity/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/Wsk4FGwXqThV/) · [Back to game index](../README.md#game-index)
 

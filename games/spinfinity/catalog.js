@@ -13,7 +13,8 @@
     stamina:{label:'Stamina',desc:'Low energy loss and long spin life.',color:'#78e3af'},
     speed:{label:'Speed',desc:'Rapid repositioning and short dash cooldown.',color:'#ffcc63'},
     balance:{label:'Balance',desc:'Versatile across the main combat traits.',color:'#c7a0ff'},
-    control:{label:'Control',desc:'Precise handling and deliberate counters.',color:'#7de7e5'}
+    control:{label:'Control',desc:'Precise handling and deliberate counters.',color:'#7de7e5'},
+    dark:{label:'Dark',desc:'Risky offense; the only class with a Dark Move.',color:'#cc80ff'}
   };
   const themes = {animal:'Animal',plant:'Plant',mythology:'Mythology',deity:'Celestial / deity',mechanical:'Mechanical',elemental:'Elemental',cosmic:'Cosmic',abstract:'Abstract'};
   const cores = {
@@ -22,7 +23,8 @@
     stamina:{name:'Verdant Halo',type:'stamina',theme:'plant',art:'stamina',color:'#68eba6',mass:1.02,atk:.87,drain:1.35,dash:210,guard:.94,lock:1.06,desc:'Rotational efficiency outlasts the opposition.'},
     speed:{name:'Volt Mirage',type:'speed',theme:'animal',art:'speed',color:'#ffcf63',mass:.94,atk:1.13,drain:2.75,dash:285,guard:1.01,lock:.92,desc:'Quick acceleration, sharp angles and evasive dashes.'},
     balance:{name:'Lunar Aegis',type:'balance',theme:'deity',art:'balance',color:'#c2a1ff',mass:1.15,atk:1.04,drain:2.04,dash:230,guard:.88,lock:1.08,desc:'Balanced contact geometry and a reinforced lock.'},
-    control:{name:'Prism Warden',type:'control',theme:'mythology',art:'control',color:'#76e4e3',mass:1.1,atk:1.01,drain:1.95,dash:235,guard:.9,lock:1.12,desc:'Fine handling and controlled defensive responses.'}
+    control:{name:'Prism Warden',type:'control',theme:'mythology',art:'control',color:'#76e4e3',mass:1.1,atk:1.01,drain:1.95,dash:235,guard:.9,lock:1.12,desc:'Fine handling and controlled defensive responses.'},
+    dark:{name:'Obsidian Revenant',type:'dark',theme:'cosmic',art:'dark',color:'#c380ff',mass:1.08,atk:1.24,drain:2.6,dash:244,guard:1.05,lock:.94,desc:'A volatile void drake that awakens when spin is low.'}
   };
   const pilots = {
     riven:{name:'Riven Sol',role:'The Challenger',art:'attack',core:'attack',desc:'Direct, fearless and always chasing a clean strike.'},
@@ -30,7 +32,8 @@
     oren:{name:'Oren Vale',role:'The Endurance Ace',art:'stamina',core:'stamina',desc:'Trusts rhythm, stamina and long battles.'},
     jace:{name:'Jace Flint',role:'The Sprinter',art:'speed',core:'speed',desc:'Lives for angles, timing and fast repositioning.'},
     selene:{name:'Selene Rook',role:'The Tactician',art:'balance',core:'balance',desc:'Combines offense and defense with precision.'},
-    noa:{name:'Noa Vey',role:'The Engineer',art:'control',core:'control',desc:'Experiments with mechanical interactions.'}
+    noa:{name:'Noa Vey',role:'The Engineer',art:'control',core:'control',desc:'Experiments with mechanical interactions.'},
+    dax:{name:'Dax Umbra',role:'The Eclipse',art:'dark',core:'dark',desc:'Turns desperate situations into decisive counters.'}
   };
   const items = {
     ring:{
@@ -80,7 +83,7 @@
     ram:{name:'Ramming',desc:'Aim at the rival and empower the next collision.',icon:'↗'},
     pulse:{name:'Detonation',desc:'Release a radial shockwave; stronger close to the rival.',icon:'◉'},
     charge:{name:'Acceleration',desc:'Accelerate sharply and sustain a powered rush.',icon:'»'},
-    dive:{name:'Sky Descent',desc:'Leap momentarily, then land with a shockwave.',icon:'↓'},
+    dive:{name:'Sky Descent',desc:'Aim at a point, leap, then land with a local shockwave.',icon:'↓'},
     guard:{name:'Barrier',desc:'Raise a temporary guard to reduce damage and lock loss.',icon:'⬡'},
     recover:{name:'Spin Recovery',desc:'Restore spin and a small amount of lock integrity.',icon:'↺'},
     vortex:{name:'Vortex',desc:'Pull the rival closer while delivering a contact pulse.',icon:'⊙'}
@@ -96,10 +99,10 @@
     exhibition:{label:'Exhibition',desc:'Choose any rival and difficulty. No progression rewards.'},
     training:{label:'Training',desc:'Practice movement and abilities against a passive dummy. No credits.'}
   };
-  const defaultRing={attack:'talon',defense:'shield',stamina:'orbit',speed:'razor',balance:'crescent',control:'prism'};
-  const defaultTip={attack:'flat',defense:'round',stamina:'needle',speed:'glide',balance:'hybrid',control:'grip'};
-  const defaultStyle={attack:'ram',defense:'guard',stamina:'recover',speed:'charge',balance:'pulse',control:'vortex'};
-  function freshLoadout(core){return {ring:defaultRing[core],weight:'standard',coupler:'mid',tip:defaultTip[core],function:'none',burst:defaultStyle[core],raw:'ram',dark:'dive'};}
+  const defaultRing={attack:'talon',defense:'shield',stamina:'orbit',speed:'razor',balance:'crescent',control:'prism',dark:'crescent'};
+  const defaultTip={attack:'flat',defense:'round',stamina:'needle',speed:'glide',balance:'hybrid',control:'grip',dark:'hybrid'};
+  const defaultStyle={attack:'ram',defense:'guard',stamina:'recover',speed:'charge',balance:'pulse',control:'vortex',dark:'pulse'};
+  function freshLoadout(core){return {ring:defaultRing[core],weight:'standard',coupler:'mid',tip:defaultTip[core],function:'none',burst:defaultStyle[core],raw:'ram',dark:core==='dark'?'dive':null};}
   const free = Object.entries(items).flatMap(([slot,parts])=>Object.entries(parts).filter(([,p])=>p.price===0).map(([id])=>slot+':'+id));
   function fresh(){return {version,credits:300,stage:1,wins:0,pilot:'riven',core:'attack',arena:'nexus',owned:[...free],loadouts:Object.fromEntries(Object.keys(cores).map(id=>[id,freshLoadout(id)]))};}
   function has(dict,id){return typeof id==='string'&&Object.hasOwn(dict,id);}
@@ -111,7 +114,7 @@
     for(const core of Object.keys(cores)){
       const load=value.loadouts?.[core];if(!load)continue;
       for(const slot of Object.keys(items))if(has(items[slot],load[slot])&&out.owned.includes(slot+':'+load[slot]))out.loadouts[core][slot]=load[slot];
-      for(const key of ['burst','raw','dark'])if(has(styles,load[key]))out.loadouts[core][key]=load[key];
+      for(const key of ['burst','raw','dark'])if((key!=='dark'||core==='dark')&&has(styles,load[key]))out.loadouts[core][key]=load[key];
     }
     return out;
   }
@@ -126,7 +129,7 @@
     for(const slot of Object.keys(items)){const part=items[slot][load[slot]]||items[slot][freshLoadout(core)[slot]];for(const [stat,n] of Object.entries(part.stats))b[stat]=(b[stat]||0)+n;}
     for(const [key,min,max] of [['mass',.65,2.1],['atk',.6,1.85],['drain',.85,3.7],['dash',155,335],['guard',.55,1.2],['lock',.65,1.7],['friction',.28,1],['height',-.5,.5]])b[key]=clamp(b[key],min,max);
     b.dashCooldown=core==='speed'?.62:core==='control'?.78:.9;
-    b.burst=has(styles,b.burst)?b.burst:defaultStyle[core];b.raw=has(styles,b.raw)?b.raw:'ram';b.dark=has(styles,b.dark)?b.dark:'dive';
+    b.burst=has(styles,b.burst)?b.burst:defaultStyle[core];b.raw=has(styles,b.raw)?b.raw:'ram';b.dark=core==='dark'?(has(styles,b.dark)?b.dark:'dive'):null;
     return b;
   }
   function award(profile,mode,result,stage){
