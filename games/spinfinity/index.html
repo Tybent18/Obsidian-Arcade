@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1222"><title>Spinfinity | Obsidian Arcade</title><link rel="stylesheet" href="../../assets/game-shell.css"><link rel="stylesheet" href="style.css"></head>
-<body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.3</span></nav>
+<body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.4</span></nav>
 <main id="game">
 <header class="masthead menu-chrome"><div><p class="eyebrow">THE PHYSICS OF POWER</p><h1>SPIN<span>FINITY</span></h1></div><div class="profile-stats"><div><span>Rival stage</span><strong id="stage">1</strong></div><div><span>Wins</span><strong id="wins">0</strong></div><div><span>Workshop credits</span><strong class="currency" id="credits">300</strong></div></div></header>
 <nav class="workbench-nav menu-chrome" role="tablist" aria-label="Game sections"><button id="setupTab" role="tab" aria-selected="true" aria-controls="setupPanel">Match setup</button><button id="garageTab" role="tab" aria-selected="false" aria-controls="garagePanel">Garage</button><button id="shopTab" role="tab" aria-selected="false" aria-controls="shopPanel">Parts shop</button><button id="guideTab" role="tab" aria-selected="false" aria-controls="guidePanel">Guide</button></nav>
@@ -35,13 +35,14 @@
     </div><div class="battle-commands"><div class="combat-controls">
       <button class="primary" id="launch">Launch</button><button class="secondary" id="reset">Reset bout</button>
     </div>
-    <div class="energy-head"><span>Ability charge</span><b id="chargeText">0%</b></div><div class="meter charge"><i id="chargeBar"></i></div>
+    <div class="energy-head"><span>Ability charge</span><b id="chargeText">0%</b></div><div class="meter charge"><i id="chargeBar"></i><i class="charge-mark burst-mark"></i><i class="charge-mark dark-mark" id="darkMark" hidden></i></div>
     <div id="aimPanel" class="aim-panel" hidden><b>Aim Sky Descent</b><p>Tap a target inside the stadium, or move the crosshair and confirm.</p><div><button id="cancelAim" class="secondary">Cancel</button><button id="confirmAim" class="primary">Confirm target</button></div></div>
     <div class="ability-actions">
-      <button id="special" class="burst" disabled><span>Burst Move</span><strong id="burstName">Ramming</strong><small id="burstHint">100 charge</small></button>
-      <button id="raw" class="raw" disabled><span>Raw Move</span><strong id="rawName">Ramming</strong><small id="rawHint">8 spin · cooldown</small></button>
-      <button id="dark" class="dark" hidden disabled><span>Dark Move</span><strong id="darkName">Sky Descent</strong><small id="darkHint">Low spin · 65 charge</small></button>
+      <button id="special" class="burst" disabled><span>Burst Move</span><strong id="burstName">Ramming</strong><small id="burstHint">30 charge · 5 stamina</small></button>
+      <button id="dark" class="dark" hidden disabled><span>Dark Move</span><strong id="darkName">Sky Descent</strong><small id="darkHint">65 charge · 12 stamina</small></button>
+      <button id="raw" class="raw" disabled><span>Raw Move</span><strong id="rawName">Ramming</strong><small id="rawHint">100 charge · 20 stamina</small></button>
     </div>
+    <button id="functionAction" class="function-action" disabled hidden><img id="functionArt" alt=""><div><span>Special function</span><strong id="functionName"></strong><small id="functionHint"></small></div><b id="functionState"></b></button>
     <div class="movement"><span id="dashStatus">Dash ready</span><div class="direction-pad" aria-label="Directional launch and dash"><button data-dir="0,-1" aria-label="Up">↑</button><button data-dir="-1,0" aria-label="Left">←</button><button data-dir="0,1" aria-label="Down">↓</button><button data-dir="1,0" aria-label="Right">→</button></div></div>
     <div class="battle-stats" aria-label="Battle statistics"><span>Clashes <b id="hits">0</b></span><span>Peak impact <b id="peak">0</b></span><span>Dashes <b id="dashes">0</b></span><span>Abilities <b id="abilities">0</b></span></div>
   </div></div>
@@ -59,7 +60,7 @@
   </section>
   <section id="garagePanel" class="pane" role="tabpanel" aria-labelledby="garageTab" hidden>
     <div class="section-head"><h2>Combat loadout</h2><span id="buildTheme" class="tag">Animal</span></div>
-    <div class="build-showcase" id="showcase"><div><p class="eyebrow" id="buildClass">ATTACK</p><h3 id="topName">Ember Kestrel</h3><p id="description">High contact force.</p><p id="functionLabel" class="module-label">Empty Mount</p></div><img id="buildArt" alt="Selected spinning top"></div>
+    <div class="build-showcase" id="showcase"><div><p class="eyebrow" id="buildClass">ATTACK</p><h3 id="topName">Ember Kestrel</h3><p id="description">High contact force.</p><p id="functionLabel" class="module-label">Empty Mount</p><p id="functionDescription" class="field-note"></p></div><img id="buildArt" alt="Selected spinning top"></div>
     <div class="stat-grid" id="buildStats" aria-label="Loadout stats"></div>
     <fieldset id="garageFields"><legend>Top and pilot</legend>
       <div class="field-grid"><label>Top chassis<select id="build"></select></label><label>Pilot<select id="pilot"></select></label></div>
@@ -76,10 +77,10 @@
   </section>
   <section id="guidePanel" class="pane" role="tabpanel" aria-labelledby="guideTab" hidden>
     <h2>Field guide</h2>
-    <details open><summary>Mechanical assembly</summary><p>Core: chassis and motif. Contact ring: impact geometry. Weight disc: mass and rotational efficiency. Height coupler: reach and burst resistance. Drive tip: traction, movement and spin drain. Function mount: one active mechanical passive.</p></details>
+    <details open><summary>Mechanical assembly</summary><p>Core: chassis and motif. Contact ring: impact geometry. Weight disc: mass and rotational efficiency. Height coupler: reach and burst resistance. Drive tip: traction, movement and spin drain. Function mount: one equippable, manually triggered mechanical action.</p></details>
     <details open><summary>Combat classes</summary><div id="typeGuide"></div></details>
     <details><summary>Specializations</summary><p>Animal, plant, mythology, celestial/deity, mechanical, elemental, cosmic and abstract motifs. These are visual identities, independent of combat class.</p></details>
-    <details open><summary>Abilities and controls</summary><p>Drag or use arrows to launch/dash. Dashing costs spin. Burst Moves require full charge. Raw Moves cost 8 spin and have an 8-second cooldown. Only Dark-class tops can use Dark Moves, available once per battle below 38% spin, with 65 charge and a 7-spin cost.</p><p>Sky Descent requires a chosen landing point. A slow rim graze is deflected; a strong outward hit or reckless dash can ring out. Win by spin finish, ring out, burst finish (lock depleted), or leading at the 90-second limit. Training is a passive practice opponent with faster charge and no rewards.</p></details>
+    <details open><summary>Abilities and controls</summary><p>Drag or use arrows to launch/dash. Dashing costs spin. Burst &lt; Dark &lt; Raw. Burst: 30 charge, 5 stamina, 3s cooldown. Dark: 65 charge, 12 stamina, once per bout at 38% stamina or less; Dark-class only. Raw: 100 charge, 20 stamina, 10s cooldown. Equipped special functions are ready from launch; they consume a little stamina and use their own cooldown, not ability charge.</p><p>Sky Descent requires a chosen landing point. A slow rim graze is deflected; a strong outward hit or reckless dash can ring out. Win by spin finish, ring out, burst finish (lock depleted), or leading at the 90-second limit. Training is a passive practice opponent with faster charge and no rewards.</p></details>
     <details><summary>Move families</summary><div id="moveGuide"></div></details>
   </section>
 </div>

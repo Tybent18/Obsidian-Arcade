@@ -61,9 +61,10 @@ test('Spinfinity all seven reusable move families work across each move category
   const load=SpinC.freshLoadout('dark');load.burst=load.raw=load.dark=style;
   const build=SpinC.build('dark',load),s=SpinP.make({player:build,mode:'training'});SpinP.start(s);
   s.p.x=170;s.e.x=193;s.p.y=s.e.y=180;
-  assert.ok(SpinP.canUse(s,'burst'));assert.ok(SpinP.ability(s,'burst',{x:190,y:180}));assert.equal(s.energy,0);
+  assert.ok(SpinP.canUse(s,'burst'));assert.ok(SpinP.ability(s,'burst',{x:190,y:180}));assert.equal(s.energy,70);
+  assert.equal(s.burstCD,3);
   for(let k=0;k<60;k++)SpinP.tick(s,1/120);
-  const raw=SpinP.make({player:build,mode:'training'});SpinP.start(raw);assert.ok(SpinP.ability(raw,'raw',{x:190,y:180}));assert.equal(raw.rawCD,8);assert.equal(SpinP.ability(raw,'raw',{x:190,y:180}),false);
+  const raw=SpinP.make({player:build,mode:'training'});SpinP.start(raw);assert.ok(SpinP.ability(raw,'raw',{x:190,y:180}));assert.equal(raw.rawCD,10);assert.equal(SpinP.ability(raw,'raw',{x:190,y:180}),false);
   const dark=SpinP.make({player:build,mode:'training'});SpinP.start(dark);assert.equal(SpinP.canUse(dark,'dark'),false);dark.p.hp=30;assert.ok(SpinP.ability(dark,'dark',{x:190,y:180}));assert.equal(dark.energy,35);assert.equal(dark.darkUsed,true);assert.equal(SpinP.ability(dark,'dark',{x:190,y:180}),false);
  }
 });
@@ -82,4 +83,47 @@ test('Spinfinity Dark is exclusive, aim validates before spending, and rim momen
  assert.ok(SpinP.ability(s,'burst',{x:160,y:100}));for(let i=0;i<79;i++)SpinP.step(s,1/120);assert.ok(Math.hypot(s.p.x-160,s.p.y-100)<1);assert.equal(s.p.leap,0);
  const rim=SpinP.make({mode:'training'});SpinP.start(rim);rim.p.x=330.99;rim.p.y=180;rim.p.vx=20;rim.p.vy=0;SpinP.step(rim,.02);assert.equal(rim.state,'battle');assert.ok(rim.p.x<331);assert.ok(rim.p.vx<0);
  rim.p.x=330.99;rim.p.vx=230;SpinP.step(rim,.02);assert.equal(rim.reason,'Ring out');assert.equal(rim.result,'lose');
+});
+
+test('Spinfinity move hierarchy: shared charge, stamina, cooldown and real damage',()=>{
+ const tier=SpinP.tiers;assert.ok(tier.burst.mult<tier.dark.mult&&tier.dark.mult<tier.raw.mult);
+ assert.ok(tier.burst.charge<tier.dark.charge&&tier.dark.charge<tier.raw.charge);
+ assert.ok(tier.burst.cost<tier.dark.cost&&tier.dark.cost<tier.raw.cost);
+ const load=SpinC.freshLoadout('dark');load.burst=load.dark=load.raw='pulse';const player=SpinC.build('dark',load);
+ const pulseDamage={};
+ for(const cat of ['burst','dark','raw']){
+  const s=SpinP.make({player,mode:'training'});SpinP.start(s);s.p.hp=35;s.p.x=155;s.e.x=190;s.p.y=s.e.y=180;s.p.vx=s.e.vx=s.p.vy=s.e.vy=0;
+  s.energy=tier[cat].charge-1;assert.equal(SpinP.ability(s,cat),false);assert.equal(s.p.hp,35);
+  s.energy=tier[cat].charge;s.p.hp=tier[cat].cost;assert.equal(SpinP.ability(s,cat),false);s.p.hp=35;
+  assert.ok(SpinP.ability(s,cat));assert.equal(s.energy,0);assert.equal(s.p.hp,35-tier[cat].cost);pulseDamage[cat]=100-s.e.hp;
+  s.energy=100;assert.equal(SpinP.ability(s,cat),false);
+ }
+ assert.ok(pulseDamage.raw>pulseDamage.dark*1.5);assert.ok(pulseDamage.dark>pulseDamage.burst*1.5);
+ const ramDamage={};
+ for(const cat of ['burst','dark','raw']){
+  const l={...load,burst:'ram',dark:'ram',raw:'ram'};const s=SpinP.make({player:SpinC.build('dark',l),mode:'training'});SpinP.start(s);s.p.hp=35;s.p.x=170;s.e.x=195;s.p.y=s.e.y=180;s.e.vx=-100;s.e.vy=0;
+  assert.ok(SpinP.ability(s,cat));assert.ok(SpinP.collide(s));ramDamage[cat]=100-s.e.hp;
+ }
+ assert.ok(ramDamage.raw>ramDamage.dark*1.2);assert.ok(ramDamage.dark>ramDamage.burst*1.2);
+});
+test('Spinfinity installed special functions work immediately and have independent costs and cooldowns',()=>{
+ const build=id=>SpinC.build('attack',{...SpinC.freshLoadout('attack'),function:id});
+ const base=SpinP.make({player:build('none')});SpinP.start(base);assert.equal(SpinP.useFunction(base),false);
+ for(const id of ['wings','horns','thorns','gyro','springs','shield']){
+  const s=SpinP.make({player:build(id)}),part=SpinC.items.function[id];assert.equal(SpinP.canUseFunction(s),false);SpinP.start(s);assert.equal(s.energy,0);
+  s.p.hp=part.cost;assert.equal(SpinP.useFunction(s),false);s.p.hp=100;
+  assert.ok(SpinP.useFunction(s));assert.equal(s.energy,0);assert.equal(s.p.hp,100-part.cost);assert.equal(s.p.functionTime,part.duration);assert.equal(s.p.functionCD,part.cooldown);assert.equal(s.stats.functions,1);assert.equal(SpinP.useFunction(s),false);
+  SpinP.consume(s);SpinP.step(s,.01);assert.ok(s.p.functionCD<part.cooldown);assert.ok(s.p.functionTime<part.duration);
+ }
+ const clash=(id,on)=>{const s=SpinP.make({player:build(id)});SpinP.start(s);if(on)SpinP.useFunction(s);s.p.x=170;s.e.x=190;s.p.y=s.e.y=180;s.p.vx=150;s.e.vx=-150;s.p.vy=s.e.vy=0;SpinP.collide(s);return s;};
+ assert.ok(clash('horns',true).e.hp<clash('horns',false).e.hp);
+ assert.ok(clash('thorns',true).e.hp<clash('thorns',false).e.hp);
+ assert.ok(clash('springs',true).p.vx>clash('springs',false).p.vx);
+ assert.ok(clash('shield',true).p.lock>clash('shield',false).p.lock);
+ const w=SpinP.make({player:build('wings')});SpinP.start(w);SpinP.useFunction(w);const hp=w.p.hp;SpinP.dash(w,1,0);assert.equal(w.p.hp,hp-2);assert.ok(w.p.vx>w.p.b.dash);
+ const g=SpinP.make({player:build('gyro'),mode:'training'});SpinP.start(g);SpinP.useFunction(g);g.p.hp=50;SpinP.step(g,.1);assert.ok(g.p.hp>50-g.p.b.drain*.05);
+});
+test('Spinfinity moderately stronger rim catches intermediate impacts but ejects hard outward hits',()=>{
+ const s=SpinP.make({mode:'training'});SpinP.start(s);s.p.x=330.99;s.p.y=180;s.p.vx=85;s.p.vy=0;SpinP.step(s,.001);assert.equal(s.state,'battle');assert.ok(s.p.vx<0);
+ s.p.x=330.99;s.p.vx=130;SpinP.step(s,.001);assert.equal(s.result,'lose');assert.equal(s.reason,'Ring out');
 });

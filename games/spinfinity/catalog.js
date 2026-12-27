@@ -70,12 +70,12 @@
     },
     function:{
       none:{name:'Empty Mount',price:0,desc:'No special function. Clean and lightweight.',stats:{}},
-      wings:{name:'Aero Wings',price:140,desc:'After a dash, reduce movement friction and energy cost.',stats:{dash:13,drain:-.08}},
-      horns:{name:'Impact Horns',price:155,desc:'Fast collisions gain extra attack damage.',stats:{atk:.08,lock:-.06}},
-      thorns:{name:'Reactive Thorns',price:165,desc:'Return a portion of incoming contact damage.',stats:{guard:.03,mass:.04}},
-      gyro:{name:'Gyro Stabilizer',price:185,desc:'Reduce passive spin drain while moving slowly.',stats:{drain:-.18,mass:.07}},
-      springs:{name:'Recoil Springs',price:160,desc:'Absorb part of a heavy collision impulse.',stats:{guard:-.045,mass:.05}},
-      shield:{name:'Lock Cage',price:195,desc:'Reduce burst integrity loss; adds weight.',stats:{lock:.22,mass:.11,dash:-8}}
+      wings:{name:'Aero Wings',price:140,desc:'Deploy wings for 4s: faster dashes, reduced traction and cheaper dashes.',cost:4,cooldown:8,duration:4,color:'#73e8ff',stats:{dash:13,drain:-.08}},
+      horns:{name:'Impact Horns',price:155,desc:'Arm the horns for 4s: the next fast clash deals extra damage and knockback.',cost:5,cooldown:9,duration:4,color:'#ff9a64',stats:{atk:.08,lock:-.06}},
+      thorns:{name:'Reactive Thorns',price:165,desc:'Extend thorns for 4s: reflect 40% of incoming clash damage.',cost:4,cooldown:9,duration:4,color:'#e5a4ff',stats:{guard:.03,mass:.04}},
+      gyro:{name:'Gyro Stabilizer',price:185,desc:'Stabilize for 6s: reduce spin drain by 60% and improve braking.',cost:3,cooldown:11,duration:6,color:'#85f6bf',stats:{drain:-.18,mass:.07}},
+      springs:{name:'Recoil Springs',price:160,desc:'Brace for 3s: absorb heavy recoil and outward momentum.',cost:4,cooldown:8,duration:3,color:'#ffd38a',stats:{guard:-.045,mass:.05}},
+      shield:{name:'Lock Cage',price:195,desc:'Engage the cage for 5s: dramatically reduce lock damage.',cost:5,cooldown:10,duration:5,color:'#a6caff',stats:{lock:.22,mass:.11,dash:-8}}
     }
   };
   const slots = {ring:'Contact ring',weight:'Weight disc',coupler:'Height coupler',tip:'Drive tip',function:'Special function'};

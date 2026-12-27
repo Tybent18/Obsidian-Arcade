@@ -10,7 +10,7 @@ test('Spinfinity separate screens, starter picks, and training abilities',async(
  await page.locator('#burstSelect').selectOption('pulse');await page.locator('#setupTab').click();await page.locator('#enterBattle').click();
  await expect(page.locator('#playerName')).toHaveText('Prism Warden');await expect(page.locator('#playerPilot')).toHaveText('Noa Vey');await expect(page.locator('#arenaName')).toHaveText('Astral Ring');
  await expect(page.locator('#garagePanel')).toBeHidden();await expect(page.locator('#shopTab')).toBeHidden();await expect(page.locator('#dark')).toBeHidden();
- await page.locator('#launch').click();await expect(page.locator('#special')).toBeEnabled();await page.locator('#special').click();await expect(page.locator('#abilities')).toHaveText('1');await expect(page.locator('#raw')).toBeEnabled();
+ await page.locator('#launch').click();await expect(page.locator('#special')).toBeEnabled();await page.locator('#special').click();await expect(page.locator('#abilities')).toHaveText('1');await expect(page.locator('#raw')).toBeDisabled();await expect(page.locator('#functionAction')).toBeHidden();
  await page.locator('#leaveBattle').click();await expect(page.locator('#setupPanel')).toBeVisible();await expect(page.locator('#battlePanel')).toBeHidden();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);expect(errors).toEqual([]);
 });
@@ -34,4 +34,12 @@ test('Spinfinity tour mode does not persist purchased parts',async({page})=>{
  await page.goto(url+'?tour=1');await page.locator('#shopTab').click();await page.getByRole('button',{name:'Buy and equip Aero Wings'}).click();
  await expect(page.locator('#credits')).toHaveText('160');expect(await page.evaluate(()=>localStorage.getItem('spinfinity-garage-v1'))).toBe(null);
  await page.reload();await expect(page.locator('#credits')).toHaveText('300');
+});
+
+test('Spinfinity equipped functions launch ready without building charge and cannot be spammed',async({page})=>{
+ await page.goto(url+'?tour=1');await page.locator('#shopTab').click();await page.getByRole('button',{name:'Buy and equip Aero Wings'}).click();
+ await page.locator('#setupTab').click();await page.locator('#enterBattle').click();await expect(page.locator('#functionAction')).toBeVisible();await expect(page.locator('#functionName')).toHaveText('Aero Wings');await expect(page.locator('#functionAction')).toBeDisabled();
+ await page.locator('#launch').click();await expect(page.locator('#functionAction')).toBeEnabled();await expect(page.locator('#raw')).toBeDisabled();
+ await page.locator('#functionAction').click();await expect(page.locator('#functionAction')).toBeDisabled();await expect(page.locator('#functionState')).toContainText('Active');await expect(page.locator('#cutinCategory')).toHaveText('SPECIAL FUNCTION');
+ await page.locator('#reset').click();await expect(page.locator('#functionState')).toHaveText('On launch');
 });

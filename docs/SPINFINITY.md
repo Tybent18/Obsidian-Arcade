@@ -1,4 +1,4 @@
-# Spinfinity: Workshop Awakening (V0.3)
+# Spinfinity: Workshop Awakening (V0.4)
 
 An original spinning-top combat game. Real mechanical toys inform the *functions* of parts, not the appearance, names, branded designs or exact product assemblies. The pilots, chassis, arena designs, names and fantasy move families are original; no Koma story names or characters are used.
 
@@ -13,26 +13,36 @@ Official Hasbro documentation describes modern interchangeable blade, ratchet an
 | Weight disc | Effective mass, rotational efficiency, trade-offs |
 | Height coupler | Height, lock resistance and contact damage |
 | Drive tip | Traction, lateral movement, dash output and spin loss |
-| Function mount | One bonus mechanism/passive; not a mandatory part |
+| Function mount | One equipable active mechanism with a stat bonus; not a mandatory part |
 
 The simulation is an arcade model, not a calibrated model of physical toys. Values are dimensionless game balance variables rather than measured hardware specs. Rotational speed is visualized, stamina models spin energy, and lock integrity models the assembly's resistance to disassembly.
 
 ## Archetypes and motifs
 
-Attack, Defense, Stamina, Speed, Balance, Control, Dark. Visual specializations (Animal, Plant, Mythology, Celestial/deity, Mechanical, Elemental, Cosmic, Abstract) are a separate taxonomy; the seven currently illustrated starters represent five of these motifs. Pilots are cosmetic for V0.3 and may be mixed with any chassis. Future skins or motifs should not imply mechanical superiority.
+Attack, Defense, Stamina, Speed, Balance, Control, Dark. Visual specializations (Animal, Plant, Mythology, Celestial/deity, Mechanical, Elemental, Cosmic, Abstract) are a separate taxonomy; the seven currently illustrated starters represent five of these motifs. Pilots are cosmetic for V0.4 and may be mixed with any chassis. Future skins or motifs should not imply mechanical superiority.
 
 ## Abilities
 
-- **Special Function**: one modular passive chosen in the shop: wings (dash efficiency), horns (fast collision damage), thorns (damage return), gyroscope (slow-speed spin efficiency), recoil springs (impulse damping), lock cage (integrity protection).
-- **Burst Move**: fully charged, repeatable active ability.
-- **Raw Move**: 8 spin cost, 8s cooldown; weaker than Burst.
-- **Dark Move**: Dark-class chassis only; once per bout, at or below 38% spin, requires 65 charge and costs 7 spin; stronger but risky.
+- **Burst Move**: baseline strength (1×), costs 30 charge and 5 stamina, 3s cooldown. Easiest to reach.
+- **Dark Move**: intermediate strength (1.75× base ability multiplier), 65 charge and 12 stamina, once per bout at 38% stamina or less. Dark-class only.
+- **Raw Move**: strongest (2.8× base ability multiplier), full 100 charge and 20 stamina, 10s cooldown. All classes can use.
+- **Special Function**: a manually activated mechanical module chosen in the shop. Available immediately after launch, independent of ability charge; each costs stamina and has its own cooldown. Only the equipped module appears in battle. Equipment stat modifiers remain passive; activated effects are timed.
+
+| Module | Stamina | Cooldown | Action |
+|---|---:|---:|---|
+| Aero Wings | 4 | 8s | 4s faster and cheaper dashes, lower friction |
+| Impact Horns | 5 | 9s | Arm next fast clash for 4s, increasing damage and impulse |
+| Reactive Thorns | 4 | 9s | Reflect 40% of incoming contact damage for 4s |
+| Gyro Stabilizer | 3 | 11s | 6s lower drain and better braking |
+| Recoil Springs | 4 | 8s | 3s recoil resistance and braking |
+| Lock Cage | 5 | 10s | 5s reduced lock loss |
+
 
 Reusable families are Ramming, Detonation, Acceleration, Sky Descent, Barrier, Spin Recovery, Vortex. Each family has a distinct physics effect scaled by move tier. Sky Descent pauses the action for aiming, spends its cost only on a valid landing point, and strikes that location rather than tracking the rival. This separates mechanical design from signature moves; later bespoke effects can extend the catalog.
 
 ## Stadiums and modes
 
-Nexus Circuit (neutral), Ember Foundry (edge pressure/low friction), Glacier Basin (slippery), Astral Ring (strong central pull). All have the same marked ring-out radius and distinct art. Low outward momentum is deflected by the rim; strong outward velocity (threshold modified by mass, guard and stadium) produces a ring-out. Rival Duel scales CPU attack, stability and movement, with bounded difficulty coefficients to maintain numerical stability. Exhibition enables freely chosen opponents and difficulty. Training uses a passive practice opponent and accelerated ability charging; it earns no currency. No tournament, network multiplayer, real-money shop or paid progression.
+Nexus Circuit (neutral), Ember Foundry (edge pressure/low friction), Glacier Basin (slippery), Astral Ring (strong central pull). All have the same marked ring-out radius and distinct art. Low outward momentum is deflected by the rim; strong outward velocity (base threshold raised from 76 to 90, modified by mass, guard, Recoil Springs and stadium) produces a ring-out. Rival Duel scales CPU attack, stability and movement, with bounded difficulty coefficients to maintain numerical stability. Exhibition enables freely chosen opponents and difficulty. Training uses a passive practice opponent and accelerated ability charging; it earns no currency. No tournament, network multiplayer, real-money shop or paid progression.
 
 ## Economy and saves
 
