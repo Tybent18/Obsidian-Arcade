@@ -4,7 +4,7 @@
 
 An expanding browser-game portfolio by [Ty Bentley (@Tybent18)](https://github.com/Tybent18). Six original V0.1 prototypes explore different computational ideas through interactive gameplay. Built with vanilla HTML, CSS, JavaScript, SVG and Canvas — no build step, dedicated server, external runtime dependencies or accounts.
 
-[Open the arcade (after Pages is enabled)](https://tybent18.github.io/Obsidian-Arcade/) · [Game index](#game-index) · [For recruiters](#for-recruiters) · [Run locally](#run-locally) · [Add a game](#add-a-game)
+[Open the arcade (after Pages is enabled)](https://tybent18.github.io/Obsidian-Arcade/) · [Watch demos](#showcase-gallery) · [Game index](#game-index) · [For recruiters](#for-recruiters) · [Run locally](#run-locally) · [Add a game](#add-a-game)
 
 ## Game index
 
@@ -12,12 +12,12 @@ All titles are listed alphabetically. Jump directly to a game, browse its implem
 
 | Game | Genre | Computational focus | Links |
 | --- | --- | --- | --- |
-| [Chainbound](#chainbound) | Elemental puzzle RPG | Grid adjacency, combo multipliers, gravity refill, guaranteed available moves, character abilities. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/chainbound/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=chainbound) · [Source](games/chainbound/) · [SoloLearn](https://sololearn.com/compiler-playground/WYKF2q0cPd9c/) |
-| [Evolutia](#evolutia) | Adaptive creature RPG | Deterministic trait accumulation, branching and hybrid evolution, dynamic SVG art. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/evolutia/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=evolutia) · [Source](games/evolutia/) · [SoloLearn](https://sololearn.com/compiler-playground/Wsooo2d97mX5/) |
-| [Hive Protocol](#hive-protocol) | Autonomous colony simulator | Multi-agent behaviors, shared resource discovery, pheromone grid with exponential decay, adaptive rival policy. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/hive-protocol/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=hive-protocol) · [Source](games/hive-protocol/) · [SoloLearn](https://sololearn.com/compiler-playground/WX9dTJZldV6s/) |
-| [Numeria](#numeria) | Mathematical combat RPG | Integer arithmetic validation, primality and divisibility, achievable target enumeration, local best score. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/numeria/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=numeria) · [Source](games/numeria/) · [SoloLearn](https://sololearn.com/compiler-playground/WfVL4ty67jrj/) |
-| [Paradox](#paradox) | Gravity puzzle | Deterministic state transitions, breadth-first search, bitmask collectibles, snapshot rewind and cycle detection. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/paradox/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=paradox) · [Source](games/paradox/) · [SoloLearn](https://sololearn.com/compiler-playground/WEQoyMiKj12B/) |
-| [Spinfinity](#spinfinity) | Spinning-top battle simulator | Vector movement, inverse-mass collision impulses, exponential friction, stamina and Canvas particles. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/spinfinity/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=spinfinity) · [Source](games/spinfinity/) · [SoloLearn](https://sololearn.com/compiler-playground/Wsk4FGwXqThV/) |
+| [Chainbound](#chainbound) | Elemental puzzle RPG | Grid adjacency, combo multipliers, gravity refill, guaranteed available moves, character abilities. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/chainbound/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=chainbound) · [Source](games/chainbound/) · [SoloLearn](https://sololearn.com/compiler-playground/WYKF2q0cPd9c/) · [Demo](#chainbound-demo) |
+| [Evolutia](#evolutia) | Adaptive creature RPG | Deterministic trait accumulation, branching and hybrid evolution, dynamic SVG art. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/evolutia/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=evolutia) · [Source](games/evolutia/) · [SoloLearn](https://sololearn.com/compiler-playground/Wsooo2d97mX5/) · [Demo](#evolutia-demo) |
+| [Hive Protocol](#hive-protocol) | Autonomous colony simulator | Multi-agent behaviors, shared resource discovery, pheromone grid with exponential decay, adaptive rival policy. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/hive-protocol/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=hive-protocol) · [Source](games/hive-protocol/) · [SoloLearn](https://sololearn.com/compiler-playground/WX9dTJZldV6s/) · [Demo](#hive-protocol-demo) |
+| [Numeria](#numeria) | Mathematical combat RPG | Integer arithmetic validation, primality and divisibility, achievable target enumeration, local best score. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/numeria/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=numeria) · [Source](games/numeria/) · [SoloLearn](https://sololearn.com/compiler-playground/WfVL4ty67jrj/) · [Demo](#numeria-demo) |
+| [Paradox](#paradox) | Gravity puzzle | Deterministic state transitions, breadth-first search, bitmask collectibles, snapshot rewind and cycle detection. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/paradox/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=paradox) · [Source](games/paradox/) · [SoloLearn](https://sololearn.com/compiler-playground/WEQoyMiKj12B/) · [Demo](#paradox-demo) |
+| [Spinfinity](#spinfinity) | Spinning-top battle simulator | Vector movement, inverse-mass collision impulses, exponential friction, stamina and Canvas particles. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/spinfinity/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=spinfinity) · [Source](games/spinfinity/) · [SoloLearn](https://sololearn.com/compiler-playground/Wsk4FGwXqThV/) · [Demo](#spinfinity-demo) |
 
 ## For players
 
@@ -172,86 +172,79 @@ The homepage sorts the registry alphabetically automatically. Favorites are scop
 
 ## Showcase gallery
 
-[Open the interactive showcase gallery](https://tybent18.github.io/Obsidian-Arcade/showcase.html) · [Live guided interface tour](https://tybent18.github.io/Obsidian-Arcade/showcase.html#tour)
+[Open the interactive video gallery](https://tybent18.github.io/Obsidian-Arcade/showcase.html) · [Live guided interface tour](https://tybent18.github.io/Obsidian-Arcade/showcase.html#tour)
 
-The guided tour demonstrates themes, layouts, search, developer mode, favorites and game navigation. It runs independently of video uploads.
+Eight recorded demos are included in the repository: the arcade walkthrough, the collection trailer and six individual gameplay videos. The hosted gallery provides video players; the direct MP4 links below open the source videos when GitHub Pages is deployed.
 
 ### Arcade walkthrough and collection
 
-- **Interface & Navigation:** [Interactive tour](https://tybent18.github.io/Obsidian-Arcade/showcase.html#tour). Recorded MP4 not yet published.
-- **Complete Game Collection:** compilation video not yet published.
+#### Obsidian Arcade — Complete Game Collection
+
+Six games. Six computational ideas. One arcade.
+
+[Watch MP4](https://tybent18.github.io/Obsidian-Arcade/demos/arcade-collection.mp4) · [Repository video](demos/arcade-collection.mp4)
+
+#### Obsidian Arcade — Interface & Navigation
+
+![Animated preview of the Obsidian Arcade interface](demos/arcade-interface%5B1%5D.gif)
+
+[Watch MP4](https://tybent18.github.io/Obsidian-Arcade/demos/arcade-interface.mp4) · [Repository video](demos/arcade-interface.mp4) · [Interactive tour](https://tybent18.github.io/Obsidian-Arcade/showcase.html#tour)
 
 ### Individual gameplay videos (A–Z)
 
 [Chainbound](#chainbound-demo) · [Evolutia](#evolutia-demo) · [Hive Protocol](#hive-protocol-demo) · [Numeria](#numeria-demo) · [Paradox](#paradox-demo) · [Spinfinity](#spinfinity-demo)
 
-The six gameplay videos have been produced. Inline playback requires uploading the actual MP4s through GitHub's Markdown editor; the repository currently does not contain those media files.
-
 #### Chainbound demo
 
-[Game guide](#chainbound) · [Game source](games/chainbound/)
+[![Chainbound cover — watch gameplay](assets/covers/chainbound.svg)](https://tybent18.github.io/Obsidian-Arcade/demos/chainbound.mp4)
 
-<!-- INSERT GITHUB VIDEO ATTACHMENT URL: chainbound.mp4. Leave the generated URL on its own line, with blank lines around it. -->
-
-*Video awaiting upload.*
+[Watch MP4](https://tybent18.github.io/Obsidian-Arcade/demos/chainbound.mp4) · [Repository video](demos/chainbound.mp4) · [Play game](https://tybent18.github.io/Obsidian-Arcade/games/chainbound/index.html) · [Game guide](#chainbound) · [Game source](games/chainbound/)
 
 [Back to gameplay video index](#individual-gameplay-videos-az)
 
 #### Evolutia demo
 
-[Game guide](#evolutia) · [Game source](games/evolutia/)
+[![Evolutia cover — watch gameplay](assets/covers/evolutia.svg)](https://tybent18.github.io/Obsidian-Arcade/demos/evolutia.mp4)
 
-<!-- INSERT GITHUB VIDEO ATTACHMENT URL: evolutia.mp4. Leave the generated URL on its own line, with blank lines around it. -->
-
-*Video awaiting upload.*
+[Watch MP4](https://tybent18.github.io/Obsidian-Arcade/demos/evolutia.mp4) · [Repository video](demos/evolutia.mp4) · [Play game](https://tybent18.github.io/Obsidian-Arcade/games/evolutia/index.html) · [Game guide](#evolutia) · [Game source](games/evolutia/)
 
 [Back to gameplay video index](#individual-gameplay-videos-az)
 
 #### Hive Protocol demo
 
-[Game guide](#hive-protocol) · [Game source](games/hive-protocol/)
+[![Hive Protocol cover — watch gameplay](assets/covers/hive-protocol.svg)](https://tybent18.github.io/Obsidian-Arcade/demos/hive-protocol.mp4)
 
-<!-- INSERT GITHUB VIDEO ATTACHMENT URL: hive-protocol.mp4. Leave the generated URL on its own line, with blank lines around it. -->
-
-*Video awaiting upload.*
+[Watch MP4](https://tybent18.github.io/Obsidian-Arcade/demos/hive-protocol.mp4) · [Repository video](demos/hive-protocol.mp4) · [Play game](https://tybent18.github.io/Obsidian-Arcade/games/hive-protocol/index.html) · [Game guide](#hive-protocol) · [Game source](games/hive-protocol/)
 
 [Back to gameplay video index](#individual-gameplay-videos-az)
 
 #### Numeria demo
 
-[Game guide](#numeria) · [Game source](games/numeria/)
+[![Numeria cover — watch gameplay](assets/covers/numeria.svg)](https://tybent18.github.io/Obsidian-Arcade/demos/numeria.mp4)
 
-<!-- INSERT GITHUB VIDEO ATTACHMENT URL: numeria.mp4. Leave the generated URL on its own line, with blank lines around it. -->
-
-*Video awaiting upload.*
+[Watch MP4](https://tybent18.github.io/Obsidian-Arcade/demos/numeria.mp4) · [Repository video](demos/numeria.mp4) · [Play game](https://tybent18.github.io/Obsidian-Arcade/games/numeria/index.html) · [Game guide](#numeria) · [Game source](games/numeria/)
 
 [Back to gameplay video index](#individual-gameplay-videos-az)
 
 #### Paradox demo
 
-[Game guide](#paradox) · [Game source](games/paradox/)
+[![Paradox cover — watch gameplay](assets/covers/paradox.svg)](https://tybent18.github.io/Obsidian-Arcade/demos/paradox.mp4)
 
-<!-- INSERT GITHUB VIDEO ATTACHMENT URL: paradox.mp4. Leave the generated URL on its own line, with blank lines around it. -->
-
-*Video awaiting upload.*
+[Watch MP4](https://tybent18.github.io/Obsidian-Arcade/demos/paradox.mp4) · [Repository video](demos/paradox.mp4) · [Play game](https://tybent18.github.io/Obsidian-Arcade/games/paradox/index.html) · [Game guide](#paradox) · [Game source](games/paradox/)
 
 [Back to gameplay video index](#individual-gameplay-videos-az)
 
 #### Spinfinity demo
 
-[Game guide](#spinfinity) · [Game source](games/spinfinity/)
+[![Spinfinity cover — watch gameplay](assets/covers/spinfinity.svg)](https://tybent18.github.io/Obsidian-Arcade/demos/spinfinity.mp4)
 
-<!-- INSERT GITHUB VIDEO ATTACHMENT URL: spinfinity.mp4. Leave the generated URL on its own line, with blank lines around it. -->
-
-*Video awaiting upload.*
+[Watch MP4](https://tybent18.github.io/Obsidian-Arcade/demos/spinfinity.mp4) · [Repository video](demos/spinfinity.mp4) · [Play game](https://tybent18.github.io/Obsidian-Arcade/games/spinfinity/index.html) · [Game guide](#spinfinity) · [Game source](games/spinfinity/)
 
 [Back to gameplay video index](#individual-gameplay-videos-az)
 
 ## Developer demos
 
-To embed playable videos directly in this README, open the GitHub web editor, attach each MP4 under its matching demo heading, and leave the generated GitHub attachment URL on its own line. Remove the corresponding pending note once attached. Ordinary relative MP4 links do not guarantee inline playback.
-
-For playback on the arcade website as well, upload the same named MP4 files to `demos/`. The gallery and individual game cards automatically detect published files. See [media upload instructions](demos/README.md). The six original games remain playable without any videos.
+All eight MP4s are stored in [`demos/`](demos/). The [showcase gallery](https://tybent18.github.io/Obsidian-Arcade/showcase.html) detects the available media and plays it in the browser. GitHub repository MP4 links do not guarantee inline playback in a README; native GitHub video attachment URLs can be added here separately.
 
 ## Roadmap
 
