@@ -62,7 +62,7 @@ Shift gravity, collect shards, traverse portals and escape nine realities.
 
 ### Spinfinity
 
-**Spinning-top battle simulator · V0.8 — Dark Frontier**
+**Spinning-top battle simulator · V0.8.1 — Dark Frontier**
 
 Seven original chassis and pilots, four painted stadiums, Rival Duel, Exhibition and Training. Build a top with a collectible faceplate, contact ring, weight disc, height coupler, drive tip and optional function mount. Five physical components including the chassis are separate from fantasy move families. Earn workshop credits and stat points by winning Rival Duels; all starters are free, and no purchases use real money.
 

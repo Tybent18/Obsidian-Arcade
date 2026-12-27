@@ -83,3 +83,7 @@ Rivals in Duel and Exhibition accumulate their own charge and use the same stami
 - After a Journey victory, Next match prepares the immediate next unlocked battle in the same battle view. Launch when ready; the current build and pilot are preserved, and the stadium changes automatically at a region boundary. Exit to Journey returns to the map. Defeat retries the same selected battle.
 - All cleared battles, including gatekeepers, can be replayed with current equipment at their original stage difficulty, rival and stadium. Browse any unlocked expedition using the numbered expedition control, previous/next arrows, or Current expedition. A replay never rolls back saved stage or grants duplicate victory credits, wins or tuning points. Winning a replay offers the next sequential battle, including the frontier once reached. Training and Exhibition remain unchanged.
 - Fixed the compact portrait special-function rail overflow discovered by V0.7 browser CI.
+
+### V0.8.1: short-landscape controls
+
+The V0.8 full browser run passed all Journey and replay tests, but three browser profiles exposed a special-function button overflow at 844×390. Short landscape viewports now use compact two-column move rails, keeping all four actions and both fighter cards visible. Portrait and standard desktop layouts are unchanged. The browser viewport regression checks seven sizes, including 568×320, 667×375 and 915×412, and reports any overflowing control's actual bounds.

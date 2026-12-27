@@ -57,9 +57,9 @@ test('Spinfinity battle controls, stats, and rivals fit compact portrait and lan
  await page.goto(url+'?tour=1&mode=exhibition&core=dark&pilot=dax&rival=dark&difficulty=5');
  await page.locator('#shopTab').click();await page.getByRole('button',{name:'Buy and equip Aero Wings'}).click();
  await page.locator('#setupTab').click();await page.locator('#enterBattle').click();
- for(const [width,height] of [[320,568],[390,844],[844,390],[1280,720]]){
+ for(const [width,height] of [[320,568],[390,844],[568,320],[667,375],[844,390],[915,412],[1280,720]]){
   await page.setViewportSize({width,height});
-  const overflow=await page.evaluate(()=>{const ids=['arena','playerCard','enemyCard','playerStats','enemyStats','playerSpirit','enemySpirit','special','dark','raw','functionAction','enemyBurst','enemyDark','enemyRaw','enemyFunction','launch','reset','leaveBattle'];return ids.filter(id=>{const r=document.getElementById(id).getBoundingClientRect();return r.width<=0||r.height<=0||r.left<-.5||r.top<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5;});});
+  const overflow=await page.evaluate(()=>{const ids=['arena','playerCard','enemyCard','playerStats','enemyStats','playerSpirit','enemySpirit','darkAwaken','special','dark','raw','functionAction','enemyBurst','enemyDark','enemyRaw','enemyFunction','launch','reset','leaveBattle'];return ids.map(id=>{const r=document.getElementById(id).getBoundingClientRect();return {id,x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};}).filter(r=>r.width<=0||r.height<=0||r.x<-.5||r.y<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5);});
   expect(overflow,`Controls outside ${width}×${height}`).toEqual([]);
   const sides=await page.evaluate(()=>{const a=document.querySelector('#arena').getBoundingClientRect(),p=document.querySelector('#special').getBoundingClientRect(),e=document.querySelector('#enemyBurst').getBoundingClientRect();return p.right<=a.left+1&&e.left>=a.right-1;});expect(sides).toBe(true);
  }
