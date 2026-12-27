@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1222"><title>Spinfinity | Obsidian Arcade</title><link rel="stylesheet" href="../../assets/game-shell.css"><link rel="stylesheet" href="style.css"></head>
-<body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.5</span></nav>
+<body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.6</span></nav>
 <main id="game">
 <header class="masthead menu-chrome"><div><p class="eyebrow">THE PHYSICS OF POWER</p><h1>SPIN<span>FINITY</span></h1></div><div class="profile-stats"><div><span>Rival stage</span><strong id="stage">1</strong></div><div><span>Wins</span><strong id="wins">0</strong></div><div><span>Workshop credits</span><strong class="currency" id="credits">300</strong></div></div></header>
 <nav class="workbench-nav menu-chrome" role="tablist" aria-label="Game sections"><button id="setupTab" role="tab" aria-selected="true" aria-controls="setupPanel">Match setup</button><button id="garageTab" role="tab" aria-selected="false" aria-controls="garagePanel">Garage</button><button id="shopTab" role="tab" aria-selected="false" aria-controls="shopPanel">Parts shop</button><button id="guideTab" role="tab" aria-selected="false" aria-controls="guidePanel">Guide</button></nav>
@@ -12,14 +12,14 @@
       <img class="pilot-portrait" id="playerPortrait" alt="">
       <div class="fighter-data"><p class="role" id="playerPilot">Riven Sol</p><h2 id="playerName">Ember Kestrel</h2><p class="class" id="playerType">Attack</p>
       <div class="meter-label"><span>Stamina</span><b id="playerHP">100%</b></div><div class="meter"><i id="playerBar"></i></div>
-      <div class="meter-label lock-label"><span>Lock</span><b id="playerLock">100%</b></div><div class="meter lock"><i id="playerLockBar"></i></div></div>
+      <div class="meter-label lock-label"><span>Lock</span><b id="playerLock">100%</b></div><div class="meter lock"><i id="playerLockBar"></i></div><div class="meter-label spirit-label"><span>Spirit</span><b id="playerSpirit">0%</b></div><div class="meter spirit-meter"><i id="playerSpiritBar"></i></div></div>
       <img class="mini-top" id="playerTop" alt="">
     </article>
     <article class="fighter rival" id="enemyCard">
       <img class="pilot-portrait" id="enemyPortrait" alt="">
       <div class="fighter-data"><p class="role" id="enemyPilot">Rival</p><h2 id="enemyName">Azure Bulwark</h2><p class="class" id="enemyType">Defense</p>
       <div class="meter-label"><span>Stamina</span><b id="enemyHP">100%</b></div><div class="meter"><i id="enemyBar"></i></div>
-      <div class="meter-label lock-label"><span>Lock</span><b id="enemyLock">100%</b></div><div class="meter lock"><i id="enemyLockBar"></i></div></div>
+      <div class="meter-label lock-label"><span>Lock</span><b id="enemyLock">100%</b></div><div class="meter lock"><i id="enemyLockBar"></i></div><div class="meter-label spirit-label"><span>Spirit</span><b id="enemySpirit">0%</b></div><div class="meter spirit-meter"><i id="enemySpiritBar"></i></div></div>
       <img class="mini-top" id="enemyTop" alt="">
     </article>
     <section class="live-stats player-stats" aria-label="Your top stats"><div id="playerStats" class="live-stat-grid"></div><p id="playerEffects" class="effects" aria-live="polite">No stat modifiers</p></section>
@@ -62,7 +62,7 @@
 <div class="workbench" id="menuPanels">
   <section id="setupPanel" class="pane" role="tabpanel" aria-labelledby="setupTab">
     <div class="section-head"><h2>Match setup</h2></div>
-    <div class="setup-grid"><div class="setup-loadout"><div class="setup-art"><img id="setupPilot" alt=""><img id="setupTop" alt=""></div><h2 id="setupName"></h2><p id="setupPilotName" class="field-note"></p><button id="editLoadout" class="secondary">Customize loadout</button></div>
+    <div class="setup-grid"><div class="setup-loadout"><div class="setup-art"><img id="setupPilot" alt=""><div class="top-medallion"><img id="setupTop" alt=""><img class="face-overlay" id="setupFace" alt="" hidden></div></div><h2 id="setupName"></h2><p id="setupPilotName" class="field-note"></p><button id="editLoadout" class="secondary">Customize loadout</button></div>
     <fieldset id="setupFields"><legend>Battle configuration</legend>
       <label>Combat mode<select id="mode"><option value="duel">Rival Duel</option><option value="exhibition">Exhibition</option><option value="training">Training</option></select></label><p id="modeDesc" class="field-note"></p>
       <label>Stadium<select id="stadium"></select></label><div class="stadium-preview"><img id="arenaPreview" alt=""><p id="arenaDescription"></p></div>
@@ -72,37 +72,38 @@
     <section class="match-comparison" aria-label="Pre-battle top comparison">
       <div class="section-head"><h2>Starting top stats</h2><p class="field-note">Includes equipped parts and rival difficulty.</p></div>
       <div class="comparison-grid">
-        <article class="comparison-card"><div class="comparison-head"><img id="comparePlayerArt" alt=""><div><small>YOUR TOP</small><h3 id="comparePlayerName"></h3><p id="comparePlayerMoves"></p></div></div><div class="live-stat-grid" id="comparePlayerStats"></div></article>
-        <article class="comparison-card rival"><div class="comparison-head"><img id="compareEnemyArt" alt=""><div><small>RIVAL TOP</small><h3 id="compareEnemyName"></h3><p id="compareEnemyMoves"></p></div></div><div class="live-stat-grid" id="compareEnemyStats"></div></article>
+        <article class="comparison-card"><div class="comparison-head"><div class="top-medallion"><img id="comparePlayerArt" alt=""><img class="face-overlay" id="comparePlayerFace" alt="" hidden></div><div><small>YOUR TOP</small><h3 id="comparePlayerName"></h3><p id="comparePlayerMoves"></p></div></div><div class="live-stat-grid" id="comparePlayerStats"></div></article>
+        <article class="comparison-card rival"><div class="comparison-head"><div class="top-medallion"><img id="compareEnemyArt" alt=""><img class="face-overlay" id="compareEnemyFace" alt="" hidden></div><div><small>RIVAL TOP</small><h3 id="compareEnemyName"></h3><p id="compareEnemyMoves"></p></div></div><div class="live-stat-grid" id="compareEnemyStats"></div></article>
       </div>
     </section>
   </section>
   <section id="garagePanel" class="pane" role="tabpanel" aria-labelledby="garageTab" hidden>
     <div class="section-head"><h2>Combat loadout</h2><span id="buildTheme" class="tag">Animal</span></div>
-    <div class="build-showcase" id="showcase"><div><p class="eyebrow" id="buildClass">ATTACK</p><h3 id="topName">Ember Kestrel</h3><p id="description">High contact force.</p><p id="functionLabel" class="module-label">Empty Mount</p><p id="functionDescription" class="field-note"></p></div><img id="buildArt" alt="Selected spinning top"></div>
+    <div class="build-showcase" id="showcase"><div><p class="eyebrow" id="buildClass">ATTACK</p><h3 id="topName">Ember Kestrel</h3><p id="description">High contact force.</p><p id="functionLabel" class="module-label">Empty Mount</p><p id="functionDescription" class="field-note"></p></div><div class="top-medallion"><img id="buildArt" alt="Selected spinning top"><img class="face-overlay" id="buildFace" alt="" hidden></div></div>
     <div class="stat-grid" id="buildStats" aria-label="Loadout stats"></div>
     <fieldset id="garageFields"><legend>Top and pilot</legend>
       <div class="field-grid"><label>Top chassis<select id="build"></select></label><label>Pilot<select id="pilot"></select></label></div>
       <div class="pilot-preview"><img id="pilotPreview" alt=""><div><b id="pilotName"></b><p id="pilotDescription"></p></div></div>
     </fieldset>
-    <fieldset id="abilityFields"><legend>Ability loadout</legend><label>Burst Move <select id="burstSelect"></select></label><label>Raw Move <select id="rawSelect"></select></label><label id="darkField" hidden>Dark Move <select id="darkSelect"></select></label><p class="field-note" id="abilityDescription">Choose repeatable move families rather than unique moves for every chassis.</p></fieldset>
-    <div class="installed"><div class="section-head"><h3>Installed parts</h3><button class="text-button" id="openShop">Customize</button></div><div id="installedParts"></div></div>
+    <fieldset id="abilityFields"><legend>Ability loadout</legend><label>Burst Move <select id="burstSelect"></select></label><label>Raw Move <select id="rawSelect"></select></label><label id="darkField" hidden>Dark Move <select id="darkSelect"></select></label><p class="field-note">Spin Recovery uses charge only and restores a fraction of damage received while active.</p><p class="field-note" id="abilityDescription">Choose repeatable move families rather than unique moves for every chassis.</p></fieldset>
+    <fieldset id="pointFields"><legend>Stat tuning</legend><div class="section-head"><h3>Available stat points</h3><strong id="pointBalance" class="tag currency">3</strong></div><p class="field-note">Win Rival Duels for +2 points. Spend on any top (up to 10 per stat); remove points to reuse them. Spirit amplifies your strongest normalized stat: <b id="strongestStat"></b>.</p><div id="pointRows" class="point-rows"></div></fieldset><div class="installed"><div class="section-head"><h3>Installed parts</h3><button class="text-button" id="openShop">Customize</button></div><div id="installedParts"></div></div>
   </section>
   <section id="shopPanel" class="pane" role="tabpanel" aria-labelledby="shopTab" hidden>
     <div class="section-head"><h2>Workshop shop</h2><span class="tag currency" id="shopBalance">300 credits</span></div>
-    <p class="field-note">Earn credits by winning Rival Duels. No real money. All seven starter chassis are free.</p>
-    <label>Part category<select id="shopSlot"></select></label>
+    <p class="field-note">Earn credits and stat points in Rival Duels. All seven starter chassis are free. Compare stats against your equipped component before buying.</p>
+    <div class="shop-tabs" id="shopTabs" role="group" aria-label="Part categories"></div><select id="shopSlot" aria-label="Part category" hidden></select><div id="faceFilterWrap" hidden><label>Faceplate specialization<select id="faceFilter"></select></label></div><div class="shop-target"><span>Customizing <b id="shopTop"></b></span><button id="shopGarage" class="text-button">Change top</button></div>
     <p id="slotDescription" class="field-note"></p><p id="shopMessage" class="shop-message" aria-live="polite"></p><div id="shopItems"></div>
   </section>
   <section id="guidePanel" class="pane" role="tabpanel" aria-labelledby="guideTab" hidden>
     <h2>Field guide</h2>
-    <details open><summary>Mechanical assembly</summary><p>Core: chassis and motif. Contact ring: impact geometry. Weight disc: mass and rotational efficiency. Height coupler: reach and burst resistance. Drive tip: traction, movement and spin drain. Function mount: one equippable, manually triggered mechanical action.</p></details>
+    <details open><summary>Mechanical assembly</summary><p>Core: chassis and combat class. Faceplate: collectible cosmetic emblem and specialization, independent of class. Contact ring: impact geometry. Weight disc: mass and rotational efficiency. Height coupler: reach and burst resistance. Drive tip: traction, movement and spin drain. Function mount: one equippable, manually triggered mechanical action.</p></details>
     <details open><summary>Combat classes</summary><div id="typeGuide"></div></details>
-    <details><summary>Specializations</summary><p>Animal, plant, mythology, celestial/deity, mechanical, elemental, cosmic and abstract motifs. These are visual identities, independent of combat class.</p></details>
-    <details open><summary>Abilities and controls</summary><p>Drag or use arrows to launch/dash. Dashing costs spin. Burst &lt; Dark &lt; Raw. Burst: 30 charge, 5 stamina, 3s cooldown. Dark: 65 charge, 12 stamina, once per bout at 38% stamina or less; Dark-class only. Raw: 100 charge, 20 stamina, 10s cooldown. Equipped special functions are ready from launch; they consume a little stamina and use their own cooldown, not ability charge.</p><p>Sky Descent requires a chosen landing point. Detonation can weaken attack, Vortex slows dash speed, and a direct descent hit reduces defense; temporary changes appear next to each top’s starting stats. The rival uses real abilities and charge in Duel and Exhibition. A slow rim graze is deflected; a strong outward hit or reckless dash can ring out. Win by spin finish, ring out, burst finish (lock depleted), or leading at the 90-second limit. Training is a passive practice opponent with faster charge and no rewards.</p></details>
+    <details><summary>Specializations</summary><p>Animal, plant, mythology, celestial/deity, mechanical, elemental, cosmic, abstract and zodiac motifs. These are visual identities, independent of combat class.</p></details>
+    <details open><summary>Abilities and controls</summary><p>Drag or use arrows to launch/dash. Dashing costs spin. Burst &lt; Dark &lt; Raw. Burst: 30 charge, 5 stamina, 3s cooldown. Dark: 65 charge, 12 stamina, once per bout at 38% stamina or less; Dark-class only. Raw: 100 charge, 20 stamina, 10s cooldown. Spin Recovery is the exception: no stamina cost. Equipped special functions are ready from launch; they consume a little stamina and use their own cooldown, not ability charge.</p><p>Sky Descent requires a chosen landing point. Detonation can weaken attack, Vortex slows dash speed, and a direct descent hit reduces defense; temporary changes appear next to each top’s starting stats. The rival uses real abilities and charge in Duel and Exhibition. A slow rim graze is deflected; a strong outward hit or reckless dash can ring out. Win by spin finish, ring out, burst finish (lock depleted), or leading at the 90-second limit. Training is a passive practice opponent with faster charge and no rewards. Blader Spirit charges through time and combat, then automatically boosts the strongest normalized stat for eight seconds. Spin Recovery uses charge but no stamina and returns a fraction of damage taken for 6/9/12 seconds.</p></details>
     <details><summary>Move families</summary><div id="moveGuide"></div></details>
   </section>
 </div>
 </div><footer class="menu-chrome">Swipe or use arrow keys to launch and dash. Accessible directional buttons are provided. All art and names are original to Spinfinity.</footer>
 </main>
 <script src="../../assets/storage.js" defer></script><script src="../../assets/game-launch.js" defer></script><script src="catalog.js" defer></script><script src="physics.js" defer></script><script src="visuals.js" defer></script><script src="script.js" defer></script></body></html>
+

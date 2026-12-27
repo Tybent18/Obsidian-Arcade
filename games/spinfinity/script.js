@@ -11,8 +11,8 @@ function init(){
  function image(id,kind,key,alt){const src=V.path(kind,key),el=$(id);if(el.getAttribute('src')!==src)el.src=src;if(alt!==undefined)el.alt=alt;}
  const keys=Object.keys(C.cores),pilots=Object.keys(C.pilots);
  let mode=Object.hasOwn(C.modes,query.get('mode'))?query.get('mode'):'duel',rival=Object.hasOwn(C.cores,query.get('rival'))?query.get('rival'):'defense',difficulty=[1,5,12].includes(Number(query.get('difficulty')))?Number(query.get('difficulty')):1,match,matchStage=1,aim=null,pointer=null,last=0,cutinTimer=0,activeTab='setup',pendingDive=null;
- const slotDesc={ring:'Contact geometry changes impact and recoil.',weight:'Mass and distribution affect knockback and spin drain.',coupler:'Assembly height and the central lock change contact and burst resistance.',tip:'The tip controls traction, mobility and spin loss.',function:'Install one active mechanical function. Use it from launch without ability charge; stamina and cooldown still apply.'};
- const statsInfo=[['Attack','atk',.6,1.85, v=>v.toFixed(2)+'×'],['Mass','mass',.65,2.1,v=>v.toFixed(2)+'×'],['Spin loss','drain',.85,3.7,v=>v.toFixed(2)+'/s',true],['Speed','dash',155,335,v=>Math.round(v)],['Defense','guard',.55,1.2,v=>Math.round((1-v)*100)+'%',true],['Lock','lock',.65,1.7,v=>v.toFixed(2)+'×']];
+ const slotDesc={face:'Collect original emblems. Faceplates change your displayed specialization and the center of your top, not combat stats.',ring:'Contact geometry changes impact and recoil.',weight:'Mass and distribution affect knockback and spin drain.',coupler:'Assembly height and the central lock change contact and burst resistance.',tip:'The tip controls traction, mobility and spin loss.',function:'Install one active mechanical function. Use it from launch without ability charge; stamina and cooldown still apply.'};
+ const statsInfo=[['Attack','atk',.6,1.85, v=>v.toFixed(2)+'×'],['Mass','mass',.65,2.1,v=>v.toFixed(2)+'×'],['Spin loss','drain',.65,3.7,v=>v.toFixed(2)+'/s',true],['Speed','dash',155,365,v=>Math.round(v)],['Defense','guard',.48,1.2,v=>Math.round((1-v)*100)+'%',true],['Lock','lock',.65,1.85,v=>v.toFixed(2)+'×']];
  const shortLabels={atk:'ATK',mass:'Mass',drain:'Drain',dash:'Speed',guard:'DEF',lock:'Lock'};
  const statNodes={};
  function initStats(id){
@@ -35,19 +35,23 @@ function init(){
  function showEffects(t,id){
   const list=[],buff=[];
   if(t.weak>0)list.push('ATK −18%');if(t.slow>0)list.push('Speed −25%');if(t.exposed>0)list.push('DEF reduced');
-  if(t.guard>0)buff.push('Barrier');if(t.power>0)buff.push('Empowered');if(t.functionTime>0)buff.push(C.items.function[t.b.function].name);
+  if(t.spiritTime>0)buff.push('Spirit: '+C.attributes[t.spiritStat].name+' '+t.spiritTime.toFixed(1)+'s');if(t.recoverTime>0)buff.push('Recovery '+t.recoverTime.toFixed(1)+'s');if(t.guard>0)buff.push('Barrier');if(t.power>0)buff.push('Empowered');if(t.functionTime>0)buff.push(C.items.function[t.b.function].name);
   const effects=[...list,...buff];text(id,effects.length?effects.join(' · '):'No stat modifiers');
   $(id).classList.toggle('debuff',list.length>0);$(id).classList.toggle('buff',!list.length&&buff.length>0);$(id).title=effects.join(' · ');
  }
+ function faceImage(id,b){const el=$(id);el.hidden=b.face==='native';if(!el.hidden){el.src=V.partArt('face',b.face);el.alt=C.items.face[b.face].name;}}
  function movesText(b){return ['burst','dark','raw'].filter(k=>b[k]).map(k=>k.charAt(0).toUpperCase()+k.slice(1)+': '+C.styles[b[k]].name).concat(b.function!=='none'?C.items.function[b.function].name:[]).join(' · ');}
  function compare(){
   for(const [t,who] of [[match.p,'Player'],[match.e,'Enemy']]){
-   image('compare'+who+'Art','top',t.b.art,t.b.name);text('compare'+who+'Name',t.b.name+' · '+C.types[t.b.type].label);text('compare'+who+'Moves',movesText(t.b));showStats('compare'+who+'Stats',t.b);
+   image('compare'+who+'Art','top',t.b.art,t.b.name);faceImage('compare'+who+'Face',t.b);text('compare'+who+'Name',t.b.name+' · '+C.types[t.b.type].label);text('compare'+who+'Moves',movesText(t.b)+' · Spirit: '+C.attributes[C.strongest(t.b)].name);showStats('compare'+who+'Stats',t.b);
   }
  }
  function select(id,entries,selected){const el=$(id);el.replaceChildren(...entries.map(([key,label])=>{const opt=document.createElement('option');opt.value=key;opt.textContent=label;return opt;}));el.value=selected;}
  select('build',keys.map(k=>[k,C.cores[k].name+' · '+C.types[k].label]),profile.core);select('pilot',pilots.map(k=>[k,C.pilots[k].name]),profile.pilot);select('stadium',Object.entries(C.arenas).map(([k,a])=>[k,a.name]),profile.arena);
  select('rival',keys.map(k=>[k,C.cores[k].name]),rival);select('shopSlot',Object.entries(C.slots),'function');
+ select('faceFilter',[['all','All specializations'],...Object.entries(C.themes)],'all');
+ $('shopTabs').replaceChildren(...Object.entries(C.slots).map(([slot,label])=>{const btn=document.createElement('button');btn.type='button';btn.dataset.slot=slot;btn.textContent=label;btn.onclick=()=>{$('shopSlot').value=slot;text('shopMessage','');renderShop();};return btn;}));
+ $('faceFilter').onchange=renderShop;$('shopGarage').onclick=()=>tab('garage',true);
  for(const id of ['burstSelect','rawSelect','darkSelect'])select(id,Object.entries(C.styles).map(([k,v])=>[k,v.name]),'ram');
  $('mode').value=mode;$('difficulty').value=String(difficulty);
  function renderGuide(){
@@ -59,22 +63,50 @@ function init(){
  function renderGarage(){
   const load=profile.loadouts[profile.core],b=C.build(profile.core,load),p=C.pilots[profile.pilot],a=C.arenas[profile.arena];
   $('showcase').style.setProperty('--top-color',b.color);$('buildStats').style.setProperty('--top-color',b.color);
-  text('topName',b.name);text('buildClass',C.types[b.type].label.toUpperCase());text('buildTheme',C.themes[b.theme]);text('description',b.desc);const fitted=C.items.function[load.function];text('functionLabel',fitted.name);text('functionDescription',fitted.cost?fitted.desc+' '+fitted.cost+' stamina · '+fitted.cooldown+'s cooldown.':'Equip a special function in the Parts Shop to unlock a battle action.');image('buildArt','top',b.art,b.name);
+  text('topName',b.name);text('buildClass',C.types[b.type].label.toUpperCase());text('buildTheme',C.themes[b.theme]);text('description',b.desc);const fitted=C.items.function[load.function];text('functionLabel',fitted.name);text('functionDescription',fitted.cost?fitted.desc+' '+fitted.cost+' stamina · '+fitted.cooldown+'s cooldown.':'Equip a special function in the Parts Shop to unlock a battle action.');image('buildArt','top',b.art,b.name);faceImage('buildFace',b);
   $('buildStats').replaceChildren(...statsInfo.map(([label,key,min,max,format,invert])=>{const d=document.createElement('div');d.className='part-stat';const name=document.createElement('span');name.textContent=label;const val=document.createElement('b');val.textContent=format(b[key]);const bar=document.createElement('div');bar.className='statbar';const i=document.createElement('i');i.style.width=Math.round(C.clamp(invert?(max-b[key])/(max-min):(b[key]-min)/(max-min),0,1)*100)+'%';bar.append(i);d.append(name,val,bar);return d;}));
   text('modeDesc',C.modes[mode].desc);$('rivalSetup').hidden=mode==='duel';$('difficultyField').hidden=mode!=='exhibition';image('pilotPreview','pilot',p.art,p.name);text('pilotName',p.name+' · '+p.role);text('pilotDescription',p.desc);image('arenaPreview','arena',a.art,a.name);text('arenaDescription',a.desc);
   $('burstSelect').value=load.burst;$('rawSelect').value=load.raw;$('darkField').hidden=b.type!=='dark';$('darkSelect').value=load.dark||'dive';$('darkSelect').disabled=b.type!=='dark';
-  image('setupTop','top',b.art,b.name);image('setupPilot','pilot',p.art,p.name);text('setupName',b.name+' · '+C.types[b.type].label);text('setupPilotName',p.name+' · '+p.role);
+  image('setupTop','top',b.art,b.name);faceImage('setupFace',b);image('setupPilot','pilot',p.art,p.name);text('setupName',b.name+' · '+C.types[b.type].label);text('setupPilotName',p.name+' · '+p.role);
   text('abilityDescription','Burst: '+C.styles[load.burst].desc+' Raw: '+C.styles[load.raw].desc+(load.dark?' Dark: '+C.styles[load.dark].desc:''));
   $('installedParts').replaceChildren(...Object.entries(C.slots).map(([slot,label])=>{const row=document.createElement('div');row.className='part-row';const s=document.createElement('span');s.textContent=label;const b=document.createElement('b');b.textContent=C.items[slot][load[slot]].name;row.append(s,b);return row;}));
-  text('credits',profile.credits);text('wins',profile.wins);text('shopBalance',profile.credits+' credits');
+  text('credits',profile.credits);text('wins',profile.wins);text('shopBalance',profile.credits+' credits');renderPoints(b);
+ }
+ function renderPoints(b){
+  const available=C.availablePoints(profile),load=profile.loadouts[profile.core];text('pointBalance',available);text('strongestStat',C.attributes[C.strongest(b)].name);
+  $('pointRows').replaceChildren(...statsInfo.map(([label,key,,,format])=>{
+   const row=document.createElement('div');row.className='point-row';const name=document.createElement('span');name.textContent=label;
+   const value=document.createElement('b');value.textContent=format(b[key]);
+   const minus=document.createElement('button'),plus=document.createElement('button'),count=document.createElement('span');
+   for(const [button,delta,sign] of [[minus,-1,'−'],[plus,1,'+']]){button.type='button';button.textContent=sign;button.setAttribute('aria-label',(delta>0?'Add ':'Remove ')+label+' point');button.onclick=()=>{if(match.state!=='battle'&&C.allocate(profile,profile.core,key,delta)){save();setup();}};}
+   const n=load.points[key]||0;count.textContent=n+'/'+C.pointCap;minus.disabled=n===0;plus.disabled=available<1||n>=C.pointCap||b[key]===C.build(profile.core,{...load,points:{...load.points,[key]:n+1}})[key];
+   row.append(name,value,minus,count,plus);return row;
+  })); 
+ }
+ function statChange(key,delta){
+  const label=({atk:'ATK',mass:'Mass',drain:'Spin loss',dash:'Speed',guard:'Defense',lock:'Lock',height:'Height',friction:'Grip'})[key]||key;
+  const inverted=['guard','drain'].includes(key),v=key==='guard'?-delta*100:delta,sign=v>0?'+':'−',amount=key==='dash'?Math.round(Math.abs(v)):key==='guard'?Math.round(Math.abs(v)*10)/10:Math.abs(v).toFixed(2);
+  return {label:label+' '+sign+amount+(key==='guard'?'pp':key==='drain'?'/s':''),good:inverted?delta<0:delta>0};
  }
  function renderShop(){
   const slot=$('shopSlot').value,load=profile.loadouts[profile.core],parts=C.items[slot];if(!parts)return;
-  text('slotDescription',slotDesc[slot]);text('shopBalance',profile.credits+' credits');
-  const nodes=Object.entries(parts).map(([id,part])=>{
+  text('slotDescription',slotDesc[slot]);text('shopBalance',profile.credits+' credits');text('shopTop',C.cores[profile.core].name);
+  for(const btn of $('shopTabs').children)btn.setAttribute('aria-pressed',String(btn.dataset.slot===slot));
+  $('faceFilterWrap').hidden=slot!=='face';const filter=$('faceFilter').value,base=C.build(profile.core,load);
+  const nodes=Object.entries(parts).filter(([id,part])=>slot!=='face'||filter==='all'||part.theme===filter).map(([id,part])=>{
    const owned=profile.owned.includes(slot+':'+id),equipped=load[slot]===id,card=document.createElement('article');card.className='shop-card'+(equipped?' equipped':'');
    if(slot==='function'&&id!=='none'){const img=document.createElement('img');img.src=V.path('module',id);img.alt='';img.loading='lazy';img.onerror=()=>{img.remove();card.classList.remove('with-art');};card.classList.add('with-art');card.append(img);}
-   const d=document.createElement('div'),h=document.createElement('h3'),desc=document.createElement('p'),price=document.createElement('p');h.textContent=part.name;desc.textContent=part.desc+(part.cost?' '+part.cost+' stamina · '+part.cooldown+'s cooldown · no charge.':'');price.className='price';price.textContent=equipped?'EQUIPPED':owned?'OWNED':part.price+' CREDITS';d.append(h,desc,price);
+   else if(slot!=='function'){const img=document.createElement('img');img.src=V.partArt(slot,id);img.alt=part.name;card.classList.add('with-art');card.append(img);}
+   const d=document.createElement('div'),h=document.createElement('h3'),desc=document.createElement('p'),price=document.createElement('p');h.textContent=part.name;desc.textContent=part.desc+(part.cost?' '+part.cost+' stamina · '+part.cooldown+'s cooldown · no charge.':'');price.className='price';price.textContent=equipped?'EQUIPPED':owned?'OWNED':part.price+' CREDITS';d.append(h,desc);
+   const chips=document.createElement('div');chips.className='part-chips';
+   if(slot==='face'){const chip=document.createElement('span');chip.textContent=part.theme?C.themes[part.theme]:'Original motif';chips.append(chip);}
+   else{
+    const next=C.build(profile.core,{...load,[slot]:id});
+    for(const key of ['atk','mass','drain','dash','guard','lock','friction','height']){const delta=next[key]-base[key];if(Math.abs(delta)<.0001)continue;const c=statChange(key,delta),chip=document.createElement('span');chip.textContent=c.label;chip.className=key==='height'||key==='friction'?'neutral':c.good?'positive':'negative';chips.append(chip);}
+    if(!chips.children.length){const chip=document.createElement('span');chip.textContent=equipped?'Current part':'No stat change';chips.append(chip);}
+    const intrinsic=document.createElement('small');intrinsic.className='intrinsic';intrinsic.textContent='Part specs: '+(Object.entries(part.stats).filter(([,n])=>n!==0).map(([k,n])=>statChange(k,n).label).join(' · ')||'Neutral');d.append(intrinsic);
+   }
+   d.append(chips,price);
    const btn=document.createElement('button');btn.type='button';btn.className=owned?'secondary':'primary';btn.dataset.part=id;btn.textContent=equipped?'Equipped':owned?'Equip':'Buy & equip';btn.disabled=equipped||(!owned&&profile.credits<part.price)||match?.state==='battle';btn.setAttribute('aria-label',(equipped?'Equipped ':owned?'Equip ':'Buy and equip ')+part.name);
    btn.onclick=()=>{if(match.state==='battle')return;const result=C.buyOrEquip(profile,slot,id);text('shopMessage',result.reason);$('shopMessage').classList.toggle('error',!result.ok);if(result.ok){save();setup();}else renderShop();};
    card.append(d,btn);return card;
@@ -99,6 +131,7 @@ function init(){
   matchStage=mode==='duel'?profile.stage:mode==='exhibition'?difficulty:1;
   const chosen=profile.core,own=C.build(chosen,profile.loadouts[chosen]),enemyId=mode==='training'?rival:mode==='exhibition'?rival:keys[(profile.stage)%keys.length];
   const rivalLoad=C.freshLoadout(enemyId);
+  if(mode!=='training'&&matchStage>=12){const upgrade={attack:['trident','coreballast','striker','sprint'],defense:['fortress','dense','reinforced','anchor'],stamina:['smooth','flywheel','low','bearing'],speed:['cyclone','light','mid','sprint'],balance:['crescent','coreballast','flex','hybrid'],control:['prism','perimeter','flex','pivot'],dark:['hammer','coreballast','striker','hybrid']}[enemyId];['ring','weight','coupler','tip'].forEach((slot,i)=>rivalLoad[slot]=upgrade[i]);const b=C.build(enemyId,rivalLoad);rivalLoad.points[C.strongest(b)]=Math.min(10,Math.floor(matchStage/3));}
   if(mode!=='training'&&matchStage>=5)rivalLoad.function=({attack:'horns',defense:'shield',stamina:'gyro',speed:'wings',balance:'springs',control:'thorns',dark:'horns'})[enemyId];
   match=P.make({player:own,rival:C.build(enemyId,rivalLoad),arena:profile.arena,mode,stage:matchStage});
   visual.reset();aim=null;pointer=null;pendingDive=null;$('aimPanel').hidden=true;clearTimeout(cutinTimer);$('cutin').classList.remove('show');$('result').hidden=true;$('readyPrompt').hidden=false;
@@ -126,19 +159,19 @@ function init(){
   for(const category of ['burst','dark','raw']){
    const cap=category[0].toUpperCase()+category.slice(1),card=enemy?$('enemy'+cap):$(category==='burst'?'special':category);
    if(card.hidden)continue;
-   const tier=P.tiers[category],cd=category==='burst'?meter.burstCD:category==='raw'?meter.rawCD:0;
-   const ready=P.canUse(match,category,side),using=t.lastAction===category&&t.actionTime>0,cost=tier.charge+'ch · '+tier.cost+'st';
+   const tier=P.tiers[category],staminaCost=P.abilityCost(match,category,side),recover=t.b[category]==='recover',cd=category==='burst'?meter.burstCD:category==='raw'?meter.rawCD:0;
+   const ready=P.canUse(match,category,side),using=t.lastAction===category&&t.actionTime>0,cost=tier.charge+'ch · '+staminaCost+'st';
    let hint=cost;
    if(enemy&&mode==='training')hint='Practice only';
-   else if(using)hint='Executing!';
+   else if(recover&&t.recoverTime>0)hint='Recover '+t.recoverTime.toFixed(1)+'s';else if(using)hint='Executing!';
    else if(category==='dark'&&meter.darkUsed)hint='Used this bout';
-   else if(t.hp<=tier.cost)hint='Low stamina';
+   else if(t.hp<=staminaCost)hint='Low stamina';
    else if(category==='dark'&&t.hp>tier.maxHP)hint='≤38% st · '+cost;
    else if(cd>0)hint=cd.toFixed(1)+'s cooldown';
    else if(ready)hint='Ready · '+cost;
    text(enemy?'enemy'+cap+'Hint':category+'Hint',hint);
-   card.dataset.active=String(using);card.dataset.ready=String(ready);
-   card.title=(enemy?'Rival ':'')+tier.label+' · '+C.styles[t.b[category]].name+' · '+tier.charge+' charge, '+tier.cost+' stamina';
+   card.dataset.active=String(using||(recover&&t.recoverTime>0));card.dataset.ready=String(ready);
+   card.title=(enemy?'Rival ':'')+tier.label+' · '+C.styles[t.b[category]].name+' · '+tier.charge+' charge, '+staminaCost+' stamina';
    if(!enemy)card.disabled=!!pendingDive||!ready;
   }
   const module=C.items.function[t.b.function],id=enemy?'enemyFunction':'functionAction',card=$(id);
@@ -155,6 +188,7 @@ function init(){
   text('stage',mode==='duel'?matchStage:profile.stage);text('wins',profile.wins);text('credits',profile.credits);
   for(const [t,id] of [[match.p,'player'],[match.e,'enemy']]){
    updateMeter(id+'HP',id+'Bar',t.hp);updateMeter(id+'Lock',id+'LockBar',t.lock);
+   const spirit=$(id+'Spirit');if(t.spiritTime>0){$(id+'SpiritBar').style.width='100%';text(id+'Spirit',t.spiritTime.toFixed(1)+'s');}else updateMeter(id+'Spirit',id+'SpiritBar',t.spirit);spirit.closest('.fighter').classList.toggle('spirit-awake',t.spiritTime>0);spirit.title='Spirit focus: '+C.attributes[t.spiritStat].name;
    showStats(id+'Stats',t.b,P.effectiveStats(t));showEffects(t,id+'Effects');
   }
   updateMeter('chargeText','chargeBar',match.energy);updateMeter('enemyChargeText','enemyChargeBar',match.aiMoves.energy);
@@ -167,12 +201,12 @@ function init(){
   const events=P.consume(match);visual.consume(events);
   for(const e of events){
    if(e.message)text('status',e.message);
-   if(e.type==='ability'||e.type==='function'){
-    const cut=$('cutin');cut.style.setProperty('--move-color',e.color);if(e.type==='ability'){const pilot=e.side==='rival'?Object.values(C.pilots).find(p=>p.core===match.e.b.id):C.pilots[profile.pilot];image('cutinImage','pilot',pilot.art);text('cutinCategory',(e.side==='rival'?'RIVAL · ':'')+e.category.toUpperCase()+' MOVE');text('cutinName',C.styles[e.style].name);}else{image('cutinImage','module',e.id);text('cutinCategory',(e.side==='rival'?'RIVAL · ':'')+'SPECIAL FUNCTION');text('cutinName',C.items.function[e.id].name);}cut.classList.remove('show');void cut.offsetWidth;cut.classList.add('show');clearTimeout(cutinTimer);cutinTimer=setTimeout(()=>cut.classList.remove('show'),1250);
+   if(e.type==='ability'||e.type==='function'||e.type==='spirit'){
+    const cut=$('cutin');cut.style.setProperty('--move-color',e.color);if(e.type==='spirit'){const pilot=e.side==='rival'?Object.values(C.pilots).find(p=>p.core===match.e.b.id):C.pilots[profile.pilot];image('cutinImage','pilot',pilot.art);text('cutinCategory',(e.side==='rival'?'RIVAL · ':'')+'BLADER SPIRIT');text('cutinName',C.attributes[e.stat].name+' awakened');}else if(e.type==='ability'){const pilot=e.side==='rival'?Object.values(C.pilots).find(p=>p.core===match.e.b.id):C.pilots[profile.pilot];image('cutinImage','pilot',pilot.art);text('cutinCategory',(e.side==='rival'?'RIVAL · ':'')+e.category.toUpperCase()+' MOVE');text('cutinName',C.styles[e.style].name);}else{image('cutinImage','module',e.id);text('cutinCategory',(e.side==='rival'?'RIVAL · ':'')+'SPECIAL FUNCTION');text('cutinName',C.items.function[e.id].name);}cut.classList.remove('show');void cut.offsetWidth;cut.classList.add('show');clearTimeout(cutinTimer);cutinTimer=setTimeout(()=>cut.classList.remove('show'),1250);
    }
    if(e.type==='finish'){
     $('result').dataset.result=e.result;text('resultType',e.result==='win'?'VICTORY':e.result==='lose'?'DEFEAT':'DRAW');text('resultReason',e.reason);$('result').hidden=false;
-    const reward=C.award(profile,mode,e.result,matchStage);if(reward){save();text('resultReward','+'+reward+' workshop credits');}else text('resultReward',mode==='duel'?'Return stronger in the next attempt.':'Practice / exhibition · no credits');
+    const reward=C.award(profile,mode,e.result,matchStage);if(reward){save();text('resultReward','+'+reward+' workshop credits · +2 stat points');}else text('resultReward',mode==='duel'?'Return stronger in the next attempt.':'Practice / exhibition · no credits');
     $('launch').disabled=false;text('launch',mode==='duel'&&e.result==='win'?'Next rival':e.result==='lose'?'Retry bout':'New bout');$('setupFields').disabled=false;$('garageFields').disabled=false;$('abilityFields').disabled=false;renderGarage();renderShop();
    }
   }
@@ -212,3 +246,4 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+

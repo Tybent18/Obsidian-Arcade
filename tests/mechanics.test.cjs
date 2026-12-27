@@ -148,3 +148,53 @@ test('Spinfinity stat debuffs alter mechanics, display values, and expire',()=>{
  const dive=make('dive');assert.ok(SpinP.ability(dive,'burst',{x:185,y:180}));for(let i=0;i<80;i++)SpinP.step(dive,1/120);assert.ok(dive.e.exposed>0);assert.ok(SpinP.effectiveStats(dive.e).guard>dive.e.b.guard);
  const recover=make('pulse');recover.e.weak=.01;SpinP.step(recover,.02);assert.equal(SpinP.effectiveStats(recover.e).atk,recover.e.b.atk);
 });
+
+
+test('Spinfinity shared tuning points are earned, transferable, capped and migrated',()=>{
+ const p=SpinC.fresh();assert.equal(SpinC.availablePoints(p),3);
+ const old=SpinC.build('attack',p.loadouts.attack);
+ assert.ok(SpinC.allocate(p,'attack','atk',1));assert.ok(SpinC.build('attack',p.loadouts.attack).atk>old.atk);
+ assert.ok(SpinC.allocate(p,'stamina','drain',1));assert.ok(SpinC.allocate(p,'defense','guard',1));assert.equal(SpinC.availablePoints(p),0);
+ assert.equal(SpinC.allocate(p,'speed','dash',1),false);assert.equal(SpinC.allocate(p,'attack','atk',2),false);
+ assert.ok(SpinC.allocate(p,'attack','atk',-1));assert.ok(SpinC.allocate(p,'speed','dash',1));assert.equal(SpinC.availablePoints(p),0);
+ SpinC.award(p,'training','win',1);assert.equal(SpinC.availablePoints(p),0);SpinC.award(p,'duel','win',1);assert.equal(SpinC.availablePoints(p),2);
+ const saved=SpinC.sanitize(JSON.parse(JSON.stringify(p)));assert.equal(saved.loadouts.speed.points.dash,1);assert.equal(SpinC.availablePoints(saved),2);
+ saved.loadouts.attack.points={atk:9999};const safe=SpinC.sanitize(saved);assert.ok(safe.loadouts.attack.points.atk<=SpinC.pointCap);assert.equal(SpinC.availablePoints(safe),0);
+ const legacy=SpinC.sanitize({version:1,wins:8,credits:91,stage:9});assert.equal(SpinC.availablePoints(legacy),19);assert.equal(legacy.credits,91);
+});
+test('Spinfinity shop has independent component slots and complete collectible zodiac',()=>{
+ const p=SpinC.fresh(),base=SpinC.build('attack',p.loadouts.attack);
+ assert.equal(Object.values(SpinC.items.face).filter(f=>f.theme==='zodiac').length,12);
+ for(const theme of Object.keys(SpinC.themes))assert.ok(Object.values(SpinC.items.face).some(f=>f.theme===theme));
+ assert.ok(SpinC.buyOrEquip(p,'face','leo').ok);assert.equal(p.credits,215);
+ const b=SpinC.build('attack',p.loadouts.attack);assert.equal(b.theme,'zodiac');assert.equal(b.type,base.type);
+ for(const key of Object.keys(SpinC.attributes))assert.equal(b[key],base[key]);
+ assert.ok(SpinC.buyOrEquip(p,'ring','trident').ok);assert.equal(p.credits,5);assert.ok(SpinC.build('attack',p.loadouts.attack).atk>base.atk);
+ assert.equal(SpinC.buyOrEquip(p,'tip','bearing').ok,false);
+ const restored=SpinC.sanitize(p);assert.equal(restored.loadouts.attack.face,'leo');assert.equal(restored.loadouts.attack.ring,'trident');assert.equal(restored.loadouts.defense.face,'native');
+});
+test('Spinfinity spirit awakens one normalized strongest stat, expires and works in actual dash and drain',()=>{
+ for(const [core,key] of [['attack','atk'],['stamina','drain'],['speed','dash']]){
+  const s=SpinP.make({player:SpinC.build(core),mode:'training'});SpinP.start(s);assert.equal(s.p.spiritStat,key);
+  const baseline=SpinP.effectiveStats(s.p);SpinP.gainSpirit(s,s.p,99);assert.equal(s.p.spiritTime,0);SpinP.gainSpirit(s,s.p,1);
+  assert.equal(s.p.spiritTime,8);assert.equal(s.p.spirit,100);assert.ok(SpinP.consume(s).some(e=>e.type==='spirit'&&e.stat===key));
+  const active=SpinP.effectiveStats(s.p);for(const stat of Object.keys(SpinC.attributes))if(stat!==key)assert.equal(active[stat],baseline[stat]);assert.equal(active[key],baseline[key]*(key==='drain'?.75:1.25));
+  if(key==='dash'){SpinP.dash(s,1,0);assert.equal(s.p.vx,active.dash);}
+  if(key==='drain'){s.p.x=60;s.e.x=280;s.p.vx=s.e.vx=s.p.vy=s.e.vy=0;const hp=s.p.hp;SpinP.step(s,.01);assert.ok(Math.abs(hp-s.p.hp-active.drain*.01)<1e-8);}
+  s.p.spiritTime=.01;SpinP.step(s,.02);assert.equal(s.p.spiritTime,0);assert.equal(s.p.spirit,0);assert.equal(SpinP.effectiveStats(s.p)[key],baseline[key]);
+  SpinP.gainSpirit(s,s.e,100);assert.equal(s.e.spiritTime,0);
+ }
+});
+test('Spinfinity Spin Recovery costs charge only, refunds attack damage and cannot stack',()=>{
+ const load={...SpinC.freshLoadout('dark'),burst:'recover',dark:'recover',raw:'recover'};
+ for(const [cat,ratio,duration] of [['burst',.35,6],['dark',.5,9],['raw',.7,12]]){
+  const s=SpinP.make({player:SpinC.build('dark',load),mode:'training'});SpinP.start(s);s.p.hp=35;s.energy=100;
+  assert.equal(SpinP.abilityCost(s,cat),0);assert.ok(SpinP.ability(s,cat));assert.equal(s.p.hp,35);assert.equal(s.p.recoverRatio,ratio);assert.equal(s.p.recoverTime,duration);assert.equal(s.energy,100-SpinP.tiers[cat].charge);
+  s.energy=100;assert.equal(SpinP.ability(s,'raw'),false); // cannot stack with another recovery
+  s.p.x=170;s.e.x=190;s.p.y=s.e.y=180;s.p.vx=100;s.e.vx=-100;s.p.vy=s.e.vy=0;
+  assert.ok(SpinP.collide(s));const ev=SpinP.consume(s),clash=ev.find(e=>e.type==='clash'),refund=ev.find(e=>e.type==='recover');
+  assert.ok(refund.amount>0);assert.ok(Math.abs(refund.amount-Math.min(14,clash.received*ratio))<1e-8);assert.ok(Math.abs(s.p.hp-(35-clash.received+refund.amount))<1e-8);
+  s.p.x=60;s.e.x=280;s.p.vx=s.e.vx=s.p.vy=s.e.vy=0;s.p.recoverTime=.01;SpinP.step(s,.02);
+  assert.equal(s.p.recoverTime,0);assert.equal(SpinP.consume(s).some(e=>e.type==='recover'),false);
+ }
+});

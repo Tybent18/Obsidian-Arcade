@@ -16,7 +16,7 @@
     control:{label:'Control',desc:'Precise handling and deliberate counters.',color:'#7de7e5'},
     dark:{label:'Dark',desc:'Risky offense; the only class with a Dark Move.',color:'#cc80ff'}
   };
-  const themes = {animal:'Animal',plant:'Plant',mythology:'Mythology',deity:'Celestial / deity',mechanical:'Mechanical',elemental:'Elemental',cosmic:'Cosmic',abstract:'Abstract'};
+  const themes = {animal:'Animal',plant:'Plant',mythology:'Mythology',deity:'Celestial / deity',mechanical:'Mechanical',elemental:'Elemental',cosmic:'Cosmic',abstract:'Abstract',zodiac:'Zodiac'};
   const cores = {
     attack:{name:'Ember Kestrel',type:'attack',theme:'animal',art:'attack',color:'#ff7a3d',mass:1.04,atk:1.30,drain:2.65,dash:248,guard:.96,lock:1,desc:'Sweeping talons and explosive impact.'},
     defense:{name:'Azure Bulwark',type:'defense',theme:'animal',art:'defense',color:'#73baff',mass:1.42,atk:.91,drain:2.25,dash:190,guard:.76,lock:1.18,desc:'Broad shield plates protect its central lock.'},
@@ -35,7 +35,22 @@
     noa:{name:'Noa Vey',role:'The Engineer',art:'control',core:'control',desc:'Experiments with mechanical interactions.'},
     dax:{name:'Dax Umbra',role:'The Eclipse',art:'dark',core:'dark',desc:'Turns desperate situations into decisive counters.'}
   };
+  // Cosmetic faceplates are independent of chassis and combat class.
+  const faceplateThemes = {
+    animal:[['wolf','Moonfang','◆','#8ed6ff'],['eagle','Sunwing','✦','#ffb570']],
+    plant:[['rose','Crimson Briar','✿','#ff82a1'],['lotus','Jade Lotus','❋','#79efba']],
+    mythology:[['dragon','Runed Wyrm','✧','#a6a0ff'],['phoenix','Ash Phoenix','✶','#ff9461']],
+    deity:[['sun','Solar Throne','☼','#ffdb80'],['moon','Lunar Oracle','☾','#c3d3ff']],
+    mechanical:[['gear','Clockwork Crown','⚙','#a2ebdf'],['circuit','Circuit Heart','⊞','#69cfff']],
+    elemental:[['flame','Cinder Crest','▲','#ff856a'],['frost','Frost Sigil','❄','#8de9ff']],
+    cosmic:[['nebula','Nebula Eye','◎','#ca91ff'],['comet','Comet Seal','✵','#92e4ff']],
+    abstract:[['spiral','Infinite Spiral','◉','#ec83d2'],['fracture','Fractal Prism','◇','#94f3e9']],
+    zodiac:[['aries','Aries Ram','♈','#ff9b80'],['taurus','Taurus Bull','♉','#a8ed98'],['gemini','Gemini Twins','♊','#94ddff'],['cancer','Cancer Crab','♋','#e0b8ff'],['leo','Leo Lion','♌','#ffd06e'],['virgo','Virgo Maiden','♍','#a9e4b8'],['libra','Libra Scales','♎','#f4c2e3'],['scorpio','Scorpio Sting','♏','#f0849e'],['sagittarius','Sagittarius Archer','♐','#f9c780'],['capricorn','Capricorn Goat','♑','#b3bfd9'],['aquarius','Aquarius Tide','♒','#73e7ff'],['pisces','Pisces Pair','♓','#c1a4ff']]
+  };
+  const faces={native:{name:'Original Emblem',price:0,desc:'Retain your chassis’s original identity.',stats:{},theme:null,color:'#a7c1dc',glyph:'✦'}};
+  for(const [theme,entries] of Object.entries(faceplateThemes))for(const [id,name,glyph,color] of entries)faces[id]={name,price:theme==='zodiac'?85:65,desc:themes[theme]+' faceplate · cosmetic emblem, no combat stat change.',theme,glyph,color,stats:{}};
   const items = {
+    face:faces,
     ring:{
       talon:{name:'Talon Ring',price:0,desc:'Angular contact points; strong knockback.',stats:{atk:.12,lock:-.04}},
       shield:{name:'Shield Ring',price:0,desc:'Rounded, broad contact edge.',stats:{guard:-.09,mass:.09,atk:-.05}},
@@ -44,19 +59,26 @@
       crescent:{name:'Crescent Ring',price:0,desc:'Versatile curved contact geometry.',stats:{atk:.03,guard:-.025}},
       prism:{name:'Prism Ring',price:0,desc:'Segmented surfaces for controlled deflection.',stats:{guard:-.035,lock:.045}},
       hammer:{name:'Hammer Ring',price:160,desc:'High impact at the expense of energy and stability.',stats:{atk:.26,mass:.13,drain:.3,lock:-.12}},
-      smooth:{name:'Glide Ring',price:145,desc:'Low recoil and efficient contact.',stats:{drain:-.28,guard:-.06,atk:-.12}}
+      smooth:{name:'Glide Ring',price:145,desc:'Low recoil and efficient contact.',stats:{drain:-.28,guard:-.06,atk:-.12}},
+      trident:{name:'Trident Ring',price:210,desc:'Three aggressive contact lobes for heavy strikes.',stats:{atk:.34,drain:.35,lock:-.15}},
+      fortress:{name:'Fortress Ring',price:220,desc:'Reinforced perimeter absorbs impact.',stats:{guard:-.16,mass:.18,dash:-24}},
+      cyclone:{name:'Cyclone Ring',price:200,desc:'Light swept edges favor quick movement.',stats:{dash:39,mass:-.12,drain:.17}}
     },
     weight:{
       standard:{name:'Alloy Weight',price:0,desc:'Neutral mass distribution.',stats:{}},
       dense:{name:'Dense Tungsten Weight',price:180,desc:'Higher mass and recoil resistance; slower dashes.',stats:{mass:.25,dash:-19,drain:.13,guard:-.025}},
       perimeter:{name:'Perimeter Weight',price:150,desc:'More rotational inertia; vulnerable to heavy contact.',stats:{drain:-.33,mass:.08,lock:-.045}},
-      light:{name:'Hollow Alloy Weight',price:120,desc:'Less mass, faster movement, easier to knock away.',stats:{mass:-.17,dash:36,guard:.07}}
+      light:{name:'Hollow Alloy Weight',price:120,desc:'Less mass, faster movement, easier to knock away.',stats:{mass:-.17,dash:36,guard:.07}},
+      coreballast:{name:'Core Ballast',price:205,desc:'Centered weight improves lock and protection.',stats:{mass:.17,lock:.15,guard:-.065,dash:-15}},
+      flywheel:{name:'Titan Flywheel',price:245,desc:'Heavy outer flywheel conserves spin.',stats:{mass:.3,drain:-.46,dash:-29}}
     },
     coupler:{
       mid:{name:'Standard Coupler',price:0,desc:'Neutral height and lock strength.',stats:{height:0}},
       low:{name:'Low Coupler',price:110,desc:'Low center of gravity; stable lock, limited reach.',stats:{height:-.45,lock:.1,atk:-.06,guard:-.035}},
       high:{name:'High Coupler',price:110,desc:'Greater upper impact reach; more exposed.',stats:{height:.45,atk:.14,lock:-.12,guard:.04}},
-      reinforced:{name:'Reinforced Coupler',price:180,desc:'Improved burst resistance; additional mass.',stats:{height:0,lock:.29,mass:.1,dash:-9}}
+      reinforced:{name:'Reinforced Coupler',price:180,desc:'Improved burst resistance; additional mass.',stats:{height:0,lock:.29,mass:.1,dash:-9}},
+      flex:{name:'Flex Coupler',price:195,desc:'Flexible coupling protects against recoil but weakens reach.',stats:{height:-.2,guard:-.09,lock:.17,atk:-.06}},
+      striker:{name:'Striker Coupler',price:210,desc:'Elevated impact alignment; vulnerable lock.',stats:{height:.3,atk:.21,lock:-.15,dash:8}}
     },
     tip:{
       flat:{name:'Flat Drive Tip',price:0,desc:'Aggressive movement; high energy use.',stats:{dash:21,drain:.22,friction:-.055}},
@@ -66,7 +88,10 @@
       hybrid:{name:'Hybrid Tip',price:0,desc:'Consistent all-round traction.',stats:{}},
       grip:{name:'Grip Tip',price:0,desc:'Improved control at the cost of spin.',stats:{friction:.22,drain:.18,guard:-.04}},
       anchor:{name:'Anchor Tip',price:135,desc:'Strong braking and stability; lower dash power.',stats:{friction:.27,dash:-25,guard:-.095}},
-      ceramic:{name:'Ceramic Needle',price:175,desc:'Exceptional endurance; less aggressive movement.',stats:{drain:-.42,dash:-30,lock:.03}}
+      ceramic:{name:'Ceramic Needle',price:175,desc:'Exceptional endurance; less aggressive movement.',stats:{drain:-.42,dash:-30,lock:.03}},
+      sprint:{name:'Sprint Driver',price:210,desc:'Maximum acceleration and expensive spin loss.',stats:{dash:49,drain:.36,friction:-.18}},
+      pivot:{name:'Pivot Driver',price:195,desc:'Precise braking and better defensive positioning.',stats:{friction:.24,guard:-.09,dash:12,drain:.14}},
+      bearing:{name:'Bearing Driver',price:240,desc:'Low-loss bearing favors endurance over aggression.',stats:{drain:-.52,atk:-.08,dash:-15}}
     },
     function:{
       none:{name:'Empty Mount',price:0,desc:'No special function. Clean and lightweight.',stats:{}},
@@ -78,14 +103,14 @@
       shield:{name:'Lock Cage',price:195,desc:'Engage the cage for 5s: dramatically reduce lock damage.',cost:5,cooldown:10,duration:5,color:'#a6caff',stats:{lock:.22,mass:.11,dash:-8}}
     }
   };
-  const slots = {ring:'Contact ring',weight:'Weight disc',coupler:'Height coupler',tip:'Drive tip',function:'Special function'};
+  const slots = {face:'Faceplate',ring:'Contact ring',weight:'Weight disc',coupler:'Height coupler',tip:'Drive tip',function:'Special function'};
   const styles = {
     ram:{name:'Ramming',desc:'Aim at the rival and empower the next collision.',icon:'↗'},
     pulse:{name:'Detonation',desc:'Release a radial shockwave; stronger close to the rival.',icon:'◉'},
     charge:{name:'Acceleration',desc:'Accelerate sharply and sustain a powered rush.',icon:'»'},
     dive:{name:'Sky Descent',desc:'Aim at a point, leap, then land with a local shockwave.',icon:'↓'},
     guard:{name:'Barrier',desc:'Raise a temporary guard to reduce damage and lock loss.',icon:'⬡'},
-    recover:{name:'Spin Recovery',desc:'Restore spin and a small amount of lock integrity.',icon:'↺'},
+    recover:{name:'Spin Recovery',desc:'For a limited time, recover stamina from each incoming damaging attack. Costs charge, not stamina.',icon:'↺'},
     vortex:{name:'Vortex',desc:'Pull the rival closer while delivering a contact pulse.',icon:'⊙'}
   };
   const arenas = {
@@ -95,25 +120,45 @@
     astral:{name:'Astral Ring',art:'astral',color:'#d1a1ff',desc:'Strong central pull keeps clashes close.',friction:1.07,pull:1.31,edge:1.06,radius:151}
   };
   const modes = {
-    duel:{label:'Rival Duel',desc:'Progress through tougher rivals and earn workshop credits.'},
+    duel:{label:'Rival Duel',desc:'Progress through tougher rivals and earn workshop credits and stat points.'},
     exhibition:{label:'Exhibition',desc:'Choose any rival and difficulty. No progression rewards.'},
     training:{label:'Training',desc:'Practice movement and abilities against a passive dummy. No credits.'}
   };
   const defaultRing={attack:'talon',defense:'shield',stamina:'orbit',speed:'razor',balance:'crescent',control:'prism',dark:'crescent'};
   const defaultTip={attack:'flat',defense:'round',stamina:'needle',speed:'glide',balance:'hybrid',control:'grip',dark:'hybrid'};
   const defaultStyle={attack:'ram',defense:'guard',stamina:'recover',speed:'charge',balance:'pulse',control:'vortex',dark:'pulse'};
-  function freshLoadout(core){return {ring:defaultRing[core],weight:'standard',coupler:'mid',tip:defaultTip[core],function:'none',burst:defaultStyle[core],raw:'ram',dark:core==='dark'?'dive':null};}
+  function freshLoadout(core){return {face:'native',points:{},ring:defaultRing[core],weight:'standard',coupler:'mid',tip:defaultTip[core],function:'none',burst:defaultStyle[core],raw:'ram',dark:core==='dark'?'dive':null};}
   const free = Object.entries(items).flatMap(([slot,parts])=>Object.entries(parts).filter(([,p])=>p.price===0).map(([id])=>slot+':'+id));
   function fresh(){return {version,credits:300,stage:1,wins:0,pilot:'riven',core:'attack',arena:'nexus',owned:[...free],loadouts:Object.fromEntries(Object.keys(cores).map(id=>[id,freshLoadout(id)]))};}
   function has(dict,id){return typeof id==='string'&&Object.hasOwn(dict,id);}
+  // Canonical six-stat scale: low drain and low incoming-damage multiplier are better.
+  const attributes={atk:{name:'Attack',min:.6,max:1.85,step:.035},mass:{name:'Mass',min:.65,max:2.1,step:.035},drain:{name:'Endurance',min:.65,max:3.7,step:-.055},dash:{name:'Speed',min:155,max:365,step:5},guard:{name:'Defense',min:.48,max:1.2,step:-.015},lock:{name:'Burst resistance',min:.65,max:1.85,step:.04}};
+  const pointCap=10;
+  const pointBudget=profile=>3+2*profile.wins;
+  const availablePoints=profile=>Math.max(0,pointBudget(profile)-Object.values(profile.loadouts).reduce((n,l)=>n+Object.values(l.points||{}).reduce((a,b)=>a+b,0),0));
+  function allocate(profile,core,key,delta){
+    if(!has(cores,core)||!has(attributes,key)||![1,-1].includes(delta))return false;
+    const points=profile.loadouts[core].points,old=points[key]||0;
+    if(old+delta<0||old+delta>pointCap||(delta>0&&availablePoints(profile)<1))return false;
+    // Do not spend a point on a stat already clamped at its effective build limit.
+    if(delta>0){const a=build(core,profile.loadouts[core]);const b=build(core,{...profile.loadouts[core],points:{...points,[key]:old+1}});if(a[key]===b[key])return false;}
+    points[key]=old+delta;return true;
+  }
+  function strongest(b){
+    let winner='atk',best=-Infinity;
+    for(const [key,a] of Object.entries(attributes)){const score=a.step<0?(a.max-b[key])/(a.max-a.min):(b[key]-a.min)/(a.max-a.min);if(score>best){best=score;winner=key;}}
+    return winner;
+  }
   function sanitize(value){
     const out=fresh();if(!value||value.version!==version)return out;
     for(const k of ['credits','wins','stage'])if(Number.isSafeInteger(value[k]))out[k]=clamp(value[k],k==='stage'?1:0,999999);
     for(const [k,d] of [['pilot',pilots],['core',cores],['arena',arenas]])if(has(d,value[k]))out[k]=value[k];
     if(Array.isArray(value.owned))for(const part of value.owned){if(typeof part!=='string')continue;const [slot,id,...extra]=part.split(':');if(!extra.length&&has(items,slot)&&has(items[slot],id)&&!out.owned.includes(part))out.owned.push(part);}
+    let remaining=pointBudget(out);
     for(const core of Object.keys(cores)){
       const load=value.loadouts?.[core];if(!load)continue;
       for(const slot of Object.keys(items))if(has(items[slot],load[slot])&&out.owned.includes(slot+':'+load[slot]))out.loadouts[core][slot]=load[slot];
+      for(const key of Object.keys(attributes)){const n=load.points?.[key];if(Number.isSafeInteger(n)&&n>0){const count=Math.min(n,pointCap,remaining);out.loadouts[core].points[key]=count;remaining-=count;}}
       for(const key of ['burst','raw','dark'])if((key!=='dark'||core==='dark')&&has(styles,load[key]))out.loadouts[core][key]=load[key];
     }
     return out;
@@ -125,9 +170,11 @@
     profile.loadouts[profile.core][slot]=id;return {ok:true,purchased,reason:(purchased?'Purchased & equipped: ':'Equipped: ')+part.name};
   }
   function build(core,load=freshLoadout(core)){
-    const b={...cores[core],id:core,friction:.62,height:0,function:load.function,burst:load.burst,raw:load.raw,dark:load.dark};
+    const b={...cores[core],id:core,friction:.62,height:0,function:load.function,burst:load.burst,raw:load.raw,dark:load.dark,face:load.face||'native',parts:{...load}};
     for(const slot of Object.keys(items)){const part=items[slot][load[slot]]||items[slot][freshLoadout(core)[slot]];for(const [stat,n] of Object.entries(part.stats))b[stat]=(b[stat]||0)+n;}
-    for(const [key,min,max] of [['mass',.65,2.1],['atk',.6,1.85],['drain',.85,3.7],['dash',155,335],['guard',.55,1.2],['lock',.65,1.7],['friction',.28,1],['height',-.5,.5]])b[key]=clamp(b[key],min,max);
+    const face=faces[b.face]||faces.native;b.face=faces[b.face]?b.face:'native';b.theme=face.theme||b.theme;
+    for(const [key,a] of Object.entries(attributes)){const count=Number.isSafeInteger(load.points?.[key])?clamp(load.points[key],0,pointCap):0;b[key]=clamp(b[key]+count*a.step,a.min,a.max);}
+    b.friction=clamp(b.friction,.28,1);b.height=clamp(b.height,-.5,.5);
     b.dashCooldown=core==='speed'?.62:core==='control'?.78:.9;
     b.burst=has(styles,b.burst)?b.burst:defaultStyle[core];b.raw=has(styles,b.raw)?b.raw:'ram';b.dark=core==='dark'?(has(styles,b.dark)?b.dark:'dive'):null;
     return b;
@@ -137,5 +184,6 @@
     const amount=65+Math.min(45,Math.floor(Math.max(1,stage)/3)*5);
     profile.credits=Math.min(999999,profile.credits+amount);profile.wins=Math.min(999999,profile.wins+1);profile.stage=Math.min(999999,stage+1);return amount;
   }
-  return {version,storageKey,types,themes,cores,pilots,items,slots,styles,arenas,modes,clamp,fresh,sanitize,freshLoadout,buyOrEquip,build,award};
+  return {version,storageKey,types,themes,cores,pilots,items,slots,styles,arenas,modes,attributes,pointCap,pointBudget,availablePoints,allocate,strongest,clamp,fresh,sanitize,freshLoadout,buyOrEquip,build,award};
 });
+

@@ -1,4 +1,4 @@
-# Spinfinity: Workshop Awakening (V0.5)
+# Spinfinity: Workshop Awakening (V0.6)
 
 An original spinning-top combat game. Real mechanical toys inform the *functions* of parts, not the appearance, names, branded designs or exact product assemblies. The pilots, chassis, arena designs, names and fantasy move families are original; no Koma story names or characters are used.
 
@@ -19,7 +19,7 @@ The simulation is an arcade model, not a calibrated model of physical toys. Valu
 
 ## Archetypes and motifs
 
-Attack, Defense, Stamina, Speed, Balance, Control, Dark. Visual specializations (Animal, Plant, Mythology, Celestial/deity, Mechanical, Elemental, Cosmic, Abstract) are a separate taxonomy; the seven currently illustrated starters represent five of these motifs. Pilots are cosmetic for V0.5 and may be mixed with any chassis. Future skins or motifs should not imply mechanical superiority.
+Attack, Defense, Stamina, Speed, Balance, Control, Dark. Visual specializations (Animal, Plant, Mythology, Celestial/deity, Mechanical, Elemental, Cosmic, Abstract, Zodiac) are a separate taxonomy; the seven currently illustrated starters represent five of these motifs. Pilots may be mixed with any chassis. Blader Spirit boosts the strongest equipped-build stat regardless of pilot identity. Faceplate motifs do not imply mechanical superiority.
 
 ## Abilities
 
@@ -57,3 +57,12 @@ The seven original alpha WebP top and pilot images, four painted overhead stadiu
 The battle view uses opposing rails: player controls and charge on the left, read-only rival ability states and charge on the right. Cards retain the pilot, stamina and lock meters. Both builds show six live stats, with colored directional indicators for temporary changes relative to their starting values; match setup previews the exact selected and difficulty-scaled loadouts. On portrait phones the cards sit above the arena while the abilities remain beside it; short landscape views compress the side cards and controls.
 
 Rivals in Duel and Exhibition accumulate their own charge and use the same stamina, move-tier and Dark eligibility rules as the player. Advanced rivals have a class-appropriate function mount; training rivals remain passive. Detonation reduces attack by 18%, Vortex reduces dash speed by 25%, and a landed Sky Descent temporarily increases incoming damage by 20%. Timers scale with tier and restore the original stats when expired. Temporary barriers, empowered strikes and equipped active functions also affect effective stats. These are initial playtest balance values, not permanent part changes.
+
+
+## Spirit and workshop progression (V0.6)
+
+- Blader Spirit is independent of ability charge. Both active competitors gain spirit through combat and time; full meter automatically awakens the strongest normalized starting stat for eight seconds (25% boost, or 25% less drain/incoming damage). Training rivals remain passive. The meter empties after the duration and can charge again. Ties use the stable attribute order. The garage previews the focus.
+- Start with three shared tuning points; each Rival Duel victory grants two more. Allocation is saved per chassis, limited to ten per attribute, refunded freely, and never awarded in training/exhibition. Existing saves retain progress and their budget is derived from wins. Points change the actual physics attributes, not a cosmetic rating.
+- Spin Recovery exchanges shared move charge for a temporary hit-recovery stance at zero stamina cost. Burst/Dark/Raw return 35/50/70% of attack damage respectively for 6/9/12 seconds, up to 14 stamina per hit, no recovery from natural drain, movement costs or missed attacks. It cannot stack; Dark eligibility still applies.
+- Six shop tabs: faceplate, contact ring, weight disc, height coupler, drive tip, special function. The cards show intrinsic specifications and actual delta from equipped parts, including trade-offs and chassis caps. Faceplates are collectible cosmetic emblems (nine themes, including all 12 zodiac signs); ownership, selection and stat tuning persist. Expert opponents equip archetype-specific hardware.
+- Compact mobile HUD positions movement/launch controls ahead of the arena, while abilities remain on either side.
