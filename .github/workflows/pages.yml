@@ -14,8 +14,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (vars.PAGES_ENABLED == 'true' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request'))
-    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request'))
+    runs-on: ubuntu-24.04
+    outputs:
+      deployed_sha: ${{ steps.snapshot.outputs.sha }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -23,6 +25,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Record deployed snapshot
+        id: snapshot
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -38,3 +43,29 @@ jobs:
           path: _site
       - uses: actions/deploy-pages@v4
         id: deployment
+  release-initial:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Validate arcade' && github.event.workflow_run.conclusion == 'success'
+    needs: deploy
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.deploy.outputs.deployed_sha }}
+      - name: Publish initial prototype release once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOYED_SHA: ${{ needs.deploy.outputs.deployed_sha }}
+          VALIDATED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$DEPLOYED_SHA" != "$VALIDATED_SHA" ]]; then
+            echo "Deployed snapshot differs from validated snapshot; not publishing a release."
+            exit 0
+          fi
+          if gh release view v0.1.0 >/dev/null 2>&1; then
+            echo "Initial release already exists."
+            exit 0
+          fi
+          gh release create v0.1.0 --target "$DEPLOYED_SHA" --title "Obsidian Arcade v0.1.0 — Initial Prototype Collection" --notes-file docs/releases/v0.1.0.md
