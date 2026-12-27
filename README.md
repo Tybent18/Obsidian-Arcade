@@ -174,7 +174,7 @@ The homepage sorts the registry alphabetically automatically. Favorites are scop
 
 [Open the interactive video gallery](https://tybent18.github.io/Obsidian-Arcade/showcase.html) · [Live guided interface tour](https://tybent18.github.io/Obsidian-Arcade/showcase.html#tour)
 
-Eight recorded demos are included in the repository: the arcade walkthrough, the collection trailer and six individual gameplay videos. The hosted gallery provides video players; the direct MP4 links below open the source videos when GitHub Pages is deployed.
+Eight animated GIF previews loop directly in this README. Select a preview or its Watch MP4 link for the full video. The hosted gallery also provides full video playback.
 
 ### Arcade walkthrough and collection
 
@@ -182,11 +182,13 @@ Eight recorded demos are included in the repository: the arcade walkthrough, the
 
 Six games. Six computational ideas. One arcade.
 
+[![Obsidian Arcade collection trailer preview](demos/previews/arcade-collection.gif)](https://tybent18.github.io/Obsidian-Arcade/demos/arcade-collection.mp4)
+
 [Watch MP4](https://tybent18.github.io/Obsidian-Arcade/demos/arcade-collection.mp4) · [Repository video](demos/arcade-collection.mp4)
 
 #### Obsidian Arcade — Interface & Navigation
 
-![Animated preview of the Obsidian Arcade interface](demos/arcade-interface%5B1%5D.gif)
+[![Animated preview of the Obsidian Arcade interface](demos/previews/arcade-interface.gif)](https://tybent18.github.io/Obsidian-Arcade/demos/arcade-interface.mp4)
 
 [Watch MP4](https://tybent18.github.io/Obsidian-Arcade/demos/arcade-interface.mp4) · [Repository video](demos/arcade-interface.mp4) · [Interactive tour](https://tybent18.github.io/Obsidian-Arcade/showcase.html#tour)
 
@@ -196,7 +198,7 @@ Six games. Six computational ideas. One arcade.
 
 #### Chainbound demo
 
-[![Chainbound cover — watch gameplay](assets/covers/chainbound.svg)](https://tybent18.github.io/Obsidian-Arcade/demos/chainbound.mp4)
+[![Chainbound animated gameplay preview](demos/previews/chainbound.gif)](https://tybent18.github.io/Obsidian-Arcade/demos/chainbound.mp4)
 
 [Watch MP4](https://tybent18.github.io/Obsidian-Arcade/demos/chainbound.mp4) · [Repository video](demos/chainbound.mp4) · [Play game](https://tybent18.github.io/Obsidian-Arcade/games/chainbound/index.html) · [Game guide](#chainbound) · [Game source](games/chainbound/)
 
@@ -204,7 +206,7 @@ Six games. Six computational ideas. One arcade.
 
 #### Evolutia demo
 
-[![Evolutia cover — watch gameplay](assets/covers/evolutia.svg)](https://tybent18.github.io/Obsidian-Arcade/demos/evolutia.mp4)
+[![Evolutia animated gameplay preview](demos/previews/evolutia.gif)](https://tybent18.github.io/Obsidian-Arcade/demos/evolutia.mp4)
 
 [Watch MP4](https://tybent18.github.io/Obsidian-Arcade/demos/evolutia.mp4) · [Repository video](demos/evolutia.mp4) · [Play game](https://tybent18.github.io/Obsidian-Arcade/games/evolutia/index.html) · [Game guide](#evolutia) · [Game source](games/evolutia/)
 
@@ -212,7 +214,7 @@ Six games. Six computational ideas. One arcade.
 
 #### Hive Protocol demo
 
-[![Hive Protocol cover — watch gameplay](assets/covers/hive-protocol.svg)](https://tybent18.github.io/Obsidian-Arcade/demos/hive-protocol.mp4)
+[![Hive Protocol animated gameplay preview](demos/previews/hive-protocol.gif)](https://tybent18.github.io/Obsidian-Arcade/demos/hive-protocol.mp4)
 
 [Watch MP4](https://tybent18.github.io/Obsidian-Arcade/demos/hive-protocol.mp4) · [Repository video](demos/hive-protocol.mp4) · [Play game](https://tybent18.github.io/Obsidian-Arcade/games/hive-protocol/index.html) · [Game guide](#hive-protocol) · [Game source](games/hive-protocol/)
 
@@ -220,7 +222,7 @@ Six games. Six computational ideas. One arcade.
 
 #### Numeria demo
 
-[![Numeria cover — watch gameplay](assets/covers/numeria.svg)](https://tybent18.github.io/Obsidian-Arcade/demos/numeria.mp4)
+[![Numeria animated gameplay preview](demos/previews/numeria.gif)](https://tybent18.github.io/Obsidian-Arcade/demos/numeria.mp4)
 
 [Watch MP4](https://tybent18.github.io/Obsidian-Arcade/demos/numeria.mp4) · [Repository video](demos/numeria.mp4) · [Play game](https://tybent18.github.io/Obsidian-Arcade/games/numeria/index.html) · [Game guide](#numeria) · [Game source](games/numeria/)
 
@@ -228,7 +230,7 @@ Six games. Six computational ideas. One arcade.
 
 #### Paradox demo
 
-[![Paradox cover — watch gameplay](assets/covers/paradox.svg)](https://tybent18.github.io/Obsidian-Arcade/demos/paradox.mp4)
+[![Paradox animated gameplay preview](demos/previews/paradox.gif)](https://tybent18.github.io/Obsidian-Arcade/demos/paradox.mp4)
 
 [Watch MP4](https://tybent18.github.io/Obsidian-Arcade/demos/paradox.mp4) · [Repository video](demos/paradox.mp4) · [Play game](https://tybent18.github.io/Obsidian-Arcade/games/paradox/index.html) · [Game guide](#paradox) · [Game source](games/paradox/)
 
@@ -236,7 +238,7 @@ Six games. Six computational ideas. One arcade.
 
 #### Spinfinity demo
 
-[![Spinfinity cover — watch gameplay](assets/covers/spinfinity.svg)](https://tybent18.github.io/Obsidian-Arcade/demos/spinfinity.mp4)
+[![Spinfinity animated gameplay preview](demos/previews/spinfinity.gif)](https://tybent18.github.io/Obsidian-Arcade/demos/spinfinity.mp4)
 
 [Watch MP4](https://tybent18.github.io/Obsidian-Arcade/demos/spinfinity.mp4) · [Repository video](demos/spinfinity.mp4) · [Play game](https://tybent18.github.io/Obsidian-Arcade/games/spinfinity/index.html) · [Game guide](#spinfinity) · [Game source](games/spinfinity/)
 
@@ -244,7 +246,7 @@ Six games. Six computational ideas. One arcade.
 
 ## Developer demos
 
-All eight MP4s are stored in [`demos/`](demos/). The [showcase gallery](https://tybent18.github.io/Obsidian-Arcade/showcase.html) detects the available media and plays it in the browser. GitHub repository MP4 links do not guarantee inline playback in a README; native GitHub video attachment URLs can be added here separately.
+All eight MP4s are stored in [`demos/`](demos/). The [showcase gallery](https://tybent18.github.io/Obsidian-Arcade/showcase.html) detects the available media and plays it in the browser. The optimized GIF previews in `demos/previews/` animate directly in the README; GIFs are silent. The original MP4 recordings remain available for full playback.
 
 ## Roadmap
 
