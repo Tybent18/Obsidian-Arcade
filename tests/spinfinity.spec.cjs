@@ -3,7 +3,7 @@ const url='/games/spinfinity/index.html';
 test('Spinfinity separate screens, starter picks, and training abilities',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(url+'?tour=1&mode=training');
  await expect(page.locator('#setupPanel')).toBeVisible();await expect(page.locator('#battlePanel')).toBeHidden();
- await expect(page.locator('#stadium option')).toHaveCount(4);await page.locator('#stadium').selectOption('astral');await page.locator('#garageTab').click();
+ await expect(page.locator('#stadium option')).toHaveCount(24);await page.locator('#stadium').selectOption('astral');await page.locator('#garageTab').click();
  await expect(page.locator('#build option')).toHaveCount(7);await expect(page.locator('#pilot option')).toHaveCount(7);
  await expect.poll(()=>page.locator('#buildArt').evaluate(x=>x.complete&&x.naturalWidth>0)).toBe(true);
  await page.locator('#build').selectOption('control');await page.locator('#pilot').selectOption('noa');await expect(page.locator('#darkSelect')).toBeHidden();
@@ -19,7 +19,7 @@ test('Spinfinity Dark loadout and targeted dive cancellation and execution',asyn
  await page.locator('#setupTab').click();await page.locator('#enterBattle').click();await expect(page.locator('#dark')).toBeVisible();await expect(page.locator('#dark')).toBeDisabled();
  await page.locator('#launch').click();await page.locator('#special').click();await expect(page.locator('#aimPanel')).toBeVisible();await expect(page.locator('#chargeText')).toHaveText('100%');
  await page.locator('#cancelAim').click();await expect(page.locator('#abilities')).toHaveText('0');await page.locator('#special').click();
- await page.locator('#confirmAim').click();await expect(page.locator('#aimPanel')).toBeHidden();await expect(page.locator('#abilities')).toHaveText('1');await expect(page.locator('#cutinName')).toHaveText('Sky Descent');
+ await expect(page.locator('#confirmAim')).toBeDisabled();const box=await page.locator('#arena').boundingBox();await page.locator('#arena').click({position:{x:box.width*.70,y:box.height*.35}});await expect(page.locator('#aimPanel')).toBeVisible();await expect(page.locator('#abilities')).toHaveText('0');await expect(page.locator('#confirmAim')).toBeEnabled();await expect.poll(()=>page.locator('#arena').evaluate(e=>Number(e.dataset.aimX))).toBeGreaterThan(235);await page.locator('#confirmAim').click();await expect(page.locator('#aimPanel')).toBeHidden();await expect(page.locator('#abilities')).toHaveText('1');await expect(page.locator('#cutinName')).toHaveText('Sky Descent');
 });
 test('Spinfinity workshop buys, equips, saves and preserves independent loadouts',async({page})=>{
  await page.goto(url);await expect(page.locator('#credits')).toHaveText('300');await page.locator('#shopTab').click();
@@ -91,7 +91,7 @@ test('Spinfinity wheel and faceplate determine assembled name and Dark-only mete
  await page.locator('#leaveBattle').click();await page.locator('#garageTab').click();await page.locator('#build').selectOption('defense');await expect(page.locator('#assembledName')).toHaveText('Azure Gemini');await expect(page.locator('#darkSelect')).toBeHidden();
 });
 test('Spinfinity journey renders completed, current and locked tiles and sets the region stadium',async({page})=>{
- await page.goto(url+'?tour=1&stage=5&screen=journey');await expect(page.locator('#journeyPanel')).toBeVisible();await expect(page.locator('.region-card')).toHaveCount(4);await expect(page.locator('.route-tile')).toHaveCount(20);
+ await page.goto(url+'?tour=1&stage=5&screen=journey');await expect(page.locator('#journeyPanel')).toBeVisible();await expect(page.locator('.region-card')).toHaveCount(5);await expect(page.locator('.route-tile')).toHaveCount(25);
  await expect(page.locator('.route-tile[data-state=cleared]')).toHaveCount(4);await expect(page.locator('.route-tile[aria-current=step]')).toHaveAttribute('data-stage','5');await expect(page.locator('.route-tile[aria-current=step]')).toHaveAttribute('data-gate','true');await expect(page.locator('.route-tile[data-stage="6"]')).toBeDisabled();
  await page.locator('.route-tile[aria-current=step]').click();await expect(page.locator('#stadium')).toHaveValue('nexus');await expect(page.locator('#stadium')).toBeDisabled();
  await page.goto(url+'?tour=1&stage=6&screen=journey');await expect(page.locator('#journeyCurrentName')).toHaveText('Cinder Wastes');await expect(page.locator('.route-tile[data-state=cleared]')).toHaveCount(5);await page.locator('#journeyPlay').click();await expect(page.locator('#stadium')).toHaveValue('foundry');await page.locator('#enterBattle').click();await expect(page.locator('#arenaName')).toHaveText('Ember Foundry');await page.locator('#leaveBattle').click();await page.locator('#mode').selectOption('training');await expect(page.locator('#stadium')).toBeEnabled();
@@ -118,12 +118,26 @@ test('Spinfinity Journey victory continues directly across a region, or exits to
  await expect(page.locator('#wins')).toHaveText('2');await expect(page.locator('#credits')).toHaveText('445');
 });
 test('Spinfinity earlier expeditions and cleared gatekeepers replay without duplicate progression',async({page})=>{
- await captureSpinMatch(page);await page.goto(url+'?tour=1&stage=22&screen=journey');
- await expect(page.locator('#expeditionNumber')).toHaveValue('2');await expect(page.locator('.route-tile[data-stage="21"]')).toBeEnabled();await expect(page.locator('.route-tile[data-stage="23"]')).toBeDisabled();
- await page.locator('#previousExpedition').click();await expect(page.locator('#expeditionNumber')).toHaveValue('1');await expect(page.locator('.route-tile[data-state=cleared]')).toHaveCount(20);
- await page.locator('.route-tile[data-stage="20"]').click();await expect(page.locator('#setupJourneyProgress')).toContainText('Replay · Battle 20');await expect(page.locator('#stadium')).toHaveValue('astral');await expect(page.locator('#compareEnemyName')).toContainText('Dark Gemini');
- await page.locator('#enterBattle').click();await expect(page.locator('#modeName')).toContainText('Replay · Battle 20');await finishSpinWin(page);await expect(page.locator('#resultReward')).toContainText('no repeat rewards');
- await page.locator('#launch').click();await expect(page.locator('#modeName')).toContainText('Replay · Battle 21');await expect(page.locator('#arenaName')).toHaveText('Nexus Circuit');
- await finishSpinWin(page);await page.locator('#launch').click();await expect(page.locator('#modeName')).toHaveText('Battle 22');await expect(page.locator('#stage')).toHaveText('22');await expect(page.locator('#wins')).toHaveText('0');await expect(page.locator('#credits')).toHaveText('300');
- await page.locator('#leaveBattle').click();await page.locator('#journeyTab').click();await expect(page.locator('.route-tile[aria-current=step]')).toHaveAttribute('data-stage','22');
+ await captureSpinMatch(page);await page.goto(url+'?tour=1&stage=168&screen=journey');
+ await expect(page.locator('#expeditionNumber')).toHaveValue('2');await expect(page.locator('.route-tile[data-stage="167"]')).toBeEnabled();await expect(page.locator('.route-tile[data-stage="169"]')).toBeDisabled();
+ await page.locator('#previousExpedition').click();await expect(page.locator('#expeditionNumber')).toHaveValue('1');await page.getByRole('button',{name:'Celestial Circuit',exact:true}).click();await expect(page.locator('.route-tile[data-state=cleared]')).toHaveCount(36);
+ await page.locator('.route-tile[data-stage="166"]').click();await expect(page.locator('#setupJourneyProgress')).toContainText('Replay · Battle 166');await expect(page.locator('#stadium')).toHaveValue('eclipse');await expect(page.locator('#compareEnemyName')).toContainText('Dark Gemini');
+ await page.locator('#enterBattle').click();await expect(page.locator('#modeName')).toContainText('Replay · Battle 166');await finishSpinWin(page);await expect(page.locator('#resultReward')).toContainText('no repeat rewards');
+ await page.locator('#launch').click();await expect(page.locator('#modeName')).toContainText('Replay · Battle 167');await expect(page.locator('#arenaName')).toHaveText('Nexus Circuit');
+ await finishSpinWin(page);await page.locator('#launch').click();await expect(page.locator('#modeName')).toHaveText('Battle 168');await expect(page.locator('#stage')).toHaveText('168');await expect(page.locator('#wins')).toHaveText('0');await expect(page.locator('#credits')).toHaveText('300');
+ await page.locator('#leaveBattle').click();await page.locator('#journeyTab').click();await expect(page.locator('.route-tile[aria-current=step]')).toHaveAttribute('data-stage','168');
+});
+
+test('Spinfinity chapter boundary and optional bonus trial unlock',async({page})=>{
+ await captureSpinMatch(page);await page.goto(url+'?tour=1&stage=25&screen=journey');await page.locator('#journeyPlay').click();await page.locator('#enterBattle').click();await finishSpinWin(page);
+ await expect(page.locator('#resultReward')).toContainText('NEW CHAPTER: Wildlands Circuit');await page.locator('#reset').click();await expect(page.locator('#journeyCurrentName')).toHaveText('Jadewood Canopy');await expect(page.locator('.route-tile')).toHaveCount(30);
+ await page.getByRole('button',{name:'Frontier Circuit',exact:true}).click();await page.locator('[data-mission="25"]').click();await expect(page.locator('#gymSession')).toBeVisible();await expect(page.locator('#gymMission')).toContainText('Neon Causeway');await page.locator('#gymExit').click();await expect(page.locator('#journeyPanel')).toBeVisible();
+});
+test('Spinfinity practice gyms show ten sequenced drills and award persistent mastery after actual play',async({page})=>{
+ await page.addInitScript(()=>Object.defineProperty(window,'SpinGyms',{configurable:true,set(api){const create=api.create;api.create=(...args)=>{const s=create(...args);window.__gym=s;return s;};Object.defineProperty(window,'SpinGyms',{value:api,configurable:true,writable:true});}}));
+ await page.goto(url+'?screen=gyms');await expect(page.locator('#gymTabs button')).toHaveCount(7);await expect(page.locator('.gym-drill')).toHaveCount(10);await expect(page.locator('.gym-drill[data-level="2"]')).toBeDisabled();
+ await page.locator('.gym-drill[data-level="1"]').click();await page.locator('#gymStart').click();
+ for(let i=0;i<4;i++){await expect.poll(()=>page.evaluate(()=>window.__gym.cooldown)).toBe(0);const o=await page.evaluate(()=>window.__gym.objects[0]);const b=await page.locator('#gymBoard').boundingBox();await page.locator('#gymBoard').click({position:{x:o.x*b.width/360,y:o.y*b.height/360}});}
+ await expect(page.locator('#gymResult')).toContainText('Permanent');await page.locator('#gymExit').click();await expect(page.locator('.gym-drill[data-level="2"]')).toBeEnabled();await expect(page.locator('#gymMastery')).toHaveText('1/70 mastery');
+ await page.reload();await expect(page.locator('#gymMastery')).toHaveText('1/70 mastery');await page.locator('#garageTab').click();await expect(page.locator('#masterySummary')).toContainText('1/70');
 });

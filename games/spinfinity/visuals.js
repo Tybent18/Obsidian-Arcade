@@ -1,10 +1,10 @@
 (function(root){
 'use strict';
 const C=root.SpinCatalog,P=root.SpinPhysics,images=new Map();
-const path=(kind,id)=>'visuals/'+kind+'-'+id+'.webp';
+const path=(kind,id)=>'visuals/'+kind+'-'+(kind==='arena'?(C.arenas[id]?.art||id):id)+'.webp';
 function load(kind,id){const key=kind+'-'+id;if(!images.has(key)){const img=new Image();img.src=path(kind,id);images.set(key,img);}return images.get(key);}
 for(const core of Object.keys(C.cores)){load('top',core);load('pilot',core);load('spirit',core);}
-for(const a of Object.keys(C.arenas))load('arena',a);
+for(const a of new Set(Object.values(C.arenas).map(a=>a.art)))load('arena',a);
 const ready=img=>img?.complete&&img.naturalWidth>0;
 const clamp=C.clamp;
 const partCache=new Map();
@@ -45,7 +45,7 @@ function create(canvas){
  function wave(x,y,color,range=50){waves.push({x,y,color,range,life:.6,max:.6});if(waves.length>18)waves.shift();}
  function consume(events){for(const e of events){if(e.type==='clash'||e.type==='impact'){shake=e.type==='clash'?2.4:1.8;flash=.15;particles(e.x,e.y,e.color,23,1.2);wave(e.x,e.y,e.color,34);floating.push({x:e.x,y:e.y,text:'−'+Math.round(e.damage||0),color:e.color,life:.85});}else if(e.type==='wave')wave(e.x,e.y,e.color,e.range);else if(e.type==='dash'||e.type==='enemyDash'){particles(e.x,e.y,e.color,11);wave(e.x,e.y,e.color,25);}else if(e.type==='ringout'||e.type==='rimSave'){particles(e.x,e.y,e.color,e.type==='ringout'?36:10,1.3);wave(e.x,e.y,e.color,35);}else if(e.type==='function'){particles(e.x,e.y,e.color,25,1.15);wave(e.x,e.y,e.color,43);}
  else if(e.type==='recover'||e.type==='absorb'){floating.push({x:e.x,y:e.y,text:'+'+e.amount.toFixed(1),color:e.color,life:.85});particles(e.x,e.y,e.color,8,.7);}else if(e.type==='spirit'||e.type==='darkAwaken'){particles(e.x,e.y,e.color,35,1.2);wave(e.x,e.y,e.color,70);spirits.push({...e,style:'guard',tx:e.x,ty:e.y,life:1.5,max:1.5,scale:1.25});}
- else if(e.type==='ability'){const scale=e.category==='raw'?1.3:e.category==='dark'?1.14:1,duration=e.style==='dive'?1.1:1.1*scale;spirits.push({...e,life:duration,max:duration,scale});particles(e.x,e.y,e.color,Math.round(28*scale),1.3*scale);wave(e.x,e.y,e.color,56*scale);flash=.21*scale;}}}
+ else if(e.type==='ability'){const scale=e.category==='raw'?1.3:e.category==='dark'?1.14:1,duration=e.style==='dive'?1.1:1.1*scale;spirits.push({...e,life:duration,max:duration,scale});particles(e.x,e.y,e.color,Math.round(28*scale),1.3*scale);if(e.style!=='dive')wave(e.x,e.y,e.color,56*scale);flash=.21*scale;}}}
  function circle(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);}
  function top(t,s){
   const sp=Math.hypot(t.vx,t.vy),moving=s.state==='battle'&&sp>25,sz=35+clamp((t.b.mass-1)*3,-2,3),air=t.leap>0?1+Math.sin(t.leap/.65*Math.PI)*.24:1;
@@ -88,6 +88,7 @@ function create(canvas){
   if(!s||!ctx)return;ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,360,360);
   ctx.fillStyle='#0a1321';ctx.fillRect(0,0,360,360);const bg=load('arena',s.arena.art);
   if(ready(bg))ctx.drawImage(bg,0,0,360,360);else{const g=ctx.createRadialGradient(180,180,0,180,180,170);g.addColorStop(0,'#26384c');g.addColorStop(.86,'#172b3c');g.addColorStop(1,s.arena.color);ctx.fillStyle=g;circle(180,180,168);ctx.fill();}
+  if(s.arena.variant){const col=s.arena.color,n=5+s.arena.variant%9;ctx.save();const glow=ctx.createRadialGradient(180,180,25,180,180,180);glow.addColorStop(0,'#0b112115');glow.addColorStop(.68,col+'19');glow.addColorStop(1,col+'8a');ctx.fillStyle=glow;ctx.fillRect(0,0,360,360);ctx.translate(180,180);ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.globalAlpha=.65;for(let i=0;i<n;i++){ctx.rotate(Math.PI*2/n);ctx.beginPath();ctx.arc(0,0,158,-.18,.18);ctx.stroke();ctx.beginPath();ctx.moveTo(147,-11);ctx.lineTo(133,0);ctx.lineTo(147,11);ctx.stroke();if(s.arena.variant%3===0){ctx.beginPath();ctx.arc(140,0,7,0,Math.PI*2);ctx.stroke();}else if(s.arena.variant%3===1){ctx.beginPath();ctx.moveTo(120,-8);ctx.lineTo(111,0);ctx.lineTo(120,8);ctx.lineTo(129,0);ctx.closePath();ctx.stroke();}}ctx.restore();}
   if(P.darkField(s)){
    // Tint only the arena, not HUD or player input. Reveal luminous corruptive seams and drifting embers.
    ctx.fillStyle='#140820b0';ctx.fillRect(0,0,360,360);
@@ -109,7 +110,7 @@ function create(canvas){
   sparks=sparks.filter(p=>p.life>0);ctx.globalAlpha=1;ctx.shadowBlur=0;
   for(const f of floating){f.life-=dt;f.y-=22*dt;ctx.globalAlpha=clamp(f.life/.4,0,1);ctx.font='800 10px system-ui';ctx.textAlign='center';ctx.strokeStyle='#101525';ctx.lineWidth=2;ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y);}floating=floating.filter(f=>f.life>0);ctx.globalAlpha=1;
   if(aim){const dx=aim.x-aim.sx,dy=aim.y-aim.sy,d=Math.hypot(dx,dy)||1,len=Math.min(100,d),x=dx/d,y=dy/d;ctx.strokeStyle='#d5faff';ctx.lineWidth=2;ctx.setLineDash([5,3]);ctx.beginPath();ctx.moveTo(s.p.x,s.p.y);ctx.lineTo(s.p.x+x*len,s.p.y+y*len);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#c5f5ff';circle(s.p.x+x*len,s.p.y+y*len,3);ctx.fill();}
-  if(targetAim){const {x,y}=targetAim;ctx.strokeStyle='#f5e5af';ctx.fillStyle='#ffe3a51a';ctx.lineWidth=1.4;ctx.setLineDash([4,3]);circle(x,y,46);ctx.fill();ctx.stroke();ctx.setLineDash([]);circle(x,y,9);ctx.stroke();ctx.beginPath();ctx.moveTo(x-15,y);ctx.lineTo(x+15,y);ctx.moveTo(x,y-15);ctx.lineTo(x,y+15);ctx.stroke();}
+  if(targetAim){const {x,y}=targetAim;ctx.strokeStyle=targetAim.selected?'#fff0ab':'#b6c9d4';ctx.fillStyle=targetAim.selected?'#ffe3a52b':'#b6c9d411';ctx.lineWidth=1.4;ctx.setLineDash([4,3]);circle(x,y,46);ctx.fill();ctx.stroke();ctx.setLineDash([]);circle(x,y,9);ctx.stroke();ctx.beginPath();ctx.moveTo(x-15,y);ctx.lineTo(x+15,y);ctx.moveTo(x,y-15);ctx.lineTo(x,y+15);ctx.stroke();}
   ctx.restore();
   if(flash>0){flash=Math.max(0,flash-dt);ctx.fillStyle='rgba(255,239,176,'+(flash*.13)+')';ctx.fillRect(0,0,360,360);}
  }

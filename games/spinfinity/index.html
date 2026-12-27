@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1222"><title>Spinfinity | Obsidian Arcade</title><link rel="stylesheet" href="../../assets/game-shell.css"><link rel="stylesheet" href="style.css"></head>
-<body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.8.2</span></nav>
+<body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.9</span></nav>
 <main id="game">
 <header class="masthead menu-chrome"><div><p class="eyebrow">THE PHYSICS OF POWER</p><h1>SPIN<span>FINITY</span></h1></div><div class="profile-stats"><div><span>Rival stage</span><strong id="stage">1</strong></div><div><span>Wins</span><strong id="wins">0</strong></div><div><span>Workshop credits</span><strong class="currency" id="credits">300</strong></div></div></header>
-<nav class="workbench-nav menu-chrome" role="tablist" aria-label="Game sections"><button id="journeyTab" role="tab" aria-selected="false" aria-controls="journeyPanel">Journey</button><button id="setupTab" role="tab" aria-selected="true" aria-controls="setupPanel">Match setup</button><button id="garageTab" role="tab" aria-selected="false" aria-controls="garagePanel">Garage</button><button id="shopTab" role="tab" aria-selected="false" aria-controls="shopPanel">Parts shop</button><button id="guideTab" role="tab" aria-selected="false" aria-controls="guidePanel">Guide</button></nav>
+<nav class="workbench-nav menu-chrome" role="tablist" aria-label="Game sections"><button id="journeyTab" role="tab" aria-selected="false" aria-controls="journeyPanel">Journey</button><button id="setupTab" role="tab" aria-selected="true" aria-controls="setupPanel">Match setup</button><button id="garageTab" role="tab" aria-selected="false" aria-controls="garagePanel">Garage</button><button id="shopTab" role="tab" aria-selected="false" aria-controls="shopPanel">Parts shop</button><button id="gymsTab" role="tab" aria-selected="false" aria-controls="gymsPanel">Practice Gyms</button><button id="guideTab" role="tab" aria-selected="false" aria-controls="guidePanel">Guide</button></nav>
 <div class="layout">
 <section id="battlePanel" class="combat" aria-label="Battle" hidden>
   <div class="battle-heading"><strong>SPIN<span>FINITY</span></strong><div class="arena-top"><div><b id="arenaName">Nexus Circuit</b><span id="modeName">Rival Duel</span></div><div class="clock" id="clock" aria-label="Battle time">0:00</div></div><button id="leaveBattle" class="secondary">Leave battle</button></div>
@@ -57,7 +57,7 @@
     <p id="status" class="status" aria-live="polite">Swipe or launch to begin.</p>
     <div class="battle-control-strip">
       <div class="combat-controls"><button class="primary" id="launch">Launch</button><button class="secondary" id="reset">Reset bout</button></div>
-      <div id="aimPanel" class="aim-panel" hidden><div><button id="cancelAim" class="secondary">Cancel aim</button><button id="confirmAim" class="primary">Confirm target</button></div></div>
+      <div id="aimPanel" class="aim-panel" hidden><div><button id="cancelAim" class="secondary">Cancel aim</button><button id="confirmAim" class="primary" disabled>Confirm target</button></div></div>
       <div class="movement"><span id="dashStatus">Dash ready</span><div class="direction-pad" aria-label="Directional launch and dash"><button data-dir="0,-1" aria-label="Up">↑</button><button data-dir="-1,0" aria-label="Left">←</button><button data-dir="0,1" aria-label="Down">↓</button><button data-dir="1,0" aria-label="Right">→</button></div></div>
     </div>
     <div class="battle-stats" aria-label="Battle statistics"><span>Clashes <b id="hits">0</b></span><span>Peak impact <b id="peak">0</b></span><span>Dashes <b id="dashes">0</b></span><span>Abilities <b id="abilities">0</b></span></div>
@@ -68,8 +68,8 @@
     <div class="journey-header"><div><p class="eyebrow" id="journeyCycle">EXPEDITION 01</p><h2>Journey circuit</h2><p id="journeyProgress" class="field-note"></p></div><button id="journeyPlay" class="primary">Prepare next battle →</button></div>
     <div class="journey-current" id="journeyCurrent"><img id="journeyCurrentArt" alt=""><div><small id="journeyCurrentLabel">CURRENT LOCATION</small><h3 id="journeyCurrentName"></h3><p id="journeyCurrentRival"></p></div></div>
     <div class="expedition-nav" aria-label="Browse expeditions"><button id="previousExpedition" class="secondary" aria-label="Previous expedition">←</button><label for="expeditionNumber">Expedition <input id="expeditionNumber" type="number" min="1" max="1" value="1" step="1"></label><button id="nextExpedition" class="secondary" aria-label="Next expedition">→</button><button id="currentExpedition" class="secondary">Current expedition</button></div>
-    <div id="journeyMap" class="journey-map" aria-label="Campaign route"></div>
-    <p class="field-note journey-note">Clear five battles to open a new region. Gatekeepers guard the final tile. Select cleared tiles to replay earlier battles, including past expeditions. Only first-time victories advance the route and award credits or points.</p>
+    <div id="chapterTabs" class="chapter-tabs" role="group" aria-label="Journey chapters"></div><div id="journeyMap" class="journey-map" aria-label="Campaign route"></div>
+    <p class="field-note journey-note">Clear each region’s gatekeeper to unlock the next area and an optional bonus trial. Every five areas, enter a longer circuit. Select cleared tiles to replay earlier battles, including past expeditions. Only first-time victories advance the route and award credits or points.</p>
   </section>
   <section id="setupPanel" class="pane" role="tabpanel" aria-labelledby="setupTab">
     <div class="section-head"><h2>Match setup</h2></div><div id="setupJourney" class="setup-journey"><div><small>JOURNEY</small><b id="setupJourneyName"></b><span id="setupJourneyProgress"></span></div><button id="openJourney" class="secondary">View route</button></div>
@@ -78,7 +78,7 @@
       <label>Combat mode<select id="mode"><option value="duel">Rival Duel</option><option value="exhibition">Exhibition</option><option value="training">Training</option></select></label><p id="modeDesc" class="field-note"></p>
       <label>Stadium<select id="stadium"></select></label><div class="stadium-preview"><img id="arenaPreview" alt=""><p id="arenaDescription"></p></div>
       <div id="rivalSetup" class="field-grid" hidden><label>Rival top<select id="rival"></select></label><label id="difficultyField">Difficulty<select id="difficulty"><option value="1">Standard</option><option value="5">Advanced</option><option value="12">Expert</option></select></label></div>
-      <button class="primary enter" id="enterBattle">Enter battle →</button>
+      <button class="primary enter" id="enterBattle">Enter battle →</button><button class="secondary" id="openGyms">Train at the gyms</button>
     </fieldset></div>
     <section class="match-comparison" aria-label="Pre-battle top comparison">
       <div class="section-head"><h2>Starting top stats</h2><p class="field-note">Includes equipped parts and rival difficulty.</p></div>
@@ -92,7 +92,7 @@
     <div class="section-head"><h2>Combat loadout</h2><span id="buildTheme" class="tag">Animal</span></div>
     <div class="build-showcase" id="showcase"><div><p class="eyebrow" id="buildClass">ATTACK</p><h3 id="topName">Ember Kestrel</h3><p id="description">High contact force.</p><p id="functionLabel" class="module-label">Empty Mount</p><p id="functionDescription" class="field-note"></p></div><div class="top-medallion"><img id="buildArt" alt="Selected spinning top"><img class="face-overlay" id="buildFace" alt="" hidden></div></div>
     <div class="stat-grid" id="buildStats" aria-label="Loadout stats"></div>
-    <fieldset id="garageFields"><legend>Top and pilot</legend>
+    <div class="mastery-summary"><p id="masterySummary"></p><button class="secondary" id="garageGyms">Train faceplate →</button></div><fieldset id="garageFields"><legend>Top and pilot</legend>
       <div class="field-grid"><label>Fusion wheel (prefix)<select id="build"></select></label><label>Faceplate (name)<select id="garageFace"></select></label><label>Pilot<select id="pilot"></select></label></div>
       <div class="name-formula"><span id="wheelPrefix"></span><b>+</b><span id="faceIdentity"></span><b>=</b><strong id="assembledName"></strong></div><p class="field-note" id="wheelEffect"></p><div class="pilot-preview"><img id="pilotPreview" alt=""><div><b id="pilotName"></b><p id="pilotDescription"></p></div></div>
     </fieldset>
@@ -105,7 +105,16 @@
     <div class="shop-tabs" id="shopTabs" role="group" aria-label="Part categories"></div><select id="shopSlot" aria-label="Part category" hidden></select><div id="faceFilterWrap" hidden><label>Faceplate specialization<select id="faceFilter"></select></label></div><div class="shop-target"><span>Customizing <b id="shopTop"></b></span><button id="shopGarage" class="text-button">Change top</button></div>
     <p id="slotDescription" class="field-note"></p><p id="shopMessage" class="shop-message" aria-live="polite"></p><div id="shopItems"></div>
   </section>
-  <section id="guidePanel" class="pane" role="tabpanel" aria-labelledby="guideTab" hidden>
+  <section id="gymsPanel" class="pane" role="tabpanel" aria-labelledby="gymsTab" hidden>
+  <div class="gym-header"><div><p class="eyebrow">TRAINING CIRCUIT</p><h2>Practice gyms</h2><p class="field-note">Clear drills to earn permanent faceplate mastery, beyond ordinary tuning caps.</p></div><div class="gym-face"><img id="gymFaceArt" alt=""><div><b id="gymFace"></b><p id="gymMastery"></p></div></div></div>
+  <div id="gymOverview"><div id="gymTabs" class="gym-tabs" role="group" aria-label="Select gym"></div><div class="gym-intro"><h3 id="gymName"></h3><p id="gymDescription"></p></div><div id="gymDrills" class="gym-drills"></div><p class="field-note">Bonuses are awarded once per faceplate per drill. Replay for practice. Bonus trials from Journey award credits and tuning points instead.</p></div>
+  <section id="gymSession" hidden aria-label="Practice drill">
+   <div class="section-head"><div><p class="eyebrow" id="gymMission"></p><h3 id="gymTitle"></h3></div><button class="secondary" id="gymExit">Exit drill</button></div><p id="gymObjective" class="field-note"></p>
+   <div class="gym-hud"><div><span>Progress</span><strong id="gymScore"></strong></div><div><span>Time remaining</span><strong id="gymTime"></strong></div><div><span id="gymSpinLabel">Spin</span><strong id="gymSpin"></strong></div></div>
+   <div class="gym-game"><canvas id="gymBoard" width="720" height="720" tabindex="0" aria-label="Practice arena; tap, drag, or use arrows to aim"></canvas><div class="gym-session-controls"><p id="gymFeedback" aria-live="polite"></p><button class="primary" id="gymStart">Start drill</button><button class="primary" id="gymAction" hidden></button><div class="gym-directions" id="gymDirection" aria-label="Practice direction controls"><button data-gym-dir="0,-1" aria-label="Aim up">↑</button><button data-gym-dir="-1,0" aria-label="Aim left">←</button><button data-gym-dir="0,1" aria-label="Aim down">↓</button><button data-gym-dir="1,0" aria-label="Aim right">→</button></div><div id="gymResult" class="gym-result" hidden></div><button class="secondary" id="gymRetry" hidden>Retry drill</button></div></div>
+  </section>
+ </section>
+  <section id="guidePanel"  class="pane" role="tabpanel" aria-labelledby="guideTab" hidden>
     <h2>Field guide</h2>
     <details open><summary>Mechanical assembly</summary><p>Fusion wheel: prefix, combat archetype and rotation direction. Faceplate: name, emblem and specialization, independent of class. Contact ring: impact geometry. Weight disc: mass and rotational efficiency. Height coupler: reach and burst resistance. Drive tip: traction, movement and spin drain. Function mount: one equippable, manually triggered mechanical action.</p></details>
     <details open><summary>Dark fusion wheel &amp; awakening</summary><p>Dark tops rotate counterclockwise. They absorb 12% of incoming attack damage (up to five spin) and build temporary attack power up to 15%. Fill the separate Dark meter and tap it to awaken for eight seconds: +25% attack, up to 30% hit recovery and a sinister stadium field. Dark Move retains its own charge and stamina rules. Normal wheels use clockwise rotation and automatic Spirit instead.</p></details><details open><summary>Combat classes</summary><div id="typeGuide"></div></details>
@@ -116,6 +125,6 @@
 </div>
 </div><footer class="menu-chrome">Swipe or use arrow keys to launch and dash. Accessible directional buttons are provided. All art and names are original to Spinfinity.</footer>
 </main>
-<script src="../../assets/storage.js" defer></script><script src="../../assets/game-launch.js" defer></script><script src="catalog.js" defer></script><script src="physics.js" defer></script><script src="visuals.js" defer></script><script src="script.js" defer></script></body></html>
+<script src="../../assets/storage.js" defer></script><script src="../../assets/game-launch.js" defer></script><script src="catalog.js" defer></script><script src="physics.js" defer></script><script src="visuals.js" defer></script><script src="training.js" defer></script><script src="gym-ui.js" defer></script><script src="script.js" defer></script></body></html>
 
 

@@ -47,7 +47,7 @@ test('Spinfinity impulse, spin drain, lock loss, dash cooldown and victory',()=>
  const r=SpinP.make();SpinP.start(r);r.e.x=330.99;r.e.vx=200;r.e.vy=0;SpinP.step(r,.001);assert.equal(r.reason,'Ring out');
 });
 test('Spinfinity garage validates saves, prices and persistent loadouts',()=>{
- const profile=SpinC.fresh();assert.equal(Object.keys(SpinC.cores).length,7);assert.equal(Object.keys(SpinC.arenas).length,4);assert.equal(profile.credits,300);
+ const profile=SpinC.fresh();assert.equal(Object.keys(SpinC.cores).length,7);assert.equal(Object.keys(SpinC.arenas).length,24);assert.equal(profile.credits,300);
  assert.ok(SpinC.buyOrEquip(profile,'function','wings').ok);assert.equal(profile.credits,160);assert.equal(profile.loadouts.attack.function,'wings');
  assert.ok(SpinC.buyOrEquip(profile,'function','wings').ok);assert.equal(profile.credits,160);assert.equal(SpinC.buyOrEquip(profile,'function','shield').ok,false);assert.equal(profile.credits,160);
  const old=SpinC.build('attack');const upgraded=SpinC.build('attack',profile.loadouts.attack);assert.ok(upgraded.dash>old.dash);assert.ok(upgraded.drain<old.drain);
@@ -225,13 +225,13 @@ test('Spinfinity Dark absorption, manual awakening, opposite angular rotation an
  const dummy=SpinP.make({rival:d,mode:'training'});SpinP.start(dummy);SpinP.gainDark(dummy,dummy.e,100);assert.equal(dummy.e.darkMeter,0);assert.equal(SpinP.awakenDark(dummy,'rival'),false);
  const n=SpinP.make();SpinP.start(n);SpinP.gainDark(n,n.p,100);assert.equal(n.p.darkMeter,0);assert.equal(SpinP.awakenDark(n),false);SpinP.step(n,.02);assert.ok(n.p.angle>0&&n.e.angle>0);
 });
-test('Spinfinity journey advances one tile per actual victory, new region every five, expedition after twenty',()=>{
+test('Spinfinity journey advances one tile per actual victory, new region every five to nine, expedition after 166',()=>{
  const profile=SpinC.fresh();assert.equal(SpinC.journey(1).region.name,'Nexus District');assert.equal(SpinC.journey(5).gate,true);assert.equal(SpinC.journey(6).arena,'foundry');assert.equal(SpinC.journey(11).arena,'glacier');assert.equal(SpinC.journey(16).arena,'astral');assert.equal(SpinC.journey(20).rival,'dark');assert.equal(SpinC.journey(20).face,'gemini');
- for(let stage=1;stage<=20;stage++){
+ for(let stage=1;stage<=166;stage++){
   const before=profile.credits;assert.equal(SpinC.award(profile,'duel','lose',stage),0);assert.equal(SpinC.award(profile,'exhibition','win',stage),0);assert.equal(profile.stage,stage);assert.ok(SpinC.award(profile,'duel','win',stage)>0);assert.equal(profile.stage,stage+1);assert.ok(profile.credits>before);
   assert.equal(SpinC.award(profile,'duel','win',stage),0);
  }
- assert.equal(SpinC.journey(profile.stage).cycle,2);assert.equal(SpinC.journey(profile.stage).tile,1);assert.equal(SpinC.journey(profile.stage).arena,'nexus');assert.equal(SpinC.sanitize(profile).stage,21);
+ assert.equal(SpinC.journey(profile.stage).cycle,2);assert.equal(SpinC.journey(profile.stage).tile,1);assert.equal(SpinC.journey(profile.stage).arena,'nexus');assert.equal(SpinC.sanitize(profile).stage,167);
 });
 
 test('Spinfinity Journey replay selection and sequential continuation never bypass the frontier',()=>{
@@ -241,4 +241,44 @@ test('Spinfinity Journey replay selection and sequential continuation never bypa
  assert.equal(SpinC.nextJourneyBattle(42,20),21);assert.equal(SpinC.nextJourneyBattle(42,41),42);assert.equal(SpinC.nextJourneyBattle(42,43),null);
  assert.equal(SpinC.award(profile,'duel','win',20),0);assert.equal(JSON.stringify(profile),old);
  assert.ok(SpinC.award(profile,'duel','win',42)>0);assert.equal(SpinC.nextJourneyBattle(profile.stage,42),43);assert.equal(SpinC.nextJourneyBattle(999999,999999),999999);
+});
+
+const SpinG=require('../games/spinfinity/training.js');
+test('Spinfinity 24 themed areas span five increasing chapters with unique bonus trials',()=>{
+ assert.equal(SpinC.expeditionLength,166);assert.equal(SpinC.regions.length,24);
+ assert.deepEqual(SpinC.regions.map(r=>r.length),[5,5,5,5,5,6,6,6,6,6,7,7,7,7,7,8,8,8,8,8,9,9,9,9]);
+ const profile=SpinC.fresh();const m=SpinC.missionFor(5);assert.equal(SpinC.missionUnlocked(profile,5),false);assert.equal(SpinC.completeMission(profile,5),false);profile.stage=6;
+ const old=SpinC.pointBudget(profile);assert.ok(SpinC.completeMission(profile,5));assert.equal(profile.credits,300+m.credits);assert.equal(SpinC.pointBudget(profile),old+m.points);assert.equal(SpinC.completeMission(profile,5),false);assert.deepEqual(SpinC.sanitize(profile).missions,[5]);
+ assert.equal(SpinC.journey(25).chapter,0);assert.equal(SpinC.journey(26).chapter,1);assert.equal(SpinC.journey(166).region.name,'Eclipse Throne');assert.equal(SpinC.journey(167).cycle,2);
+});
+test('Spirit and other masteries are faceplate-specific, sequential, permanent and post-cap',()=>{
+ const p=SpinC.fresh();const b=SpinC.playerBuild(p);assert.equal(SpinC.completeGym(p,'attack','native','atk',2),false);
+ for(let level=1;level<=10;level++)assert.ok(SpinC.completeGym(p,'attack','native','atk',level));
+ assert.equal(SpinC.completeGym(p,'attack','native','atk',10),false);assert.ok(Math.abs(SpinC.playerBuild(p).atk-b.atk-.15)<1e-8);
+ assert.equal(SpinC.playerBuild(p,'defense').mastery.atk,0);assert.ok(SpinC.buyOrEquip(p,'face','gemini').ok);
+ assert.ok(SpinC.completeGym(p,'attack','gemini','spirit',1));assert.ok(SpinC.selectWheel(p,'dark'));assert.equal(SpinC.playerBuild(p).spiritRate,1.03);
+ const s=SpinP.make({player:SpinC.playerBuild(p),mode:'training'});SpinP.start(s);SpinP.gainDark(s,s.p,10);assert.ok(Math.abs(s.p.darkMeter-10.3)<.0001);
+ const saved=SpinC.sanitize(JSON.parse(JSON.stringify(p)));assert.equal(SpinC.masteryProgress(saved,'gemini','spirit'),1);assert.equal(SpinC.masteryProgress(saved,'native:attack','atk'),10);
+ saved.mastery.gemini.guard=4;assert.equal(SpinC.masteryProgress(SpinC.sanitize(saved),'gemini','guard'),0);
+});
+test('Every gym drill is playable through the actual deterministic controls; idle practice cannot award completion',()=>{
+ for(const gym of Object.keys(SpinC.gyms))for(let level=1;level<=10;level++){
+  const s=SpinG.create(gym,level,271+level);SpinG.begin(s);
+  for(let i=0;i<2200&&s.status==='active';i++){
+   if(gym==='atk'&&s.cooldown===0)SpinG.point(s,s.objects[0].x,s.objects[0].y);
+   if(gym==='mass'){if(s.pulse>0&&s.cooldown===0)SpinG.action(s);SpinG.point(s,180,180);}
+   if(gym==='drain'){const o=[...s.objects].sort((x,y)=>SpinG.dist(x,s.p)-SpinG.dist(y,s.p))[0];SpinG.point(s,o.x,o.y);}
+   if(gym==='dash'){const o=s.gates[s.score];SpinG.point(s,o.x,o.y);if(s.cooldown===0)SpinG.action(s);}
+   if(gym==='guard'&&s.projectile.duration-s.projectile.age<.34-level*.012&&s.cooldown===0&&!s.barrierUsed)SpinG.action(s);
+   if(gym==='lock'&&s.cooldown===0){const o=s.objects[0];SpinG.point(s,o.x,o.y);if(SpinG.dist(SpinG.reticle(s),o)<=o.r)SpinG.action(s);}
+   if(gym==='spirit'){const f=SpinG.focusPhase(s);if(Math.abs(f.phase-.5)<.05&&s.usedBeat!==f.beat)SpinG.action(s);}
+   SpinG.tick(s,.025);
+  }
+  assert.equal(s.status,'passed',gym+' '+level+' '+s.feedback);
+  const idle=SpinG.create(gym,level,7);SpinG.begin(idle);for(let i=0;i<1600&&idle.status==='active';i++)SpinG.tick(idle,.05);assert.equal(idle.status,'failed',gym+' idle '+level);
+ }
+});
+test('Sky Descent aims at an off-center selected point; outside targets are clamped to the playable ring',()=>{
+ const l=SpinC.freshLoadout('attack');l.burst='dive';const s=SpinP.make({player:SpinC.build('attack',l),mode:'training'});SpinP.start(s);
+ const target=SpinP.aimTarget(s,271,112);assert.deepEqual(target,{x:271,y:112});assert.ok(SpinP.ability(s,'burst',target));assert.equal(s.p.leapToX,271);assert.equal(s.p.leapToY,112);assert.ok(SpinP.validTarget(s,SpinP.aimTarget(s,450,-190)));
 });

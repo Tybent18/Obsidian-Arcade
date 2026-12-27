@@ -5,11 +5,11 @@ const unit=(x,y)=>{const d=Math.hypot(x,y);return d>1e-8?[x/d,y/d]:[1,0];};
 const capSpeed=(t,max)=>{const v=Math.hypot(t.vx,t.vy);if(v>max){t.vx*=max/v;t.vy*=max/v;}};
 function top(x,y,b,side){return {x,y,vx:0,vy:0,r:14,hp:100,lock:100,angle:0,b,side,guard:0,power:0,powerMult:1,leap:0,leapPower:0,ringOut:false,rimCD:0,dashCD:0,aero:0,functionTime:0,functionCD:0,weak:0,slow:0,exposed:0,lastAction:'',actionTime:0,spirit:0,spiritTime:0,spiritStat:C.strongest(b),recoverTime:0,recoverRatio:0,darkMeter:0,darkTime:0,darkPower:0,darkPowerTime:0};}
 function make({player=C.build('attack'),rival=C.build('defense'),arena='nexus',mode='duel',stage=1}={}){
- const difficulty=clamp(stage,1,80),r={...rival};
+ const difficulty=clamp(stage,1,166),r={...rival};
  if(mode==='duel'||mode==='exhibition'){
   const introductory=clamp((5-difficulty)/4,0,1);
   r.atk*=(1-.18*introductory)*(1+Math.min(1.35,(difficulty-1)*.039));r.drain=Math.max(.75,r.drain*(.98+.17*introductory-Math.min(.30,(difficulty-1)*.006)));r.lock*=(1-.09*introductory)*(1+Math.min(.62,(difficulty-1)*.014));
-  r.dash*=1+Math.min(.17,(difficulty-1)*.005);
+  r.dash*=1+Math.min(.17,(difficulty-1)*.005);if(difficulty>80){r.atk*=1+(difficulty-80)*.002;r.lock*=1+(difficulty-80)*.0015;}
  }
  return {p:top(96,180,player,'player'),e:top(264,180,r,'rival'),mode,stage:difficulty,arena:C.arenas[arena]||C.arenas.nexus,state:'ready',result:null,reason:'',energy:0,burstCD:0,rawCD:0,darkUsed:false,aiMoves:{energy:0,burstCD:0,rawCD:0,darkUsed:false},aiThinkCD:1.7,hitCD:0,aiCD:1.7,time:0,lastHit:0,events:[],stats:{hits:0,peak:0,dashes:0,abilities:0,functions:0,damage:0}};
 }
@@ -68,14 +68,14 @@ function awakenDark(s,side='player'){
 }
 function gainDark(s,t,amount){
  if(!isDark(t)||s.state!=='battle'||t.darkTime>0||t.hp<=0||(t===s.e&&s.mode==='training'))return;
- t.darkMeter=clamp(t.darkMeter+amount,0,100);
+ t.darkMeter=clamp(t.darkMeter+amount*(t.b.spiritRate||1),0,100);
  if(t===s.e&&t.darkMeter>=100)awakenDark(s,'rival');
 }
 function darkField(s){return s.state==='battle'&&(s.p.darkTime>0||s.e.darkTime>0);}
 
 function gainSpirit(s,t,amount){
  if(isDark(t)||s.state!=='battle'||t.spiritTime>0||t.hp<=0||(t===s.e&&s.mode==='training'))return;
- t.spirit=clamp(t.spirit+amount,0,100);
+ t.spirit=clamp(t.spirit+amount*(t.b.spiritRate||1),0,100);
  if(t.spirit>=100){t.spiritTime=spiritDuration;emit(s,'spirit',{side:t.side,x:t.x,y:t.y,color:'#eac0ff',art:t.b.art,stat:t.spiritStat,message:(t===s.p?'YOUR':'RIVAL')+' BLADER SPIRIT · '+C.attributes[t.spiritStat].name+' boosted!'});}
 }
 function modifyLock(t,amount){t.lock-=Math.max(0,amount*lockFactor(t)/Math.max(.4,baseStat(t,'lock')));}
@@ -124,6 +124,7 @@ function applyStyle(s,source,target,style,m,category,aim){
  
  capSpeed(source,410);
 }
+function aimTarget(s,x,y){if(!Number.isFinite(x)||!Number.isFinite(y))return null;const d=Math.hypot(x-CENTER,y-CENTER),r=s.arena.radius-5.01;return d>r?{x:CENTER+(x-CENTER)*r/d,y:CENTER+(y-CENTER)*r/d}:{x,y};}
 function validTarget(s,aim){return !!aim&&Number.isFinite(aim.x)&&Number.isFinite(aim.y)&&Math.hypot(aim.x-CENTER,aim.y-CENTER)<=s.arena.radius-5;}
 function ability(s,category,aim,side='player'){
  if(!canUse(s,category,side))return false;
@@ -238,7 +239,7 @@ function step(s,dt){
 }
 function tick(s,dt){let time=clamp(Number.isFinite(dt)?dt:0,0,.1);while(time>1e-8){const d=Math.min(time,1/120);step(s,d);time-=d;}}
 function consume(s){const e=s.events;s.events=[];return e;}
-return {CENTER,SIZE,tiers,moveState,effectiveStats,spiritDuration,darkDuration,gainSpirit,gainDark,canAwakenDark,awakenDark,darkField,abilityCost,make,start,dash,canUse,ability,canUseFunction,useFunction,collide,step,tick,consume,lossReason,validTarget};
+return {CENTER,SIZE,tiers,moveState,effectiveStats,spiritDuration,darkDuration,gainSpirit,gainDark,canAwakenDark,awakenDark,darkField,abilityCost,make,start,dash,canUse,ability,canUseFunction,useFunction,collide,step,tick,consume,lossReason,aimTarget,validTarget};
 });
 
 
