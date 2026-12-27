@@ -2,13 +2,13 @@
 
 ### Chainbound
 
-**Elemental puzzle RPG · V0.1**
+**Elemental puzzle RPG · V0.2 — Elemental Awakening**
 
-Connect matching elements to cast attacks, shields, healing and ultimates.
+Link elemental gems across six illustrated realms, with a 72-stage campaign, Infinite Tower, Daily Chain and Puzzle Laboratory. The existing recorded demo depicts the V0.1 prototype.
 
 **How to play:** Drag adjacent matching tiles, including diagonals; or use tap mode and Cast Chain. Choose a hero before playing.
 
-**Engineering focus:** Grid adjacency, combo multipliers, gravity refill, guaranteed available moves, character abilities.
+**Engineering focus:** Seeded generation, constructed mastery/precision solutions, variable grids, deterministic refill, original SVG illustrations and event-driven Canvas particles. Combat and survival balance still requires playtesting.
 
 [Play](https://tybent18.github.io/Obsidian-Arcade/games/chainbound/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=chainbound) · [HTML](../games/chainbound/index.html) · [CSS](../games/chainbound/style.css) · [JavaScript](../games/chainbound/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/WYKF2q0cPd9c/) · [Back to game index](../README.md#game-index)
 
