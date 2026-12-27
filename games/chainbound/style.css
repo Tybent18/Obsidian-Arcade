@@ -86,3 +86,105 @@
 .ultimate-art.show .ultimate-title.reveal{animation:cutin 2.6s both}
 @keyframes ultimate-overlay{0%,82%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.ultimate-art.show,.ultimate-art.show .ultimate-title.reveal{opacity:1;animation:none!important;transform:none}}
+
+/* V0.3 combat-first HUD: arena and battle controls stay visible while the board is played. */
+#game{max-width:1120px;padding:12px 14px}
+.masthead{padding:12px 0 9px;margin:0 0 10px}
+.masthead h1{font-size:clamp(30px,6vw,50px);margin:3px 0}
+.masthead .subtitle,.masthead .version{font-size:9px;letter-spacing:.16em}
+.setup{margin-bottom:8px}
+.region.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:4px 12px;padding:10px 13px;margin-bottom:12px}
+.region-title h2{font-size:clamp(19px,4vw,27px);margin:2px 0}
+.region-title p{font-size:11px;margin:0}
+.region-title .world-mark{display:none}
+.region .map-toggle{grid-row:2;grid-column:1/-1;margin:0}
+.region .map-toggle summary{padding:4px 0}
+.region .map-toggle .map-frame{max-width:580px;margin:6px auto}
+.region .topbar{grid-column:2;grid-row:1;align-self:center;border-top:0;padding:0;gap:6px;text-align:right}
+.region .topbar b{font-size:clamp(15px,3.5vw,22px)}
+.region .topbar span{min-width:0}
+.playfield{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:14px;align-items:start;position:relative}
+.combat-dock{position:sticky;top:10px;z-index:10;min-width:0;padding:0;background:linear-gradient(#111a28,#101725);border-radius:15px;box-shadow:0 8px 24px #05091566}
+.puzzle-dock{min-width:0;position:relative}
+.combat-dock .arena{--portrait-h:clamp(160px,20vw,252px);min-height:0;padding:12px 8px 6px;margin:0;align-items:end;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr)}
+.combat-dock .fighter{min-width:0;padding:0 3px;display:grid;grid-template-rows:var(--portrait-h) minmax(2.1em,auto) 8px auto minmax(2.2em,auto);align-items:center}
+.combat-dock .fighter .portrait{height:var(--portrait-h);grid-template:minmax(0,1fr)/minmax(0,1fr);align-items:end}
+.combat-dock .fighter h3{font-size:clamp(12px,2vw,18px);min-height:2.1em;display:grid;place-items:center;margin:0;line-height:1.04}
+.combat-dock .fighter .bar{height:7px;margin:0 0 3px}
+.combat-dock .fighter small{font-size:11px;line-height:1.1}
+.combat-dock .fighter p{margin:3px auto 0;padding:2px 4px;font-size:10px;line-height:1.15;min-height:2em;display:grid;place-items:center;max-width:100%}
+#intent[data-kind="heavy"]{border-color:#ff9168;color:#ffcfab}
+#intent[data-kind="guard"]{border-color:#69bfff;color:#c4eaff}
+#intent[data-kind="siphon"]{border-color:#b58af0;color:#ead3ff}
+#enemyIcon .beast-sprite{grid-area:1/1;width:112%;height:100%;max-width:none;min-width:0;min-height:0;object-fit:contain;object-position:center bottom;justify-self:center;animation:beast-idle 3.8s ease-in-out infinite;filter:drop-shadow(0 4px 4px #090d18b0)}
+#enemyIcon[data-boss="true"] .beast-sprite{width:124%;height:108%;max-height:none}
+#enemyIcon[data-pose="attack"] .beast-sprite,#enemyIcon[data-pose="attack"] svg{animation:beast-strike .5s ease both}
+#heroIcon[data-pose="action"] .hero-action{animation:hero-strike .68s ease-out both}
+#battleTrail{position:absolute;left:30%;width:40%;top:40%;height:9px;z-index:4;pointer-events:none;border-radius:100%;opacity:0;filter:blur(.5px) drop-shadow(0 0 9px var(--trail,#ffb56d));background:linear-gradient(90deg,transparent,var(--trail,#ffb56d),#fff4cf)}
+.arena[data-element="1"]{--trail:#73dbff}.arena[data-element="2"]{--trail:#a9ffa7}.arena[data-element="3"]{--trail:#c99bff}.arena[data-element="4"]{--trail:#fff0a0}
+.arena[data-phase="hero"] #battleTrail{animation:hero-trail .45s ease both;transform-origin:left center}
+.arena[data-phase="hero"][data-element="1"] #battleTrail,.arena[data-phase="hero"][data-element="2"] #battleTrail,.arena[data-phase="hero"][data-element="4"] #battleTrail{left:8%;width:36%;top:47%;height:15px}
+.arena[data-phase="enemy"] #battleTrail{--trail:#ff997e;animation:enemy-trail .5s ease both;transform-origin:right center}
+.arena[data-phase="enemy"][data-counter="heavy"] #battleTrail{height:20px;--trail:#ff562d}
+.arena[data-phase="enemy"][data-counter="siphon"] #battleTrail{--trail:#bc8eff}
+@keyframes beast-idle{50%{transform:translateY(-3px)}}
+@keyframes beast-strike{0%,100%{transform:translateX(0)}36%{transform:translateX(-15%) scale(1.08);filter:brightness(1.22) drop-shadow(0 0 6px var(--accent))}}
+@keyframes hero-trail{0%{opacity:0;transform:scaleX(.08)}35%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1.15)}}
+@keyframes enemy-trail{0%{opacity:0;transform:scaleX(.08)}40%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1.1)}}
+.combat-dock #message{display:grid;min-height:38px;max-height:none;padding:5px 6px;margin:0;font-size:11px;line-height:1.25;color:#f1deb9;overflow-wrap:anywhere;text-align:center}
+.combat-dock .energy-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:3px 8px;padding:8px;margin:0}
+.combat-dock .energy-panel .objective-head{grid-column:1;grid-row:1;gap:4px}
+.combat-dock .energy-panel .objective-head .eyebrow{font-size:10px}
+.combat-dock .energy-panel .bar{grid-column:1;grid-row:2;margin:0;height:6px}
+.combat-dock #ultimate{grid-column:2;grid-row:1/3;min-height:34px;padding:5px 9px;font-size:11px;margin:0;width:auto}
+#objective{margin:0 0 8px;padding:8px 11px;background:linear-gradient(135deg,#243145,#151d2a)}
+#objective.claimed{border-color:#71cc95}
+#objective .objective-head{gap:5px}
+#objective .eyebrow{font-size:10px;color:#eac67f}
+#objective.claimed .eyebrow{color:#aaf6b7}
+#objective .mission-line{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#objective h2{font:700 15px Georgia,serif;margin:3px 0}
+#objectiveProgress,#missionReward,#moves{font-size:11px;white-space:nowrap}
+#missionReward{color:#c9d7e7;white-space:normal}
+#objective .bar{height:4px;margin:5px 0 0}
+#resultPanel{margin:0 0 8px;padding:9px;background:linear-gradient(135deg,#2b2840,#171e2e)}
+#resultPanel h2{font-size:19px}
+#resultPanel p{margin:5px 0;font-size:12px}
+.puzzle-dock .puzzle{margin:0;min-width:0}
+.board-head{min-height:22px;margin-bottom:4px}
+.board-wrap{max-width:100%;margin:auto}
+.board-actions{margin-top:6px}
+.legend{margin-top:6px;gap:5px 9px;font-size:10px}
+.rules{margin-top:12px}
+@media(max-width:800px){
+ #game{max-width:640px;padding:6px 9px}
+ .playfield{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+ .combat-dock{top:0;z-index:12;padding:3px 0;background:#101725;box-shadow:0 5px 12px #030914a0}
+ .combat-dock .arena{--portrait-h:clamp(100px,30vw,168px);padding:5px 6px 3px;border-radius:10px}
+ .combat-dock .fighter{grid-template-rows:var(--portrait-h) minmax(1.95em,auto) 7px auto minmax(2.2em,auto)}
+ .combat-dock .fighter h3{font-size:13px;min-height:1.95em}
+ .combat-dock .fighter p{font-size:9px}
+ .combat-dock .fighter small{font-size:10px}
+ .combat-dock .energy-panel{padding:5px 7px}
+ .combat-dock #message{min-height:30px;padding:3px 5px;font-size:10px}
+ .combat-dock #ultimate{min-height:32px}
+ .region.panel{padding:8px;margin-bottom:6px}
+ .region .map-toggle{grid-row:2}
+ .region-title p{font-size:10px}
+ .region-title .eyebrow{font-size:9px}
+ .region .topbar{font-size:9px}
+ .masthead{padding:8px 0;margin:0 0 7px}
+ .map-toggle>summary{font-size:10px}
+ .board-wrap{max-width:min(100%,max(230px,calc(100dvh - 345px)))}
+}
+@media(max-width:800px) and (max-height:680px){
+ .combat-dock .arena{--portrait-h:92px}
+ .combat-dock .fighter h3{font-size:12px}
+ .combat-dock .fighter p{font-size:8px;min-height:1.6em}
+ .combat-dock .fighter{grid-template-rows:var(--portrait-h) minmax(1.8em,auto) 6px auto minmax(1.7em,auto)}
+ .board-wrap{max-width:min(100%,max(215px,calc(100dvh - 295px)))}
+}
+@media(prefers-reduced-motion:reduce){#battleTrail{display:none!important}}
+@media(max-width:800px){html{scroll-padding-top:245px}.puzzle-dock .tile,#resultPanel,#board{scroll-margin-top:6px}}
+#enemyIcon .beast-sprite{justify-self:end}
+#enemyIcon[data-boss="true"] .beast-sprite{width:118%}

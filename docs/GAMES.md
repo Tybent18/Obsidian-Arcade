@@ -2,13 +2,13 @@
 
 ### Chainbound
 
-**Elemental puzzle RPG · V0.2 — Elemental Awakening**
+**Elemental puzzle RPG · V0.3 — Elemental Awakening**
 
-Link elemental gems across six illustrated realms, with a 72-stage campaign, Infinite Tower, Daily Chain and Puzzle Laboratory. The existing recorded demo depicts the V0.1 prototype.
+Battle twelve original beasts and regional guardians across six illustrated realms, with 72 combat stages, Infinite Tower, Daily Chain and Puzzle Laboratory. The existing recorded demo depicts the V0.1 prototype.
 
-**How to play:** Drag adjacent matching tiles, including diagonals; or use tap mode and Cast Chain. Choose a hero before playing.
+**How to play:** Drag adjacent matching tiles, including diagonals; or use tap mode and Cast Chain. Choose a hero before playing. The battle dock stays visible on mobile and sits beside the board on larger screens. All encounters require defeating the enemy. Optional side missions award one tactical bonus, never a free victory. Shields, heals, charged ultimates, guard turns and telegraphed heavy/siphon attacks reward strategic play. Enemy and hero stats grow with the floor, and later boards reduce automatic clusters while preserving an opening attack and defensive move.
 
-**Engineering focus:** Seeded generation, constructed mastery/precision solutions, variable grids, deterministic refill, original SVG illustrations and event-driven Canvas particles. Combat and survival balance still requires playtesting.
+**Engineering focus:** Versioned seeded generation, deterministic refill, scalable combat and mission rules, 27 original WebP visual assets, event-driven combat effects, accessible controls and responsive layout. V2 campaign progress uses a new local save without deleting the V1 record; older shared seeds use the new version of the rules. A deterministic strategy test cleared all 72 floors with all three heroes; real-player playtesting is still needed to tune difficulty.
 
 [Play](https://tybent18.github.io/Obsidian-Arcade/games/chainbound/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=chainbound) · [HTML](../games/chainbound/index.html) · [CSS](../games/chainbound/style.css) · [JavaScript](../games/chainbound/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/WYKF2q0cPd9c/) · [Back to game index](../README.md#game-index)
 
