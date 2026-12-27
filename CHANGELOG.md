@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.1 — Foundation Hardening
+
+- Add deterministic game-rule and service regression tests, plus five browser/device profiles.
+- Centralize versioned local storage, migration, recovery and reset; distinguish uncertain media status.
+- Pin development dependencies and deploy the exact successfully validated commit.
+- Route generated media through reviewed PRs; document shared-service contracts and upgrade milestones.
+
+
 ## v0.1.0 — Initial prototype collection
 
 - Six original browser games with an alphabetical catalog, four themes, three layouts, player and developer modes, local milestones and guided showcase.
