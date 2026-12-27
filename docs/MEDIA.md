@@ -1,5 +1,3 @@
 # Media
 
-Source MP4s live in `demos/`, GIFs in `demos/previews/`. The README displays GIFs and links to the original recordings; the gallery plays MP4s.
-
-Run **Build collection media** manually after replacing recordings. It renders the trailer and previews in one commit, using the registries to enumerate titles. The original interface GIF is preserved. The workflow validates generated media and never rewrites the README. If a concurrent push causes a non-fast-forward failure, rerun from the latest main branch.
+Source MP4s live in `demos/`, GIFs in `demos/previews/`. Run **Build collection media** manually on main after source recordings are updated. It renders and validates the trailer and previews using the registries and preserves the original interface GIF. Download the `arcade-generated-media` workflow artifact, copy the generated files into their existing paths, and open a PR. No bot pushes to main; media receives the same checks as code. Artifacts expire after 14 days.

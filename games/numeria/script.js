@@ -8,7 +8,7 @@ function init(){
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   let hp,shield,energy,stage,score,best=0,enemyHP,enemyMax,enemyArmor,turn,hand,picks,op,spell,target,ended,logs;
   const tourMode=new URLSearchParams(location.search).get('tour')==='1';
-  try{if(!tourMode)best=Number(localStorage.getItem('numeria-best-v1'))||0;}catch(e){}
+  best=ObsidianStorage.read(ObsidianStorage.keys.numeriaBest,0);
   function calculate(a,b,o){
     let n;
     if(o==='+')n=a+b;
@@ -81,7 +81,7 @@ function init(){
     parts.push(`+${Math.min(x.charge,12-energy)} energy`);
     $('preview').textContent=parts.join(' • ')+(x.bonus?' | '+x.bonus:'')+(x.match?' | ✦ EXACT RESONANCE!':'');
   }
-  function record(){if(score>best){best=score;try{if(!tourMode)localStorage.setItem('numeria-best-v1',String(best));}catch(e){}}}
+  function record(){if(score>best){best=score;ObsidianStorage.write(ObsidianStorage.keys.numeriaBest,best);}}
   function spawn(){
     const e=enemies[(stage-1)%enemies.length];$('enemyName').textContent=e[0];$('enemyIcon').textContent=e[1];enemyMax=48+(stage-1)*15;enemyHP=enemyMax;enemyArmor=0;turn=0;
   }

@@ -102,7 +102,7 @@ The catalog and showcase load separate JSON registries. Each game owns its HTML,
 
 ## Testing and validation
 
-Run `node scripts/validate.mjs` with Node.js 20+. See [development documentation](docs/DEVELOPMENT.md) for validation and browser tests. CI status appears above.
+Run `npm ci`, then `npm run validate` and `npm test` with Node.js 20+. Browser tests cover Chromium, Firefox, WebKit and mobile profiles. See [development documentation](docs/DEVELOPMENT.md) for validation and browser tests. CI status appears above.
 
 ## Run locally
 
@@ -116,7 +116,7 @@ Open <http://localhost:8000>. No npm installation is necessary to play. Serve vi
 
 ## Project documentation
 
-[Game guides](docs/GAMES.md) · [Development](docs/DEVELOPMENT.md) · [Deployment](docs/DEPLOYMENT.md) · [Media](docs/MEDIA.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+[Game guides](docs/GAMES.md) · [Development](docs/DEVELOPMENT.md) · [Deployment](docs/DEPLOYMENT.md) · [Media](docs/MEDIA.md) · [Shared services](docs/SERVICES.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 ## Ownership
 

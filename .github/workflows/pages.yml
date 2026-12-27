@@ -1,8 +1,7 @@
 name: Deploy arcade to Pages
 on:
-  workflow_dispatch:
   workflow_run:
-    workflows: ['Validate arcade', 'Build collection media']
+    workflows: ['Validate arcade']
     types: [completed]
     branches: [main]
 permissions:
@@ -11,41 +10,56 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request'))
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request'
     runs-on: ubuntu-24.04
     outputs:
       deployed_sha: ${{ steps.snapshot.outputs.sha }}
+      current: ${{ steps.snapshot.outputs.current }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
-      - name: Record deployed snapshot
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Verify validated snapshot and skip stale runs
         id: snapshot
-        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        env:
+          VALIDATED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          test "$sha" = "$VALIDATED_SHA"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          latest=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [[ "$sha" == "$latest" ]]; then echo "current=true" >> "$GITHUB_OUTPUT"; else echo "current=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v4
+        if: steps.snapshot.outputs.current == 'true'
         with:
-          node-version: '20'
+          node-version: '22'
       - run: node scripts/validate.mjs
+        if: steps.snapshot.outputs.current == 'true'
       - uses: actions/configure-pages@v5
+        if: steps.snapshot.outputs.current == 'true'
       - name: Assemble static site
+        if: steps.snapshot.outputs.current == 'true'
         run: |
           mkdir -p _site
           cp index.html showcase.html games.json showcases.json .nojekyll _site/
           cp -r assets games demos _site/
       - uses: actions/upload-pages-artifact@v3
+        if: steps.snapshot.outputs.current == 'true'
         with:
           path: _site
       - uses: actions/deploy-pages@v4
+        if: steps.snapshot.outputs.current == 'true'
         id: deployment
-  release-initial:
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Validate arcade' && github.event.workflow_run.conclusion == 'success'
+  release-hardening:
     needs: deploy
+    if: needs.deploy.outputs.current == 'true'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -53,19 +67,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.deploy.outputs.deployed_sha }}
-      - name: Publish initial prototype release once
+      - name: Publish v0.1.1 once after validated deployment
         env:
           GH_TOKEN: ${{ github.token }}
           DEPLOYED_SHA: ${{ needs.deploy.outputs.deployed_sha }}
-          VALIDATED_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          if [[ "$DEPLOYED_SHA" != "$VALIDATED_SHA" ]]; then
-            echo "Deployed snapshot differs from validated snapshot; not publishing a release."
-            exit 0
-          fi
-          if gh release view v0.1.0 >/dev/null 2>&1; then
-            echo "Initial release already exists."
-            exit 0
-          fi
-          gh release create v0.1.0 --target "$DEPLOYED_SHA" --title "Obsidian Arcade v0.1.0 — Initial Prototype Collection" --notes-file docs/releases/v0.1.0.md
+          test "$(git rev-parse HEAD)" = "$DEPLOYED_SHA"
+          if gh release view v0.1.1 >/dev/null 2>&1; then exit 0; fi
+          if [[ "$(node -p "require('./package.json').version")" != "0.1.1" ]]; then exit 0; fi
+          gh release create v0.1.1 --target "$DEPLOYED_SHA" --title "Obsidian Arcade v0.1.1 — Foundation Hardening" --notes-file docs/releases/v0.1.1.md
