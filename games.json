@@ -96,15 +96,15 @@
     "category": "Action / Simulation",
     "icon": "✺",
     "color": "#5ee7ff",
-    "description": "Battle spinning tops using directional dashes, collision physics and charged abilities.",
-    "controls": "Choose a top; swipe or use arrow keys to launch and dash. Activate a charged special. Win by ring-out or spin finish.",
-    "technical": "Vector movement, inverse-mass collision impulses, exponential friction, stamina and Canvas particles.",
-    "version": "0.1",
+    "description": "Customize original spinning tops and challenge rival pilots in four illustrated stadiums with modular parts, seven ability families and earned workshop credits.",
+    "controls": "Swipe or use arrows/directional buttons to launch and dash. Equip parts and move families in the garage; choose Rival Duel, Exhibition or Training.",
+    "technical": "Fixed-step collision and impulse physics, spin and lock integrity, modular loadouts, local workshop economy, painted WebP sprites, stadium-specific traction.",
+    "version": "0.2",
     "path": "games/spinfinity/index.html",
     "demo": "demos/spinfinity.mp4",
     "original": "https://sololearn.com/compiler-playground/Wsk4FGwXqThV/",
     "cover": "assets/covers/spinfinity.svg",
     "tagline": "THE PHYSICS OF POWER",
-    "hook": "Momentum meets mastery."
+    "hook": "Build your top. Master momentum."
   }
 ]
