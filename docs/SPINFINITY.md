@@ -87,3 +87,7 @@ Rivals in Duel and Exhibition accumulate their own charge and use the same stami
 ### V0.8.1: short-landscape controls
 
 The V0.8 full browser run passed all Journey and replay tests, but three browser profiles exposed a special-function button overflow at 844×390. Short landscape viewports now use compact two-column move rails, keeping all four actions and both fighter cards visible. Portrait and standard desktop layouts are unchanged. The browser viewport regression checks seven sizes, including 568×320, 667×375 and 915×412, and reports any overflowing control's actual bounds.
+
+### V0.8.2: independent landscape stacks
+
+The expanded V0.8.1 test found that 568×320 still overflowed. On short landscape screens, each fighter card, stats and ability rail now stack independently beside the arena instead of sharing grid row heights with the arena. The 360px-and-shorter height breakpoint also reserves room for launch/reset and direction controls. Portrait and standard desktop retain their original grid. The seven-size browser assertion remains strict.

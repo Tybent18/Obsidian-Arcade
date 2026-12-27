@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1222"><title>Spinfinity | Obsidian Arcade</title><link rel="stylesheet" href="../../assets/game-shell.css"><link rel="stylesheet" href="style.css"></head>
-<body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.8.1</span></nav>
+<body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.8.2</span></nav>
 <main id="game">
 <header class="masthead menu-chrome"><div><p class="eyebrow">THE PHYSICS OF POWER</p><h1>SPIN<span>FINITY</span></h1></div><div class="profile-stats"><div><span>Rival stage</span><strong id="stage">1</strong></div><div><span>Wins</span><strong id="wins">0</strong></div><div><span>Workshop credits</span><strong class="currency" id="credits">300</strong></div></div></header>
 <nav class="workbench-nav menu-chrome" role="tablist" aria-label="Game sections"><button id="journeyTab" role="tab" aria-selected="false" aria-controls="journeyPanel">Journey</button><button id="setupTab" role="tab" aria-selected="true" aria-controls="setupPanel">Match setup</button><button id="garageTab" role="tab" aria-selected="false" aria-controls="garagePanel">Garage</button><button id="shopTab" role="tab" aria-selected="false" aria-controls="shopPanel">Parts shop</button><button id="guideTab" role="tab" aria-selected="false" aria-controls="guidePanel">Guide</button></nav>
@@ -8,6 +8,7 @@
 <section id="battlePanel" class="combat" aria-label="Battle" hidden>
   <div class="battle-heading"><strong>SPIN<span>FINITY</span></strong><div class="arena-top"><div><b id="arenaName">Nexus Circuit</b><span id="modeName">Rival Duel</span></div><div class="clock" id="clock" aria-label="Battle time">0:00</div></div><button id="leaveBattle" class="secondary">Leave battle</button></div>
   <div class="battle-grid">
+    <div class="fighter-stack player-stack">
     <article class="fighter player" id="playerCard">
       <img class="pilot-portrait" id="playerPortrait" alt="">
       <div class="fighter-data"><p class="role" id="playerPilot">Riven Sol</p><h2 id="playerName">Ember Kestrel</h2><p class="class" id="playerType">Attack</p>
@@ -15,15 +16,7 @@
       <div class="meter-label lock-label"><span>Lock</span><b id="playerLock">100%</b></div><div class="meter lock"><i id="playerLockBar"></i></div><div class="focus-meter" id="playerFocusWrap"><div class="meter-label spirit-label"><span id="playerMeterLabel">Spirit</span><b id="playerSpirit">0%</b></div><div class="meter spirit-meter"><i id="playerSpiritBar"></i></div><button type="button" id="darkAwaken" aria-label="Activate Dark Awakening" hidden disabled></button></div></div>
       <img class="mini-top" id="playerTop" alt="">
     </article>
-    <article class="fighter rival" id="enemyCard">
-      <img class="pilot-portrait" id="enemyPortrait" alt="">
-      <div class="fighter-data"><p class="role" id="enemyPilot">Rival</p><h2 id="enemyName">Azure Bulwark</h2><p class="class" id="enemyType">Defense</p>
-      <div class="meter-label"><span>Stamina</span><b id="enemyHP">100%</b></div><div class="meter"><i id="enemyBar"></i></div>
-      <div class="meter-label lock-label"><span>Lock</span><b id="enemyLock">100%</b></div><div class="meter lock"><i id="enemyLockBar"></i></div><div class="focus-meter" id="enemyFocusWrap"><div class="meter-label spirit-label"><span id="enemyMeterLabel">Spirit</span><b id="enemySpirit">0%</b></div><div class="meter spirit-meter"><i id="enemySpiritBar"></i></div></div></div>
-      <img class="mini-top" id="enemyTop" alt="">
-    </article>
     <section class="live-stats player-stats" aria-label="Your top stats"><div id="playerStats" class="live-stat-grid"></div><p id="playerEffects" class="effects" aria-live="polite">No stat modifiers</p></section>
-    <section class="live-stats enemy-stats" aria-label="Rival top stats"><div id="enemyStats" class="live-stat-grid"></div><p id="enemyEffects" class="effects" aria-live="polite">No stat modifiers</p></section>
     <section class="ability-rail player-rail" aria-label="Your abilities">
       <div class="energy-head"><span>Ability charge</span><b id="chargeText">0%</b></div><div class="meter charge"><i id="chargeBar"></i><i class="charge-mark burst-mark"></i><i class="charge-mark dark-mark" id="darkMark" hidden></i></div>
       <div class="ability-actions">
@@ -33,6 +26,16 @@
     </div>
     <button id="functionAction" class="function-action" disabled hidden><img id="functionArt" alt=""><div><span>Special function</span><strong id="functionName"></strong><small id="functionHint"></small></div><b id="functionState"></b></button>
     </section>
+    </div>
+    <div class="fighter-stack enemy-stack">
+    <article class="fighter rival" id="enemyCard">
+      <img class="pilot-portrait" id="enemyPortrait" alt="">
+      <div class="fighter-data"><p class="role" id="enemyPilot">Rival</p><h2 id="enemyName">Azure Bulwark</h2><p class="class" id="enemyType">Defense</p>
+      <div class="meter-label"><span>Stamina</span><b id="enemyHP">100%</b></div><div class="meter"><i id="enemyBar"></i></div>
+      <div class="meter-label lock-label"><span>Lock</span><b id="enemyLock">100%</b></div><div class="meter lock"><i id="enemyLockBar"></i></div><div class="focus-meter" id="enemyFocusWrap"><div class="meter-label spirit-label"><span id="enemyMeterLabel">Spirit</span><b id="enemySpirit">0%</b></div><div class="meter spirit-meter"><i id="enemySpiritBar"></i></div></div></div>
+      <img class="mini-top" id="enemyTop" alt="">
+    </article>
+    <section class="live-stats enemy-stats" aria-label="Rival top stats"><div id="enemyStats" class="live-stat-grid"></div><p id="enemyEffects" class="effects" aria-live="polite">No stat modifiers</p></section>
     <section class="ability-rail enemy-rail" aria-label="Rival abilities">
       <div class="energy-head"><span>Rival charge</span><b id="enemyChargeText">0%</b></div><div class="meter charge"><i id="enemyChargeBar"></i><i class="charge-mark burst-mark"></i><i class="charge-mark dark-mark" id="enemyDarkMark" hidden></i></div>
       <div class="ability-actions rival-actions">
@@ -42,6 +45,7 @@
       </div>
       <div id="enemyFunction" class="function-action rival-action" hidden><img id="enemyFunctionArt" alt=""><div><span>Special function</span><strong id="enemyFunctionName"></strong><small id="enemyFunctionHint"></small></div><b id="enemyFunctionState"></b></div>
     </section>
+    </div>
     <div class="arena-area">
       <div class="arena-wrap">
       <canvas id="arena" width="900" height="900" aria-label="Spinning top arena. Drag to launch or dash; arrow keys also move." tabindex="0"></canvas>

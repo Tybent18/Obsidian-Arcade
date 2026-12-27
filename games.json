@@ -99,7 +99,7 @@
     "description": "Customize original spinning tops and challenge rival pilots in four illustrated stadiums with modular parts, seven animated spirit ability families, active special-function modules and earned workshop credits.",
     "controls": "Swipe or use arrows/directional buttons to launch and dash. Equip parts and move families in the garage; choose Rival Duel, Exhibition or Training.",
     "technical": "Fixed-step collision and impulse physics, spin and lock integrity, modular loadouts, local workshop economy, painted WebP sprites, stadium-specific traction, paired combat HUD, live stat modifiers, Spirit awakening, earned stat allocation, wheel-derived names, Dark absorption and awakening, and a replayable four-region journey with continuous battles.",
-    "version": "0.8.1",
+    "version": "0.8.2",
     "path": "games/spinfinity/index.html",
     "demo": "demos/spinfinity.mp4",
     "original": "https://sololearn.com/compiler-playground/Wsk4FGwXqThV/",

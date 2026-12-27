@@ -141,3 +141,36 @@ body[data-screen=battle] #game{max-width:1440px;width:100%;padding:8px;min-heigh
  .ability-rail .function-action>div{min-width:0;width:100%}
  .ability-rail .function-action b{white-space:normal;font-size:8px}
 }
+
+/* V0.8.2: independently packed side panels avoid sizing fighter and stat
+   rows against the arena's spanning grid cell. Only short landscape uses
+   the wrappers; display:contents preserves the previous portrait/desktop grid. */
+.fighter-stack{display:contents}
+@media(max-height:540px) and (orientation:landscape){
+ .battle-grid{grid-template-columns:minmax(130px,1fr) minmax(0,1.6fr) minmax(130px,1fr);grid-template-areas:"player arena enemy" "player status enemy" "player controls enemy" "player summary enemy";grid-template-rows:auto auto auto auto;gap:3px;align-items:start}
+ .fighter-stack{display:flex;flex-direction:column;align-items:stretch;align-self:start;min-width:0;gap:3px}
+ .player-stack{grid-area:player}.enemy-stack{grid-area:enemy}
+ .battle-grid .arena-area{align-self:start}
+ .battle-grid .arena-wrap{width:min(100%,max(100px,calc(100dvh - 130px)))}
+ .battle-grid .fighter{min-height:0}
+ .battle-grid .fighter-data{line-height:1.15}
+ .battle-grid .fighter .meter-label{line-height:1.05}
+ .battle-grid .pilot-portrait{height:52px}
+}
+@media(max-height:360px) and (orientation:landscape){
+ .battle-grid{grid-template-columns:minmax(140px,1fr) minmax(0,1.4fr) minmax(140px,1fr)}
+ .battle-grid .arena-wrap{width:min(100%,max(100px,calc(100dvh - 155px)))}
+ .battle-grid .fighter{padding:2px;gap:2px;grid-template-columns:29px minmax(0,1fr)}
+ .battle-grid .pilot-portrait{width:30px;height:47px;margin:0 -1px -2px}
+ .battle-grid .fighter .meter-label{font-size:8px;margin-top:1px}
+ .battle-grid .fighter .spirit-meter{margin-top:1px}
+ .live-stats{padding:1px}.live-stat{padding:1px 2px;line-height:1.05}.effects{margin-top:1px;min-height:9px}
+ .ability-rail{gap:2px;padding:2px}
+ .ability-rail .ability-actions button,.ability-rail .rival-action,.ability-rail .function-action{padding:2px;min-height:42px;font-size:9px;line-height:1}
+ .ability-rail .ability-actions button strong,.ability-rail .rival-action strong,.ability-rail .function-action strong{font-size:9px;line-height:1.05}
+ .ability-rail .ability-actions button small,.ability-rail .rival-action small,.ability-rail .function-action small{font-size:8px;line-height:1.05}
+ .battle-control-strip{gap:2px}.battle-control-strip button{min-height:28px;padding:2px 4px}
+ .battle-control-strip .direction-pad button{min-width:25px;min-height:28px}
+ .battle-grid #status{min-height:11px;padding:0 2px}
+ .battle-grid .battle-stats{gap:2px;padding:1px 0;line-height:1}
+}
