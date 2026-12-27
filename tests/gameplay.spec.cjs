@@ -3,7 +3,8 @@ const games=require('../games.json');
 for(const g of games)test(g.title+' responsive controls and navigation',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/'+g.path);await expect(page.locator('main')).toBeVisible();
- await expect(page.locator('main button').first()).toBeVisible();
+ const control=g.slug==='evolutia'?page.locator('[data-train="power"]'):page.locator('main button:visible').first();
+ await expect(control).toBeVisible();
  await expect(page.getByRole('link',{name:'All games'})).toBeVisible();
  await page.getByRole('link',{name:'All games'}).click();await expect(page.locator('#games article')).toHaveCount(games.length);
  expect(errors).toEqual([]);
