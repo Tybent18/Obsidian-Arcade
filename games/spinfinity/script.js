@@ -12,7 +12,7 @@ function init(){
  const keys=Object.keys(C.cores),pilots=Object.keys(C.pilots);
  let mode=Object.hasOwn(C.modes,query.get('mode'))?query.get('mode'):'duel',rival=Object.hasOwn(C.cores,query.get('rival'))?query.get('rival'):'defense',difficulty=1,match,matchStage=1,aim=null,pointer=null,last=0,cutinTimer=0,activeTab='garage';
  const slotDesc={ring:'Contact geometry changes impact and recoil.',weight:'Mass and distribution affect knockback and spin drain.',coupler:'Assembly height and the central lock change contact and burst resistance.',tip:'The tip controls traction, mobility and spin loss.',function:'One modular passive function can be fitted at a time.'};
- const statsInfo=[['Attack','atk',.6,1.85, v=>v.toFixed(2)+'×'],['Mass','mass',.65,2.1,v=>v.toFixed(2)+'×'],['Endurance','drain',.85,3.7,v=>v.toFixed(2)+'/s',true],['Speed','dash',155,335,v=>Math.round(v)],['Defense','guard',.55,1.2,v=>Math.round((1-v)*100)+'%',true],['Lock','lock',.65,1.7,v=>v.toFixed(2)+'×']];
+ const statsInfo=[['Attack','atk',.6,1.85, v=>v.toFixed(2)+'×'],['Mass','mass',.65,2.1,v=>v.toFixed(2)+'×'],['Spin loss','drain',.85,3.7,v=>v.toFixed(2)+'/s',true],['Speed','dash',155,335,v=>Math.round(v)],['Defense','guard',.55,1.2,v=>Math.round((1-v)*100)+'%',true],['Lock','lock',.65,1.7,v=>v.toFixed(2)+'×']];
  function select(id,entries,selected){const el=$(id);el.replaceChildren(...entries.map(([key,label])=>{const opt=document.createElement('option');opt.value=key;opt.textContent=label;return opt;}));el.value=selected;}
  select('build',keys.map(k=>[k,C.cores[k].name+' · '+C.types[k].label]),profile.core);select('pilot',pilots.map(k=>[k,C.pilots[k].name]),profile.pilot);select('stadium',Object.entries(C.arenas).map(([k,a])=>[k,a.name]),profile.arena);
  select('rival',keys.map(k=>[k,C.cores[k].name]),rival);select('shopSlot',Object.entries(C.slots),'function');
@@ -92,7 +92,7 @@ function init(){
    }
   }
  }
- function start(dx=1,dy=-.15,strength=220){if(!P.start(match,dx,dy,strength))return;$('readyPrompt').hidden=true;$('launch').disabled=true;$('setupFields').disabled=true;$('abilityFields').disabled=true;renderShop();actionEvents();ui();}
+ function start(dx=1,dy=-.15,strength=220){if(!P.start(match,dx,dy,strength))return;$('readyPrompt').hidden=true;$('launch').disabled=true;$('setupFields').disabled=true;$('abilityFields').disabled=true;renderShop();actionEvents();ui();document.querySelector('.combat').scrollIntoView({block:'start',behavior:'auto'});}
  function move(dx,dy,strength){if(match.state==='ready')start(dx,dy,strength);else if(match.state==='battle'){P.dash(match,dx,dy);actionEvents();ui();}}
  $('launch').onclick=()=>{if(match.state==='end'){setup();return;}start();};
  $('reset').onclick=()=>setup();

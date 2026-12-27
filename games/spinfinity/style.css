@@ -15,3 +15,13 @@ footer{color:#8399b4;font-size:11px;text-align:center;padding:20px 0 6px}[hidden
 @media(max-width:830px){#game{max-width:660px;padding:10px 9px}.layout{grid-template-columns:1fr;gap:12px}.masthead{margin-top:1px;margin-bottom:10px}.profile-stats{gap:10px}.profile-stats span{font-size:9px}.profile-stats strong{font-size:16px}.fighter{grid-template-columns:56px minmax(0,1fr);gap:5px;min-height:94px;padding:6px}.pilot-portrait{width:60px;height:83px;margin-bottom:-6px}.fighter h2{font-size:13px}.arena-frame{padding:7px}.arena-wrap{max-width:100%}.pane{padding:11px}.workbench{margin-bottom:6px}.ability-actions button{min-height:59px}.direction-pad button{min-width:40px}}
 @media(max-width:380px){.profile-stats{gap:5px}.profile-stats span{font-size:8px}.fighter{grid-template-columns:45px minmax(0,1fr)}.pilot-portrait{width:47px;height:72px}.fighter h2{font-size:12px}.mini-top{width:35px}.shop-card.with-art{grid-template-columns:48px 1fr auto}.shop-card img{width:48px;height:48px}.shop-card button{padding:5px}.ability-actions button{padding:5px}.ability-actions button small{font-size:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.cutin.show{opacity:.85;transform:none}}
+/* Keep the arena, fighter meters and active controls in one desktop viewport.
+   Short screens retain normal scrolling rather than hiding controls. */
+.combat{scroll-margin-top:8px}
+@media(min-width:831px) and (min-height:760px){
+ .combat{position:sticky;top:8px;align-self:start}
+ .arena-wrap{max-width:min(570px,max(250px,calc(100dvh - 485px)))}
+}
+@media(max-width:830px){
+ .arena-wrap{max-width:min(100%,max(220px,calc(100dvh - 350px)))}
+}
