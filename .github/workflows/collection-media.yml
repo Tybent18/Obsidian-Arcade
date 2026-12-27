@@ -2,14 +2,14 @@ name: Build collection media
 on:
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: collection-media
   cancel-in-progress: false
 jobs:
   build:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -102,11 +102,11 @@ jobs:
           done
       - name: Validate generated assets
         run: node scripts/validate.mjs
-      - name: Publish all generated media together
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add demos/arcade-collection.mp4 demos/previews
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Regenerate collection trailer and animated previews'
-          git push origin HEAD:main
+      - name: Upload generated media for reviewed publication
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcade-generated-media
+          path: |
+            demos/arcade-collection.mp4
+            demos/previews/
+          retention-days: 14
