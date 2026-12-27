@@ -4,7 +4,7 @@ const url='/games/chainbound/index.html';
 async function cast(page,path){await page.locator('#tapMode').check();for(const i of path)await page.locator('#board .tile').nth(i).click();await expect(page.locator('#commit')).toBeEnabled();await page.locator('#commit').click();}
 test('Chainbound laboratory is reproducible, supports variable grids and wins constructed challenges',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(url);
- await expect(page.locator('#board .tile')).toHaveCount(25);await expect(page.locator('#heroIcon .hero-idle')).toBeVisible();await expect(page.locator('#landscape .arena-image')).toBeVisible();await expect(page.locator('#mapArt svg')).toBeVisible();await expect(page.locator('#battleFX')).toBeVisible();
+ await expect(page.locator('#board .tile')).toHaveCount(25);await expect(page.locator('#heroIcon .hero-idle')).toBeVisible();await expect(page.locator('#landscape .arena-image')).toBeVisible();await page.locator('.map-toggle summary').click();await expect(page.locator('#mapArt svg')).toBeVisible();await page.locator('.map-toggle summary').click();await expect(page.locator('#battleFX')).toBeVisible();
  const seed='browser-test';let floor=17;while(!['mastery','precision'].includes(R.config('laboratory',seed,floor).objective))floor++;
  await page.locator('.setup summary').click();await page.locator('#mode').selectOption('laboratory');await page.locator('#seed').fill(seed);await page.locator('#floor').fill(String(floor));await page.locator('#restart').click();
  const c=R.config('laboratory',seed,floor),g=R.generate(c);

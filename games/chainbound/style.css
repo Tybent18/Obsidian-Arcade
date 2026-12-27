@@ -74,3 +74,9 @@
 @media(max-width:360px){.arena{min-height:236px;padding:8px 5px}.fighter .portrait{height:130px}}
 @media(prefers-reduced-motion:reduce){.ultimate-art.show,.ultimate-art.show .ultimate-title.reveal{opacity:1;animation:none!important;transform:none}.ultimate-frame{box-shadow:none}}
 #heroIcon{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+/* Keep the legacy enemy SVG inside the same exact battle footprint as the new hero. */
+#enemyIcon{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#enemyIcon svg,#heroIcon svg{width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;min-height:0}
+.map-toggle{margin:4px 0 8px}
+.map-toggle>summary{cursor:pointer;color:var(--gold);font-size:12px;font-weight:700;padding:5px 0}
+.map-toggle .map-frame{margin-top:8px}
