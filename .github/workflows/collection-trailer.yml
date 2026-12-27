@@ -1,0 +1,78 @@
+name: Build collection trailer
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/collection-trailer.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install renderer
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Render collection
+        shell: bash
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          font=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+          encode=(-an -c:v libx264 -preset fast -crf 22 -pix_fmt yuv420p -r 24)
+          n=0
+          card() {
+            local title="$1" subtitle="$2" seconds="$3"
+            ffmpeg -v error -y -f lavfi -i color=c=0x111827:s=1280x720:r=24 -t "$seconds" -vf "drawbox=x=90:y=90:w=1100:h=540:color=0x334155:t=2,drawbox=x=540:y=230:w=200:h=4:color=0x2DD4BF:t=fill,drawtext=fontfile=$font:text='$title':fontsize=60:fontcolor=white:x=(w-tw)/2:y=300,drawtext=fontfile=$font:text='$subtitle':fontsize=25:fontcolor=0xCBD5E1:x=(w-tw)/2:y=390,fade=t=in:d=0.35,fade=t=out:st=$((seconds-1)):d=1" "${encode[@]}" "$work/$n.mp4"
+            printf "file '%s/%s.mp4'\n" "$work" "$n" >> "$work/list.txt"
+            n=$((n+1))
+          }
+          clip() {
+            local slug="$1" title="$2" subtitle="$3" seconds="$4"
+            local src="demos/$slug.mp4"
+            test -s "$src"
+            ffmpeg -v error -y -i "$src" -t "$seconds" -vf "fps=24,scale=1280:592:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=1280:720:(ow-iw)/2:0:color=0x0B1120,setsar=1,tpad=stop_mode=clone:stop_duration=$seconds,drawbox=x=0:y=592:w=iw:h=128:color=0x111827:t=fill,drawtext=fontfile=$font:text='$title':fontsize=36:fontcolor=white:x=(w-tw)/2:y=610,drawtext=fontfile=$font:text='$subtitle':fontsize=21:fontcolor=0xCBD5E1:x=(w-tw)/2:y=660,fade=t=in:d=0.35,fade=t=out:st=$((seconds-1)):d=1" "${encode[@]}" "$work/$n.mp4"
+            printf "file '%s/%s.mp4'\n" "$work" "$n" >> "$work/list.txt"
+            n=$((n+1))
+          }
+          card 'OBSIDIAN ARCADE' 'Six games. Six computational ideas. One arcade.' 8
+          clip arcade-interface 'THE ARCADE' 'Themes / layouts / navigation' 12
+          clip chainbound 'CHAINBOUND' 'Elemental puzzle RPG' 11
+          clip evolutia 'EVOLUTIA' 'Adaptive creature RPG' 11
+          clip hive-protocol 'HIVE PROTOCOL' 'Autonomous colony simulator' 11
+          clip numeria 'NUMERIA' 'Mathematical combat RPG' 11
+          clip paradox 'PARADOX' 'Gravity puzzle' 11
+          clip spinfinity 'SPINFINITY' 'Spinning-top battle simulator' 11
+          card 'PLAY. EXPLORE. DISCOVER.' 'tybent18.github.io/Obsidian-Arcade/' 4
+          python3 - "$work/score.wav" <<'PY'
+          import math, wave, sys
+          from array import array
+          rate=24000; beat=60/108; tau=2*math.pi
+          chords=[(110,130.813,164.814),(87.307,110,130.813),(65.406,82.407,98),(97.999,123.471,146.832)]
+          a=array('h')
+          for i in range(rate*90):
+              t=i/rate; b=t/beat; c=chords[int(b//8)%4]; s=int(b*2); phase=b*2-s; f=c[s%3]*2
+              env=min(1,phase*14)*math.exp(-3.5*phase)
+              x=.095*env*(math.sin(tau*f*t)+.22*math.sin(tau*f*2*t))+.022*sum(math.sin(tau*k*t) for k in c)+.06*math.exp(-8*(b%1))*math.sin(tau*55*t)
+              a.append(int(32767*x*min(1,t/1.5,max(0,(90-t)/2.5))))
+          with wave.open(sys.argv[1],'wb') as w:
+              w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(a.tobytes())
+          PY
+          ffmpeg -v error -y -f concat -safe 0 -i "$work/list.txt" -i "$work/score.wav" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 128k -t 90 -movflags +faststart demos/arcade-collection.mp4
+          ffprobe -v error -show_entries format=duration,size -of json demos/arcade-collection.mp4
+          ffmpeg -v error -i demos/arcade-collection.mp4 -f null -
+          test "$(stat -c%s demos/arcade-collection.mp4)" -lt 100000000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arcade-collection
+          path: demos/arcade-collection.mp4
+      - name: Publish generated trailer
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add demos/arcade-collection.mp4
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Publish Obsidian Arcade collection trailer'
+          git push origin HEAD:main
