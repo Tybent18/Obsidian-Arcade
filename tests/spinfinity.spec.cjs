@@ -68,7 +68,7 @@ test('Spinfinity battle controls, stats, and rivals fit compact portrait and lan
 
 test('Spinfinity shop subcategories, faceplate specialization and tuning points persist',async({page})=>{
  await page.goto(url);await page.locator('#shopTab').click();
- await expect(page.locator('#shopTabs button')).toHaveCount(6);await page.locator('#shopTabs [data-slot=ring]').click();
+ await expect(page.locator('#shopTabs button')).toHaveCount(7);await page.locator('#shopTabs [data-slot=ring]').click();
  await expect(page.getByRole('heading',{name:'Trident Ring'})).toBeVisible();await expect(page.locator('.part-chips .positive').first()).toBeVisible();
  await page.locator('#shopTabs [data-slot=face]').click();await page.locator('#faceFilter').selectOption('zodiac');await expect(page.locator('#shopItems .shop-card')).toHaveCount(12);
  await page.getByRole('button',{name:'Buy and equip Leo Lion'}).click();await expect(page.locator('#credits')).toHaveText('215');
@@ -80,4 +80,19 @@ test('Spinfinity shop subcategories, faceplate specialization and tuning points 
 test('Spinfinity recovery is zero stamina and both spirit meters appear in battle',async({page})=>{
  await page.goto(url+'?tour=1&mode=training&core=stamina&pilot=oren');await page.locator('#enterBattle').click();
  await expect(page.locator('#playerSpirit')).toBeVisible();await expect(page.locator('#enemySpirit')).toBeVisible();await page.locator('#launch').click();await expect(page.locator('#burstHint')).toContainText('0st');await page.locator('#special').click();await expect(page.locator('#playerEffects')).toContainText('Recovery');await expect(page.locator('#burstHint')).toContainText('Recover');
+});
+
+
+test('Spinfinity wheel and faceplate determine assembled name and Dark-only meter',async({page})=>{
+ await page.goto(url+'?tour=1&mode=training');await page.locator('#shopTab').click();await page.locator('#shopTabs [data-slot=face]').click();await page.locator('#faceFilter').selectOption('zodiac');
+ await page.getByRole('button',{name:'Buy and equip Gemini Twins'}).click();await page.locator('#shopTabs [data-slot=wheel]').click();await page.getByRole('button',{name:'Equip Dark Fusion Wheel'}).click();
+ await page.locator('#garageTab').click();await expect(page.locator('#assembledName')).toHaveText('Dark Gemini');await expect(page.locator('#darkSelect')).toBeVisible();await expect(page.locator('#garageFace')).toHaveValue('gemini');
+ await page.locator('#setupTab').click();await expect(page.locator('#comparePlayerName')).toContainText('Dark Gemini');await page.locator('#enterBattle').click();await expect(page.locator('#playerName')).toHaveText('Dark Gemini');await expect(page.locator('#playerMeterLabel')).toHaveText('Dark meter');await expect(page.locator('#enemyMeterLabel')).toHaveText('Spirit');await expect(page.locator('#darkAwaken')).toBeDisabled();await expect(page.locator('#darkFieldLabel')).toBeHidden();
+ await page.locator('#leaveBattle').click();await page.locator('#garageTab').click();await page.locator('#build').selectOption('defense');await expect(page.locator('#assembledName')).toHaveText('Azure Gemini');await expect(page.locator('#darkSelect')).toBeHidden();
+});
+test('Spinfinity journey renders completed, current and locked tiles and sets the region stadium',async({page})=>{
+ await page.goto(url+'?tour=1&stage=5&screen=journey');await expect(page.locator('#journeyPanel')).toBeVisible();await expect(page.locator('.region-card')).toHaveCount(4);await expect(page.locator('.route-tile')).toHaveCount(20);
+ await expect(page.locator('.route-tile[data-state=cleared]')).toHaveCount(4);await expect(page.locator('.route-tile[aria-current=step]')).toHaveAttribute('data-stage','5');await expect(page.locator('.route-tile[aria-current=step]')).toHaveAttribute('data-gate','true');await expect(page.locator('.route-tile[data-stage="6"]')).toBeDisabled();
+ await page.locator('.route-tile[aria-current=step]').click();await expect(page.locator('#stadium')).toHaveValue('nexus');await expect(page.locator('#stadium')).toBeDisabled();
+ await page.goto(url+'?tour=1&stage=6&screen=journey');await expect(page.locator('#journeyCurrentName')).toHaveText('Cinder Wastes');await expect(page.locator('.route-tile[data-state=cleared]')).toHaveCount(5);await page.locator('#journeyPlay').click();await expect(page.locator('#stadium')).toHaveValue('foundry');await page.locator('#enterBattle').click();await expect(page.locator('#arenaName')).toHaveText('Ember Foundry');await page.locator('#leaveBattle').click();await page.locator('#mode').selectOption('training');await expect(page.locator('#stadium')).toBeEnabled();
 });

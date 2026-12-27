@@ -14,7 +14,7 @@
     speed:{label:'Speed',desc:'Rapid repositioning and short dash cooldown.',color:'#ffcc63'},
     balance:{label:'Balance',desc:'Versatile across the main combat traits.',color:'#c7a0ff'},
     control:{label:'Control',desc:'Precise handling and deliberate counters.',color:'#7de7e5'},
-    dark:{label:'Dark',desc:'Risky offense; the only class with a Dark Move.',color:'#cc80ff'}
+    dark:{label:'Dark',desc:'Reverse rotation, attack absorption, Dark Move and Dark Awakening.',color:'#cc80ff'}
   };
   const themes = {animal:'Animal',plant:'Plant',mythology:'Mythology',deity:'Celestial / deity',mechanical:'Mechanical',elemental:'Elemental',cosmic:'Cosmic',abstract:'Abstract',zodiac:'Zodiac'};
   const cores = {
@@ -24,8 +24,10 @@
     speed:{name:'Volt Mirage',type:'speed',theme:'animal',art:'speed',color:'#ffcf63',mass:.94,atk:1.13,drain:2.75,dash:285,guard:1.01,lock:.92,desc:'Quick acceleration, sharp angles and evasive dashes.'},
     balance:{name:'Lunar Aegis',type:'balance',theme:'deity',art:'balance',color:'#c2a1ff',mass:1.15,atk:1.04,drain:2.04,dash:230,guard:.88,lock:1.08,desc:'Balanced contact geometry and a reinforced lock.'},
     control:{name:'Prism Warden',type:'control',theme:'mythology',art:'control',color:'#76e4e3',mass:1.1,atk:1.01,drain:1.95,dash:235,guard:.9,lock:1.12,desc:'Fine handling and controlled defensive responses.'},
-    dark:{name:'Obsidian Revenant',type:'dark',theme:'cosmic',art:'dark',color:'#c380ff',mass:1.08,atk:1.24,drain:2.6,dash:244,guard:1.05,lock:.94,desc:'A volatile void drake that awakens when spin is low.'}
+    dark:{name:'Dark Revenant',type:'dark',theme:'cosmic',art:'dark',color:'#c380ff',mass:1.08,atk:1.24,drain:2.6,dash:244,guard:1.05,lock:.94,desc:'A volatile void drake that awakens when spin is low.'}
   };
+  // The fusion wheel is the combat archetype and prefix, not the faceplate or contact ring.
+  const wheels=Object.fromEntries(Object.entries(cores).map(([id,core])=>[id,{prefix:core.name.split(' ')[0],nativeName:core.name.split(' ').slice(1).join(' '),name:core.name.split(' ')[0]+' Fusion Wheel',type:id,spin:id==='dark'?-1:1}]));
   const pilots = {
     riven:{name:'Riven Sol',role:'The Challenger',art:'attack',core:'attack',desc:'Direct, fearless and always chasing a clean strike.'},
     kaia:{name:'Kaia Venn',role:'The Anchor',art:'defense',core:'defense',desc:'Patient strategist who reads the opponent.'},
@@ -47,8 +49,8 @@
     abstract:[['spiral','Infinite Spiral','◉','#ec83d2'],['fracture','Fractal Prism','◇','#94f3e9']],
     zodiac:[['aries','Aries Ram','♈','#ff9b80'],['taurus','Taurus Bull','♉','#a8ed98'],['gemini','Gemini Twins','♊','#94ddff'],['cancer','Cancer Crab','♋','#e0b8ff'],['leo','Leo Lion','♌','#ffd06e'],['virgo','Virgo Maiden','♍','#a9e4b8'],['libra','Libra Scales','♎','#f4c2e3'],['scorpio','Scorpio Sting','♏','#f0849e'],['sagittarius','Sagittarius Archer','♐','#f9c780'],['capricorn','Capricorn Goat','♑','#b3bfd9'],['aquarius','Aquarius Tide','♒','#73e7ff'],['pisces','Pisces Pair','♓','#c1a4ff']]
   };
-  const faces={native:{name:'Original Emblem',price:0,desc:'Retain your chassis’s original identity.',stats:{},theme:null,color:'#a7c1dc',glyph:'✦'}};
-  for(const [theme,entries] of Object.entries(faceplateThemes))for(const [id,name,glyph,color] of entries)faces[id]={name,price:theme==='zodiac'?85:65,desc:themes[theme]+' faceplate · cosmetic emblem, no combat stat change.',theme,glyph,color,stats:{}};
+  const faces={native:{name:'Original Emblem',price:0,desc:'Use the default faceplate identity of the equipped fusion wheel.',stats:{},theme:null,color:'#a7c1dc',glyph:'✦'}};
+  for(const [theme,entries] of Object.entries(faceplateThemes))for(const [id,name,glyph,color] of entries)faces[id]={name,identity:theme==='zodiac'?name.split(' ')[0]:name,price:theme==='zodiac'?85:65,desc:themes[theme]+' faceplate · changes name and emblem, not combat class.',theme,glyph,color,stats:{}};
   const items = {
     face:faces,
     ring:{
@@ -120,10 +122,22 @@
     astral:{name:'Astral Ring',art:'astral',color:'#d1a1ff',desc:'Strong central pull keeps clashes close.',friction:1.07,pull:1.31,edge:1.06,radius:151}
   };
   const modes = {
-    duel:{label:'Rival Duel',desc:'Progress through tougher rivals and earn workshop credits and stat points.'},
+    duel:{label:'Rival Duel',desc:'Advance one tile per victory; clear five battles to reach a new location and earn credits and stat points.'},
     exhibition:{label:'Exhibition',desc:'Choose any rival and difficulty. No progression rewards.'},
     training:{label:'Training',desc:'Practice movement and abilities against a passive dummy. No credits.'}
   };
+  // Four distinct geographic zones form a twenty-battle expedition. Each zone ends with a gatekeeper.
+  const regions=[
+    {id:'nexus',name:'Nexus District',subtitle:'Circuit district',arena:'nexus',color:'#75dcff',rivals:['defense','stamina','speed','control','balance'],faces:['native','native','native','native','gemini']},
+    {id:'foundry',name:'Cinder Wastes',subtitle:'Volcanic industrial basin',arena:'foundry',color:'#ff9b57',rivals:['attack','speed','defense','dark','attack'],faces:['flame','eagle','gear','scorpio','leo']},
+    {id:'glacier',name:'Frostveil Peaks',subtitle:'High glacial basin',arena:'glacier',color:'#96e8ff',rivals:['stamina','control','defense','speed','stamina'],faces:['frost','lotus','taurus','aquarius','pisces']},
+    {id:'astral',name:'Astral Celestium',subtitle:'Celestial arena',arena:'astral',color:'#d1a1ff',rivals:['balance','control','dark','attack','dark'],faces:['moon','libra','nebula','sagittarius','gemini']}
+  ];
+  const tilesPerRegion=5, expeditionLength=regions.length*tilesPerRegion;
+  function journey(stage){
+    const n=Number.isSafeInteger(stage)?clamp(stage,1,999999):1,offset=(n-1)%expeditionLength,regionIndex=Math.floor(offset/tilesPerRegion),tile=offset%tilesPerRegion+1,region=regions[regionIndex],cycle=Math.floor((n-1)/expeditionLength)+1;
+    return {stage:n,cycle,regionIndex,tile,region,arena:region.arena,gate:tile===tilesPerRegion,rival:region.rivals[tile-1],face:region.faces[tile-1],cleared:offset,first:(cycle-1)*expeditionLength+1};
+  }
   const defaultRing={attack:'talon',defense:'shield',stamina:'orbit',speed:'razor',balance:'crescent',control:'prism',dark:'crescent'};
   const defaultTip={attack:'flat',defense:'round',stamina:'needle',speed:'glide',balance:'hybrid',control:'grip',dark:'hybrid'};
   const defaultStyle={attack:'ram',defense:'guard',stamina:'recover',speed:'charge',balance:'pulse',control:'vortex',dark:'pulse'};
@@ -163,6 +177,14 @@
     }
     return out;
   }
+  function selectWheel(profile,id){
+    if(!has(wheels,id))return false;
+    if(profile.core===id)return true;
+    const face=profile.loadouts[profile.core].face;
+    profile.core=id;
+    if(has(faces,face)&&profile.owned.includes('face:'+face))profile.loadouts[id].face=face;
+    return true;
+  }
   function buyOrEquip(profile,slot,id){
     if(!has(items,slot)||!has(items[slot],id))return {ok:false,reason:'Unknown part.'};
     const key=slot+':'+id,part=items[slot][id];let purchased=false;
@@ -172,7 +194,8 @@
   function build(core,load=freshLoadout(core)){
     const b={...cores[core],id:core,friction:.62,height:0,function:load.function,burst:load.burst,raw:load.raw,dark:load.dark,face:load.face||'native',parts:{...load}};
     for(const slot of Object.keys(items)){const part=items[slot][load[slot]]||items[slot][freshLoadout(core)[slot]];for(const [stat,n] of Object.entries(part.stats))b[stat]=(b[stat]||0)+n;}
-    const face=faces[b.face]||faces.native;b.face=faces[b.face]?b.face:'native';b.theme=face.theme||b.theme;
+    const face=has(faces,b.face)?faces[b.face]:faces.native;b.face=has(faces,b.face)?b.face:'native';b.theme=face.theme||b.theme;
+    const wheel=wheels[core];b.wheel=core;b.prefix=wheel.prefix;b.identity=face.identity||wheel.nativeName;b.name=b.prefix+' '+b.identity;b.spin=wheel.spin;
     for(const [key,a] of Object.entries(attributes)){const count=Number.isSafeInteger(load.points?.[key])?clamp(load.points[key],0,pointCap):0;b[key]=clamp(b[key]+count*a.step,a.min,a.max);}
     b.friction=clamp(b.friction,.28,1);b.height=clamp(b.height,-.5,.5);
     b.dashCooldown=core==='speed'?.62:core==='control'?.78:.9;
@@ -180,10 +203,11 @@
     return b;
   }
   function award(profile,mode,result,stage){
-    if(mode!=='duel'||result!=='win')return 0;
+    if(mode!=='duel'||result!=='win'||stage!==profile.stage||profile.stage>=999999)return 0;
     const amount=65+Math.min(45,Math.floor(Math.max(1,stage)/3)*5);
     profile.credits=Math.min(999999,profile.credits+amount);profile.wins=Math.min(999999,profile.wins+1);profile.stage=Math.min(999999,stage+1);return amount;
   }
-  return {version,storageKey,types,themes,cores,pilots,items,slots,styles,arenas,modes,attributes,pointCap,pointBudget,availablePoints,allocate,strongest,clamp,fresh,sanitize,freshLoadout,buyOrEquip,build,award};
+  return {version,storageKey,types,themes,cores,wheels,pilots,items,slots,styles,arenas,modes,regions,tilesPerRegion,expeditionLength,journey,selectWheel,attributes,pointCap,pointBudget,availablePoints,allocate,strongest,clamp,fresh,sanitize,freshLoadout,buyOrEquip,build,award};
 });
+
 

@@ -3,7 +3,7 @@
 const CENTER=180, SIZE=360, clamp=C.clamp;
 const unit=(x,y)=>{const d=Math.hypot(x,y);return d>1e-8?[x/d,y/d]:[1,0];};
 const capSpeed=(t,max)=>{const v=Math.hypot(t.vx,t.vy);if(v>max){t.vx*=max/v;t.vy*=max/v;}};
-function top(x,y,b,side){return {x,y,vx:0,vy:0,r:14,hp:100,lock:100,angle:0,b,side,guard:0,power:0,powerMult:1,leap:0,leapPower:0,ringOut:false,rimCD:0,dashCD:0,aero:0,functionTime:0,functionCD:0,weak:0,slow:0,exposed:0,lastAction:'',actionTime:0,spirit:0,spiritTime:0,spiritStat:C.strongest(b),recoverTime:0,recoverRatio:0};}
+function top(x,y,b,side){return {x,y,vx:0,vy:0,r:14,hp:100,lock:100,angle:0,b,side,guard:0,power:0,powerMult:1,leap:0,leapPower:0,ringOut:false,rimCD:0,dashCD:0,aero:0,functionTime:0,functionCD:0,weak:0,slow:0,exposed:0,lastAction:'',actionTime:0,spirit:0,spiritTime:0,spiritStat:C.strongest(b),recoverTime:0,recoverRatio:0,darkMeter:0,darkTime:0,darkPower:0,darkPowerTime:0};}
 function make({player=C.build('attack'),rival=C.build('defense'),arena='nexus',mode='duel',stage=1}={}){
  const difficulty=clamp(stage,1,80),r={...rival};
  if(mode==='duel'||mode==='exhibition'){
@@ -31,7 +31,9 @@ function actor(s,side='player'){return side==='rival'?s.e:s.p;}
 function moveState(s,side='player'){return side==='rival'?s.aiMoves:s;}
 const weakness=t=>t.weak>0?.82:1,slowFactor=t=>t.slow>0?.75:1;
 const spiritFactor=(t,key)=>t.spiritTime>0&&t.spiritStat===key?(C.attributes[key].step<0?.75:1.25):1;
-const baseStat=(t,key)=>t.b[key]*spiritFactor(t,key);
+const isDark=t=>t.b.wheel==='dark';
+const darkFactor=(t,key)=>isDark(t)&&key==='atk'?1+(t.darkTime>0?.25:0)+(t.darkPowerTime>0?t.darkPower:0):1;
+const baseStat=(t,key)=>t.b[key]*spiritFactor(t,key)*darkFactor(t,key);
 const incoming=t=>baseStat(t,'guard')*(t.guard>0?.36:1)*(t.exposed>0?1.2:1);
 const lockFactor=t=>(t.guard>0?.42:1)*(active(t,'shield')?.28:1);
 function effectiveStats(t){
@@ -55,23 +57,46 @@ function useFunction(s,side='player'){
  emit(s,'function',{id,side,x:p.x,y:p.y,color:part.color,message:(side==='rival'?'RIVAL · ':'')+'SPECIAL FUNCTION · '+part.name+' · −'+part.cost+' stamina'});
  return true;
 }
-const spiritDuration=8;
+const spiritDuration=8,darkDuration=8;
+function canAwakenDark(s,side='player'){
+ const t=actor(s,side);return s.state==='battle'&&isDark(t)&&t.hp>0&&t.leap<=0&&t.darkMeter>=100&&t.darkTime<=0&&(side!=='rival'||s.mode!=='training');
+}
+function awakenDark(s,side='player'){
+ if(!canAwakenDark(s,side))return false;
+ const t=actor(s,side);t.darkMeter=0;t.darkTime=darkDuration;
+ emit(s,'darkAwaken',{side:t.side,x:t.x,y:t.y,color:'#e59aff',art:t.b.art,message:(t===s.p?'YOUR':'RIVAL')+' DARK AWAKENING · Abyssal field active!'});return true;
+}
+function gainDark(s,t,amount){
+ if(!isDark(t)||s.state!=='battle'||t.darkTime>0||t.hp<=0||(t===s.e&&s.mode==='training'))return;
+ t.darkMeter=clamp(t.darkMeter+amount,0,100);
+ if(t===s.e&&t.darkMeter>=100)awakenDark(s,'rival');
+}
+function darkField(s){return s.state==='battle'&&(s.p.darkTime>0||s.e.darkTime>0);}
+
 function gainSpirit(s,t,amount){
- if(s.state!=='battle'||t.spiritTime>0||t.hp<=0||(t===s.e&&s.mode==='training'))return;
+ if(isDark(t)||s.state!=='battle'||t.spiritTime>0||t.hp<=0||(t===s.e&&s.mode==='training'))return;
  t.spirit=clamp(t.spirit+amount,0,100);
  if(t.spirit>=100){t.spiritTime=spiritDuration;emit(s,'spirit',{side:t.side,x:t.x,y:t.y,color:'#eac0ff',art:t.b.art,stat:t.spiritStat,message:(t===s.p?'YOUR':'RIVAL')+' BLADER SPIRIT · '+C.attributes[t.spiritStat].name+' boosted!'});}
 }
 function modifyLock(t,amount){t.lock-=Math.max(0,amount*lockFactor(t)/Math.max(.4,baseStat(t,'lock')));}
 function damage(s,target,amount,lock=0){const actual=Math.max(0,amount*incoming(target));target.hp-=actual;modifyLock(target,lock);
  if(actual>0){
-  if(target.recoverTime>0){const restored=Math.min(actual*target.recoverRatio,14,100-target.hp);target.hp+=restored;emit(s,'recover',{side:target.side,x:target.x,y:target.y,color:'#80ffbe',amount:restored,message:(target===s.p?'Your':'Rival')+' Spin Recovery · +'+restored.toFixed(1)+' stamina'});}
-  gainSpirit(s,target,Math.min(18,actual*.8+3));gainSpirit(s,target===s.p?s.e:s.p,Math.min(14,actual*.5+2));
+  let recovered=0;
+  if(target.recoverTime>0){const restored=Math.min(actual*target.recoverRatio,14,100-target.hp);recovered=restored;target.hp+=restored;emit(s,'recover',{side:target.side,x:target.x,y:target.y,color:'#80ffbe',amount:restored,message:(target===s.p?'Your':'Rival')+' Spin Recovery · +'+restored.toFixed(1)+' stamina'});}
+  if(isDark(target)){
+   // Absorb a bounded fraction of real hit damage, never dash cost or passive spin loss.
+   const awakened=target.darkTime>0,refund=Math.max(0,Math.min(actual*(awakened?.30:.12),awakened?8:5,actual*.80-recovered,100-target.hp));
+   target.hp+=refund;target.darkPower=Math.min(.15,target.darkPower+Math.min(.06,actual*.006));target.darkPowerTime=5;
+   if(refund>0)emit(s,'absorb',{side:target.side,x:target.x,y:target.y,color:'#e69cff',amount:refund,message:(target===s.p?'Your':'Rival')+' Dark absorption · +'+refund.toFixed(1)+' spin · ATK +'+Math.round(target.darkPower*100)+'%'});
+   gainDark(s,target,Math.min(24,actual*1.4+4));
+  }else gainSpirit(s,target,Math.min(18,actual*.8+3));
+  gainSpirit(s,target===s.p?s.e:s.p,Math.min(14,actual*.5+2));
  }
  return actual;}
 function impulse(s,target,source,power){const [nx,ny]=unit(target.x-source.x,target.y-source.y);const shock=power/Math.sqrt(baseStat(target,'mass'))*(target.guard>0?.6:1)*(active(target,'springs')?.55:1);target.vx+=nx*shock;target.vy+=ny*shock;capSpeed(target,410);}
 function radial(s,source,target,mult,range,kind){
  const distance=Math.hypot(target.x-source.x,target.y-source.y);
- if(distance<range){const falloff=clamp(1-distance/range,.12,1),dealt=damage(s,target,(10+18*falloff)*mult*weakness(source)*spiritFactor(source,'atk'),12*mult*falloff);impulse(s,target,source,(92+100*falloff)*mult);if(source===s.p){s.stats.hits++;s.stats.damage+=dealt;s.stats.peak=Math.max(s.stats.peak,dealt);}emit(s,'impact',{x:target.x,y:target.y,color:source.b.color,damage:dealt,kind});if(kind==='pulse')debuff(s,target,'weak',2+mult*.6,'Attack −18%');if(kind==='descent')debuff(s,target,'exposed',2+mult*.6,'Defense reduced');}
+ if(distance<range){const falloff=clamp(1-distance/range,.12,1),dealt=damage(s,target,(10+18*falloff)*mult*weakness(source)*spiritFactor(source,'atk')*darkFactor(source,'atk'),12*mult*falloff);impulse(s,target,source,(92+100*falloff)*mult);if(source===s.p){s.stats.hits++;s.stats.damage+=dealt;s.stats.peak=Math.max(s.stats.peak,dealt);}emit(s,'impact',{x:target.x,y:target.y,color:source.b.color,damage:dealt,kind});if(kind==='pulse')debuff(s,target,'weak',2+mult*.6,'Attack −18%');if(kind==='descent')debuff(s,target,'exposed',2+mult*.6,'Defense reduced');}
  emit(s,'wave',{x:source.x,y:source.y,color:source.b.color,range,kind});
 }
 const tiers={
@@ -85,7 +110,7 @@ function canUse(s,category,side='player'){
  if(s.state!=='battle'||(side==='rival'&&s.mode==='training')||p.leap>0||!t||p.hp<=abilityCost(s,category,side)||meter.energy<t.charge||(p.b[category]==='recover'&&p.recoverTime>0))return false;
  if(category==='burst')return meter.burstCD<=0;
  if(category==='raw')return meter.rawCD<=0;
- return p.b.type==='dark'&&!!p.b.dark&&!meter.darkUsed&&p.hp<=t.maxHP;
+ return isDark(p)&&!!p.b.dark&&!meter.darkUsed&&p.hp<=t.maxHP;
 }
 function applyStyle(s,source,target,style,m,category,aim){
  const [x,y]=unit(target.x-source.x,target.y-source.y);
@@ -149,7 +174,8 @@ function collide(s){
  // Empowered contact adds directional shove proportional to move tier. Guard and springs still resist it.
  if(p.power>0||horn(p))impulse(s,e,p,Math.max(0,boost(p)-1)*38+(horn(p)?48:0));
  if(e.power>0||horn(e))impulse(s,p,e,Math.max(0,boost(e)-1)*38+(horn(e)?48:0));
- let dealt=damage(s,e,hit(p,e,height),base*(.72+Math.abs(height)*.56)*Math.sqrt(boost(p))),received=damage(s,p,hit(e,p,-height),base*(.72+Math.abs(height)*.56)*Math.sqrt(boost(e)));
+ const hitP=hit(p,e,height),hitE=hit(e,p,-height),lockP=base*(.72+Math.abs(height)*.56)*Math.sqrt(boost(p)),lockE=base*(.72+Math.abs(height)*.56)*Math.sqrt(boost(e));
+ let dealt=damage(s,e,hitP,lockP),received=damage(s,p,hitE,lockE);
  const initialDealt=dealt,initialReceived=received;
  if(active(p,'thorns'))dealt+=damage(s,e,initialReceived*.4,0);
  if(active(e,'thorns'))received+=damage(s,p,initialDealt*.4,0);
@@ -189,14 +215,18 @@ function step(s,dt){
  }else{e.vx*=Math.exp(-2.1*dt);e.vy*=Math.exp(-2.1*dt);}
  for(const t of [p,e]){
   t.guard=Math.max(0,t.guard-dt);t.power=Math.max(0,t.power-dt);t.dashCD=Math.max(0,t.dashCD-dt);t.aero=Math.max(0,t.aero-dt);t.rimCD=Math.max(0,t.rimCD-dt);t.functionTime=Math.max(0,t.functionTime-dt);t.functionCD=Math.max(0,t.functionCD-dt);for(const key of ['weak','slow','exposed','actionTime','recoverTime'])t[key]=Math.max(0,t[key]-dt);
-  if(t.spiritTime>0){t.spiritTime=Math.max(0,t.spiritTime-dt);if(t.spiritTime===0)t.spirit=0;}else gainSpirit(s,t,(s.mode==='training'?9:3.5)*dt);
+  if(isDark(t)){
+   t.darkPowerTime=Math.max(0,t.darkPowerTime-dt);if(t.darkPowerTime===0)t.darkPower=0;
+   if(t.darkTime>0)t.darkTime=Math.max(0,t.darkTime-dt);
+   else gainDark(s,t,(s.mode==='training'?9:3)*dt);
+  }else if(t.spiritTime>0){t.spiritTime=Math.max(0,t.spiritTime-dt);if(t.spiritTime===0)t.spirit=0;}else gainSpirit(s,t,(s.mode==='training'?9:3.5)*dt);
   if(t.leap<=0){
   const x=t.x-CENTER,y=t.y-CENTER,d=Math.hypot(x,y),force=.55*s.arena.pull*(1-.58*clamp((d-95)/56,0,1));
   t.vx-=x*force*dt;t.vy-=y*force*dt;
   const friction=Math.exp(-t.b.friction*s.arena.friction*(t.aero>0||active(t,'wings')?.64:1)*(active(t,'gyro')?1.65:1)*dt);t.vx*=friction;t.vy*=friction;capSpeed(t,410);t.x+=t.vx*dt;t.y+=t.vy*dt;
   }
   const sp=Math.hypot(t.vx,t.vy);t.hp-=baseStat(t,'drain')*(active(t,'gyro')?.4:1)*dt*(t===e&&s.mode==='training'?0:1);
-  t.angle+=(t===p?1:-1)*dt*(5+clamp(t.hp,0,100)*.18);
+  t.angle+=t.b.spin*dt*(5+clamp(t.hp,0,100)*.18);
   if(t.leap>0){t.leap=Math.max(0,t.leap-dt);const f=1-t.leap/.65;const u=f*f*(3-2*f);t.x=t.leapFromX+(t.leapToX-t.leapFromX)*u;t.y=t.leapFromY+(t.leapToY-t.leapFromY)*u;if(t.leap===0){radial(s,t,t===p?e:p,t.leapPower,82+10*t.leapPower,'descent');t.leapPower=0;}}
  }
  collide(s);checkRim(s,p);checkRim(s,e);
@@ -208,6 +238,7 @@ function step(s,dt){
 }
 function tick(s,dt){let time=clamp(Number.isFinite(dt)?dt:0,0,.1);while(time>1e-8){const d=Math.min(time,1/120);step(s,d);time-=d;}}
 function consume(s){const e=s.events;s.events=[];return e;}
-return {CENTER,SIZE,tiers,moveState,effectiveStats,spiritDuration,gainSpirit,abilityCost,make,start,dash,canUse,ability,canUseFunction,useFunction,collide,step,tick,consume,lossReason,validTarget};
+return {CENTER,SIZE,tiers,moveState,effectiveStats,spiritDuration,darkDuration,gainSpirit,gainDark,canAwakenDark,awakenDark,darkField,abilityCost,make,start,dash,canUse,ability,canUseFunction,useFunction,collide,step,tick,consume,lossReason,validTarget};
 });
+
 

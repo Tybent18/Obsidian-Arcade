@@ -54,7 +54,7 @@ test('Spinfinity garage validates saves, prices and persistent loadouts',()=>{
  profile.core='defense';assert.equal(profile.loadouts.defense.function,'none');assert.ok(SpinC.buyOrEquip(profile,'function','wings').ok);assert.equal(profile.credits,160);
  const saved=SpinC.sanitize(JSON.parse(JSON.stringify(profile)));assert.equal(saved.loadouts.attack.function,'wings');assert.equal(saved.loadouts.defense.function,'wings');assert.equal(saved.credits,160);
  const corrupt=SpinC.sanitize({version:1,credits:-50,stage:0,core:'__proto__',owned:['function:nope'],loadouts:{attack:{function:'shield'}}});assert.equal(corrupt.credits,0);assert.equal(corrupt.stage,1);assert.equal(corrupt.core,'attack');assert.equal(corrupt.loadouts.attack.function,'none');
- assert.equal(SpinC.award(saved,'training','win',1),0);assert.equal(SpinC.award(saved,'exhibition','win',1),0);assert.equal(SpinC.award(saved,'duel','lose',1),0);const reward=SpinC.award(saved,'duel','win',5);assert.ok(reward>0);assert.equal(saved.stage,6);assert.equal(saved.wins,1);
+ assert.equal(SpinC.award(saved,'training','win',1),0);assert.equal(SpinC.award(saved,'exhibition','win',1),0);assert.equal(SpinC.award(saved,'duel','lose',1),0);saved.stage=5;const reward=SpinC.award(saved,'duel','win',5);assert.ok(reward>0);assert.equal(saved.stage,6);assert.equal(saved.wins,1);
 });
 test('Spinfinity all seven reusable move families work across each move category',()=>{
  for(const style of Object.keys(SpinC.styles)){
@@ -193,8 +193,43 @@ test('Spinfinity Spin Recovery costs charge only, refunds attack damage and cann
   s.energy=100;assert.equal(SpinP.ability(s,'raw'),false); // cannot stack with another recovery
   s.p.x=170;s.e.x=190;s.p.y=s.e.y=180;s.p.vx=100;s.e.vx=-100;s.p.vy=s.e.vy=0;
   assert.ok(SpinP.collide(s));const ev=SpinP.consume(s),clash=ev.find(e=>e.type==='clash'),refund=ev.find(e=>e.type==='recover');
-  assert.ok(refund.amount>0);assert.ok(Math.abs(refund.amount-Math.min(14,clash.received*ratio))<1e-8);assert.ok(Math.abs(s.p.hp-(35-clash.received+refund.amount))<1e-8);
+  assert.ok(refund.amount>0);assert.ok(Math.abs(refund.amount-Math.min(14,clash.received*ratio))<1e-8);const darkRefund=ev.find(e=>e.type==='absorb');assert.ok(darkRefund.amount>0);assert.ok(refund.amount+darkRefund.amount<=clash.received*.8+1e-8);assert.ok(Math.abs(s.p.hp-(35-clash.received+refund.amount+darkRefund.amount))<1e-8);
   s.p.x=60;s.e.x=280;s.p.vx=s.e.vx=s.p.vy=s.e.vy=0;s.p.recoverTime=.01;SpinP.step(s,.02);
   assert.equal(s.p.recoverTime,0);assert.equal(SpinP.consume(s).some(e=>e.type==='recover'),false);
  }
+});
+
+
+test('Spinfinity fusion wheel controls prefix and Dark eligibility independently of purchased faceplates',()=>{
+ const profile=SpinC.fresh();assert.ok(SpinC.buyOrEquip(profile,'face','gemini').ok);assert.equal(SpinC.build('attack',profile.loadouts.attack).name,'Ember Gemini');
+ assert.ok(SpinC.selectWheel(profile,'dark'));assert.equal(profile.loadouts.dark.face,'gemini');
+ const dark=SpinC.build('dark',profile.loadouts.dark);assert.equal(dark.name,'Dark Gemini');assert.equal(dark.type,'dark');assert.equal(dark.spin,-1);assert.ok(dark.dark);
+ assert.ok(SpinC.selectWheel(profile,'defense'));const normal=SpinC.build('defense',profile.loadouts.defense);assert.equal(normal.name,'Azure Gemini');assert.equal(normal.dark,null);assert.equal(normal.spin,1);assert.equal(normal.theme,'zodiac');
+ for(const wheel of Object.keys(SpinC.wheels))for(const face of Object.keys(SpinC.items.face)){
+  const b=SpinC.build(wheel,{...SpinC.freshLoadout(wheel),face});assert.equal(b.prefix,SpinC.wheels[wheel].prefix);assert.equal(b.name,b.prefix+' '+b.identity);assert.equal(Boolean(b.dark),wheel==='dark');assert.equal(b.spin,wheel==='dark'?-1:1);
+ }
+ assert.equal(SpinC.sanitize(profile).loadouts.defense.face,'gemini');
+});
+test('Spinfinity Dark absorption, manual awakening, opposite angular rotation and field lifetime',()=>{
+ const d=SpinC.build('dark',{...SpinC.freshLoadout('dark'),face:'gemini'}),s=SpinP.make({player:d,rival:SpinC.build('attack'),mode:'training'});
+ SpinP.start(s);s.p.hp=60;assert.equal(SpinP.awakenDark(s),false);
+ SpinP.gainSpirit(s,s.p,100);assert.equal(s.p.spirit,0);assert.equal(s.p.spiritTime,0);
+ s.p.x=170;s.e.x=190;s.p.y=s.e.y=180;s.p.vx=100;s.e.vx=-100;s.p.vy=s.e.vy=0;
+ assert.ok(SpinP.collide(s));const events=SpinP.consume(s),damage=events.find(e=>e.type==='clash').received,absorb=events.find(e=>e.type==='absorb');
+ assert.ok(absorb.amount>0);assert.ok(Math.abs(absorb.amount-Math.min(damage*.12,5))<1e-8);assert.ok(Math.abs(s.p.hp-(60-damage+absorb.amount))<1e-8);
+ assert.ok(SpinP.effectiveStats(s.p).atk>d.atk);assert.ok(s.p.darkMeter>0);
+ SpinP.gainDark(s,s.p,100);assert.equal(s.p.darkMeter,100);assert.equal(s.p.darkTime,0);assert.ok(SpinP.awakenDark(s));assert.equal(s.p.darkMeter,0);assert.equal(s.p.darkTime,8);assert.equal(SpinP.darkField(s),true);assert.equal(SpinP.awakenDark(s),false);assert.ok(SpinP.effectiveStats(s.p).atk>d.atk*1.25);
+ s.p.x=70;s.e.x=290;s.p.vx=s.e.vx=s.p.vy=s.e.vy=0;const a=s.p.angle,b=s.e.angle,spin=s.p.hp;SpinP.step(s,.02);assert.ok(s.p.angle<a);assert.ok(s.e.angle>b);assert.ok(s.p.hp<spin); // no recovery from passive drain
+ s.p.darkTime=.01;s.p.darkPowerTime=.01;SpinP.step(s,.02);assert.equal(SpinP.darkField(s),false);assert.equal(SpinP.effectiveStats(s.p).atk,d.atk);
+ const r=SpinP.make({rival:d,stage:5});SpinP.start(r);SpinP.gainDark(r,r.e,100);assert.ok(r.e.darkTime>0);assert.ok(SpinP.darkField(r));
+ const dummy=SpinP.make({rival:d,mode:'training'});SpinP.start(dummy);SpinP.gainDark(dummy,dummy.e,100);assert.equal(dummy.e.darkMeter,0);assert.equal(SpinP.awakenDark(dummy,'rival'),false);
+ const n=SpinP.make();SpinP.start(n);SpinP.gainDark(n,n.p,100);assert.equal(n.p.darkMeter,0);assert.equal(SpinP.awakenDark(n),false);SpinP.step(n,.02);assert.ok(n.p.angle>0&&n.e.angle>0);
+});
+test('Spinfinity journey advances one tile per actual victory, new region every five, expedition after twenty',()=>{
+ const profile=SpinC.fresh();assert.equal(SpinC.journey(1).region.name,'Nexus District');assert.equal(SpinC.journey(5).gate,true);assert.equal(SpinC.journey(6).arena,'foundry');assert.equal(SpinC.journey(11).arena,'glacier');assert.equal(SpinC.journey(16).arena,'astral');assert.equal(SpinC.journey(20).rival,'dark');assert.equal(SpinC.journey(20).face,'gemini');
+ for(let stage=1;stage<=20;stage++){
+  const before=profile.credits;assert.equal(SpinC.award(profile,'duel','lose',stage),0);assert.equal(SpinC.award(profile,'exhibition','win',stage),0);assert.equal(profile.stage,stage);assert.ok(SpinC.award(profile,'duel','win',stage)>0);assert.equal(profile.stage,stage+1);assert.ok(profile.credits>before);
+  assert.equal(SpinC.award(profile,'duel','win',stage),0);
+ }
+ assert.equal(SpinC.journey(profile.stage).cycle,2);assert.equal(SpinC.journey(profile.stage).tile,1);assert.equal(SpinC.journey(profile.stage).arena,'nexus');assert.equal(SpinC.sanitize(profile).stage,21);
 });

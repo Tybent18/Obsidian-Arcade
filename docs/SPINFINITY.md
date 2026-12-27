@@ -1,4 +1,4 @@
-# Spinfinity: Workshop Awakening (V0.6)
+# Spinfinity: Dark Frontier (V0.7)
 
 An original spinning-top combat game. Real mechanical toys inform the *functions* of parts, not the appearance, names, branded designs or exact product assemblies. The pilots, chassis, arena designs, names and fantasy move families are original; no Koma story names or characters are used.
 
@@ -66,3 +66,13 @@ Rivals in Duel and Exhibition accumulate their own charge and use the same stami
 - Spin Recovery exchanges shared move charge for a temporary hit-recovery stance at zero stamina cost. Burst/Dark/Raw return 35/50/70% of attack damage respectively for 6/9/12 seconds, up to 14 stamina per hit, no recovery from natural drain, movement costs or missed attacks. It cannot stack; Dark eligibility still applies.
 - Six shop tabs: faceplate, contact ring, weight disc, height coupler, drive tip, special function. The cards show intrinsic specifications and actual delta from equipped parts, including trade-offs and chassis caps. Faceplates are collectible cosmetic emblems (nine themes, including all 12 zodiac signs); ownership, selection and stat tuning persist. Expert opponents equip archetype-specific hardware.
 - Compact mobile HUD positions movement/launch controls ahead of the arena, while abilities remain on either side.
+
+
+
+## Fusion identity and Dark Frontier (V0.7)
+
+- The fusion wheel establishes the prefix, combat archetype, base stats and spin direction. The interchangeable faceplate establishes the main name and motif: Dark + Gemini = Dark Gemini; Azure + Gemini = Azure Gemini. Native faceplates retain the original starter identity. Seven wheels are included and can be swapped in the garage or the new seventh shop tab. Purchased faceplates travel with the selected wheel; other parts and tuning remain saved per wheel.
+- Dark wheels rotate counterclockwise, while other wheels rotate clockwise, irrespective of combat side. Only Dark wheels have the Dark Move slot. Dark Move retains its own charge and stamina costs and once-per-bout limit.
+- Dark replaces normal Spirit with a chargeable, manually activated Dark meter. Normal Dark absorption restores 12% of incoming attack damage (up to 5 stamina per hit) and temporarily boosts attack up to 15%. An eight-second Dark Awakening adds 25% attack and increases absorption to 30% (up to 8 stamina per hit). Combined absorption and Spin Recovery cannot recover more than 80% of the incoming damage. Natural stamina drain is not recoverable. Dark rivals use the same mechanics and can activate their meter; the training rival remains passive. The arena gains a sinister violet atmosphere during either fighter's awakening. Normal wheels keep automatic Spirit.
+- Journey is a dedicated, visible progression route. Five actual Rival Duel victories clear each region, including a stronger gatekeeper at the final tile. Nexus District, Cinder Wastes, Frostveil Peaks and Astral Celestium use their respective existing illustrated stadiums. After twenty victories a new expedition begins, with continuing stage difficulty and the same four regions. Current tiles are selectable; later tiles remain locked. The Duel stadium follows the route. Exhibition and Training remain freely configurable, with no route or economy progression. Existing saves retain stage and inventory. Preview queries only apply to write-disabled tour mode.
+- These initial balance values and the five-battle region length are playtest defaults. No story, tournament or online competitive mode has been added.
