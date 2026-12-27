@@ -1,4 +1,34 @@
-import { readFileSync,existsSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { join } from 'node:path';
-const root=new URL('../',import.meta.url);const games=JSON.parse(readFileSync(new URL('games.json',root),'utf8'));const seen=new Set();let previous='';for(const g of games){if(!/^[a-z0-9-]+$/.test(g.slug)||seen.has(g.slug))throw Error('Invalid/duplicate slug '+g.slug);seen.add(g.slug);if(previous.localeCompare(g.title,'en')>0)throw Error('Registry not alphabetical');previous=g.title;for(const key of ['title','category','description','controls','technical','version','path','original'])if(typeof g[key]!=='string'||!g[key])throw Error('Missing '+key+' for '+g.slug);if(g.cover&&(!/^assets\/covers\/[a-z0-9-]+\.(svg|png|webp|jpg)$/.test(g.cover)||!existsSync(new URL(g.cover,root))))throw Error('Invalid or missing cover for '+g.slug);if(g.path!=='games/'+g.slug+'/index.html')throw Error('Unexpected game path');for(const f of ['index.html','style.css','script.js']){const url=new URL('games/'+g.slug+'/'+f,root);if(!existsSync(url))throw Error('Missing '+url);if(f==='script.js'){const check=spawnSync(process.execPath,['--check',url.pathname],{encoding:'utf8'});if(check.status!==0)throw Error(check.stderr);}}}const check=spawnSync(process.execPath,['--check',new URL('assets/arcade.js',root).pathname],{encoding:'utf8'});if(check.status!==0)throw Error(check.stderr);console.log('Validated '+games.length+' games and arcade JavaScript.');
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+const root=new URL('../',import.meta.url);
+const read=p=>readFileSync(new URL(p,root),'utf8');
+const exists=p=>existsSync(new URL(p,root));
+const games=JSON.parse(read('games.json')), media=JSON.parse(read('showcases.json'));
+const unique=(items,label)=>{const seen=new Set();for(const g of items){assert.match(g.slug,/^[a-z0-9-]+$/);assert(!seen.has(g.slug),label+' duplicate '+g.slug);seen.add(g.slug);}};
+const checkJs=p=>{assert(exists(p),'Missing '+p);const r=spawnSync(process.execPath,['--check',fileURLToPath(new URL(p,root))],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);};
+unique(games,'Game');unique(media,'Media');
+assert.deepEqual(games.map(g=>g.title),games.map(g=>g.title).sort((a,b)=>a.localeCompare(b,'en')));
+for(const g of games){
+  for(const key of ['title','genre','category','description','controls','technical','version','path','original','cover','demo'])assert(typeof g[key]==='string'&&g[key],g.slug+' missing '+key);
+  assert.equal(g.path,'games/'+g.slug+'/index.html');
+  for(const p of [g.path,'games/'+g.slug+'/style.css',g.cover,g.demo])assert(exists(p),p);
+  checkJs('games/'+g.slug+'/script.js');
+  const m=media.find(v=>v.slug===g.slug);assert(m&&m.video===g.demo&&m.cover===g.cover&&m.details==='index.html?game='+g.slug,'Registry mismatch '+g.slug);
+}
+assert.equal(media.filter(v=>v.details).length,games.length);
+for(const slug of ['arcade-interface','arcade-collection'])assert(media.some(v=>v.slug===slug));
+for(const v of media){for(const p of [v.video,v.cover,v.preview])assert(typeof p==='string'&&exists(p),'Missing media '+p);assert(statSync(new URL(v.video,root)).size>0);const gif=readFileSync(new URL(v.preview,root));assert(/^GIF8[79]a$/.test(gif.subarray(0,6).toString()),'Invalid GIF '+v.preview);assert(gif.length<=3000000,'Oversized GIF '+v.preview);}
+for(const p of ['assets/arcade.js','assets/showcase.js','assets/game-launch.js'])checkJs(p);
+for(const p of ['README.md','docs/GAMES.md','docs/DEVELOPMENT.md','docs/DEPLOYMENT.md','docs/MEDIA.md','demos/README.md']){
+  for(const match of read(p).matchAll(/\]\(([^)\s]+)\)/g)){const target=match[1];if(/^(https?:|#|mailto:)/.test(target))continue;const url=new URL(target,new URL(p,root));url.hash='';assert(existsSync(url),'Broken link '+p+' -> '+target);}
+}
+const src=read('games/paradox/script.js');
+const levels=src.match(/const levels=(\[[^\n]*\]);/)[1];
+const dirs=src.match(/const dirs=(\[.*?\]), arrows=/)[1];
+const funcs=src.slice(src.indexOf('function parse('),src.indexOf('function load('));
+const result=vm.runInNewContext('const levels='+levels+';const dirs='+dirs+';'+funcs+';levels.map(rows=>{const l=parse(rows);const path=solve(l,{i:l.start,m:0,g:0});return path?.length??null;})');
+assert(result.every(n=>Number.isInteger(n)&&n>0),'Unsolvable Paradox level');console.log('Paradox optimal shifts:',Array.from(result).join(', '));
+console.log('Validated '+games.length+' games, '+media.length+' showcases, local documentation links and JavaScript syntax.');

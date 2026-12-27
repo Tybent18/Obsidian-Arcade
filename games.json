@@ -97,7 +97,7 @@
     "icon": "✺",
     "color": "#5ee7ff",
     "description": "Battle spinning tops using directional dashes, collision physics and charged abilities.",
-    "controls": "Choose a top, launch or swipe to launch; swipe again to dash. Activate a charged special. Win by ring-out or spin finish.",
+    "controls": "Choose a top; swipe or use arrow keys to launch and dash. Activate a charged special. Win by ring-out or spin finish.",
     "technical": "Vector movement, inverse-mass collision impulses, exponential friction, stamina and Canvas particles.",
     "version": "0.1",
     "path": "games/spinfinity/index.html",

@@ -4,18 +4,18 @@
     "title": "Obsidian Arcade — Interface & Navigation",
     "kind": "Arcade walkthrough",
     "description": "A guided tour of the themes, layouts, filters, favorites and game navigation.",
-    "duration": "60 sec",
     "cover": "assets/obsidian.svg",
-    "video": "demos/arcade-interface.mp4"
+    "video": "demos/arcade-interface.mp4",
+    "preview": "demos/previews/arcade-interface.gif"
   },
   {
     "slug": "arcade-collection",
     "title": "Obsidian Arcade — Complete Game Collection",
     "kind": "Collection trailer",
     "description": "Six games. Six computational ideas. One arcade.",
-    "duration": "90 sec",
     "cover": "assets/obsidian.svg",
-    "video": "demos/arcade-collection.mp4"
+    "video": "demos/arcade-collection.mp4",
+    "preview": "demos/previews/arcade-collection.gif"
   },
   {
     "slug": "chainbound",
@@ -24,7 +24,8 @@
     "description": "Connect matching elements to cast attacks, shields, healing and ultimates.",
     "cover": "assets/covers/chainbound.svg",
     "details": "index.html?game=chainbound",
-    "video": "demos/chainbound.mp4"
+    "video": "demos/chainbound.mp4",
+    "preview": "demos/previews/chainbound.gif"
   },
   {
     "slug": "evolutia",
@@ -33,7 +34,8 @@
     "description": "Train, explore and battle to evolve a creature through behavioral imprints.",
     "cover": "assets/covers/evolutia.svg",
     "details": "index.html?game=evolutia",
-    "video": "demos/evolutia.mp4"
+    "video": "demos/evolutia.mp4",
+    "preview": "demos/previews/evolutia.gif"
   },
   {
     "slug": "hive-protocol",
@@ -42,7 +44,8 @@
     "description": "Guide autonomous agents using high-level directives instead of individual commands.",
     "cover": "assets/covers/hive-protocol.svg",
     "details": "index.html?game=hive-protocol",
-    "video": "demos/hive-protocol.mp4"
+    "video": "demos/hive-protocol.mp4",
+    "preview": "demos/previews/hive-protocol.gif"
   },
   {
     "slug": "numeria",
@@ -51,7 +54,8 @@
     "description": "Construct equations and exploit numerical properties to cast strategic spells.",
     "cover": "assets/covers/numeria.svg",
     "details": "index.html?game=numeria",
-    "video": "demos/numeria.mp4"
+    "video": "demos/numeria.mp4",
+    "preview": "demos/previews/numeria.gif"
   },
   {
     "slug": "paradox",
@@ -60,7 +64,8 @@
     "description": "Shift gravity, collect shards, traverse portals and escape nine realities.",
     "cover": "assets/covers/paradox.svg",
     "details": "index.html?game=paradox",
-    "video": "demos/paradox.mp4"
+    "video": "demos/paradox.mp4",
+    "preview": "demos/previews/paradox.gif"
   },
   {
     "slug": "spinfinity",
@@ -69,6 +74,7 @@
     "description": "Battle spinning tops using directional dashes, collision physics and charged abilities.",
     "cover": "assets/covers/spinfinity.svg",
     "details": "index.html?game=spinfinity",
-    "video": "demos/spinfinity.mp4"
+    "video": "demos/spinfinity.mp4",
+    "preview": "demos/previews/spinfinity.gif"
   }
 ]

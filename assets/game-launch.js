@@ -1,0 +1,3 @@
+'use strict';
+// Record actual page visits, including direct links, without affecting tour sessions.
+(()=>{const url=new URL(location.href);if(url.searchParams.get('tour')==='1'){document.querySelectorAll('a[href="../../index.html"]').forEach(a=>a.href='../../index.html?tour=1');return;}const slug=url.pathname.match(/\/games\/([a-z0-9-]+)\/(?:index\.html)?$/)?.[1];if(!slug)return;try{const raw=JSON.parse(localStorage.getItem('obsidian-history-v1'))||[];const history=Array.isArray(raw)?raw.filter(x=>x&&typeof x.slug==='string'&&Number.isFinite(x.count)&&x.count>0):[];const old=history.find(x=>x.slug===slug);localStorage.setItem('obsidian-history-v1',JSON.stringify([{slug,count:(old?.count||0)+1,last:Date.now()},...history.filter(x=>x.slug!==slug)]));}catch{}})();

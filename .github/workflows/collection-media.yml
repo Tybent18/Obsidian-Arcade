@@ -1,16 +1,20 @@
-name: Build collection trailer
+name: Build collection media
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/collection-trailer.yml'
 permissions:
   contents: write
+concurrency:
+  group: collection-media
+  cancel-in-progress: false
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
       - name: Install renderer
         run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
       - name: Render collection
@@ -36,43 +40,73 @@ jobs:
             printf "file '%s/%s.mp4'\n" "$work" "$n" >> "$work/list.txt"
             n=$((n+1))
           }
-          card 'OBSIDIAN ARCADE' 'Six games. Six computational ideas. One arcade.' 8
+          card 'OBSIDIAN ARCADE' 'Original games. Applied computational ideas.' 8
           clip arcade-interface 'THE ARCADE' 'Themes / layouts / navigation' 12
-          clip chainbound 'CHAINBOUND' 'Elemental puzzle RPG' 11
-          clip evolutia 'EVOLUTIA' 'Adaptive creature RPG' 11
-          clip hive-protocol 'HIVE PROTOCOL' 'Autonomous colony simulator' 11
-          clip numeria 'NUMERIA' 'Mathematical combat RPG' 11
-          clip paradox 'PARADOX' 'Gravity puzzle' 11
-          clip spinfinity 'SPINFINITY' 'Spinning-top battle simulator' 11
+          while IFS=$'\t' read -r slug title genre; do
+            clip "$slug" "$title" "$genre" 11
+          done < <(python3 -c 'import json; [print(g["slug"],g["title"].upper(),g["genre"],sep=chr(9)) for g in json.load(open("games.json"))]')
           card 'PLAY. EXPLORE. DISCOVER.' 'tybent18.github.io/Obsidian-Arcade/' 4
-          python3 - "$work/score.wav" <<'PY'
+          duration=$((24+11*$(python3 -c 'import json; print(len(json.load(open("games.json"))))')))
+          python3 - "$work/score.wav" "$duration" <<'PY'
           import math, wave, sys
           from array import array
           rate=24000; beat=60/108; tau=2*math.pi
           chords=[(110,130.813,164.814),(87.307,110,130.813),(65.406,82.407,98),(97.999,123.471,146.832)]
           a=array('h')
-          for i in range(rate*90):
+          for i in range(rate*int(sys.argv[2])):
               t=i/rate; b=t/beat; c=chords[int(b//8)%4]; s=int(b*2); phase=b*2-s; f=c[s%3]*2
               env=min(1,phase*14)*math.exp(-3.5*phase)
               x=.095*env*(math.sin(tau*f*t)+.22*math.sin(tau*f*2*t))+.022*sum(math.sin(tau*k*t) for k in c)+.06*math.exp(-8*(b%1))*math.sin(tau*55*t)
-              a.append(int(32767*x*min(1,t/1.5,max(0,(90-t)/2.5))))
+              a.append(int(32767*x*min(1,t/1.5,max(0,(int(sys.argv[2])-t)/2.5))))
           with wave.open(sys.argv[1],'wb') as w:
               w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(a.tobytes())
           PY
-          ffmpeg -v error -y -f concat -safe 0 -i "$work/list.txt" -i "$work/score.wav" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 128k -t 90 -movflags +faststart demos/arcade-collection.mp4
+          ffmpeg -v error -y -f concat -safe 0 -i "$work/list.txt" -i "$work/score.wav" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 128k -t "$duration" -movflags +faststart demos/arcade-collection.mp4
           ffprobe -v error -show_entries format=duration,size -of json demos/arcade-collection.mp4
           ffmpeg -v error -i demos/arcade-collection.mp4 -f null -
           test "$(stat -c%s demos/arcade-collection.mp4)" -lt 100000000
-      - uses: actions/upload-artifact@v4
-        with:
-          name: arcade-collection
-          path: demos/arcade-collection.mp4
-      - name: Publish generated trailer
-        if: github.ref == 'refs/heads/main'
+      - name: Generate optimized looping previews
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p demos/previews
+          # Preserve the original interface animation already used by the README.
+          test -s demos/previews/arcade-interface.gif
+          while read -r slug; do
+            [[ "$slug" == arcade-interface ]] && continue
+            src="demos/$slug.mp4"
+            out="demos/previews/$slug.gif"
+            test -s "$src"
+            duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$src")
+            if [[ "$slug" == arcade-collection ]]; then
+              # Compress the entire collection timeline into a quick montage.
+              speed=$(awk -v d="$duration" 'BEGIN {print (d>12 ? d/12 : 1)}')
+              timing="setpts=(PTS-STARTPTS)/$speed"
+              start=0
+            else
+              # Skip initial title frames where possible, retaining gameplay.
+              start=$(awk -v d="$duration" 'BEGIN {print (d>15 ? (d-12)*0.25 : 0)}')
+              timing='setpts=PTS-STARTPTS'
+            fi
+            for width in 640 480 360; do
+              ffmpeg -v error -y -ss "$start" -i "$src" -an -filter_complex_threads 1 -filter_complex "[0:v]$timing,fps=8,scale=$width:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle" -t 12 -loop 0 "$out"
+              if [[ $(stat -c%s "$out") -le 3000000 ]]; then break; fi
+            done
+            test "$(stat -c%s "$out")" -le 3000000
+          done < <(python3 -c 'import json; [print(g["slug"]) for g in json.load(open("showcases.json"))]')
+          for gif in demos/previews/*.gif; do
+            ffmpeg -v error -i "$gif" -f null -
+            frames=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 "$gif")
+            test "$frames" -gt 1
+            echo "$gif: $frames frames, $(stat -c%s "$gif") bytes"
+          done
+      - name: Validate generated assets
+        run: node scripts/validate.mjs
+      - name: Publish all generated media together
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add demos/arcade-collection.mp4
+          git add demos/arcade-collection.mp4 demos/previews
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Publish Obsidian Arcade collection trailer'
+          git commit -m 'Regenerate collection trailer and animated previews'
           git push origin HEAD:main
