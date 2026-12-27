@@ -43,7 +43,7 @@ globalThis.ChainboundVisuals=(()=>{
   const el=$('ultimateArt');
   clearTimeout(ultimateTimer);
   el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
-  ultimateTimer=setTimeout(()=>el.classList.remove('show'),1450);
+  ultimateTimer=setTimeout(()=>el.classList.remove('show'),2600);
  }
  return Object.freeze({setup,reset,cast,ultimate});
 })();
