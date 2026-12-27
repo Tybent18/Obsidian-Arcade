@@ -88,7 +88,17 @@ function create(canvas){
   if(!s||!ctx)return;ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,360,360);
   ctx.fillStyle='#0a1321';ctx.fillRect(0,0,360,360);const bg=load('arena',s.arena.art);
   if(ready(bg))ctx.drawImage(bg,0,0,360,360);else{const g=ctx.createRadialGradient(180,180,0,180,180,170);g.addColorStop(0,'#26384c');g.addColorStop(.86,'#172b3c');g.addColorStop(1,s.arena.color);ctx.fillStyle=g;circle(180,180,168);ctx.fill();}
-  if(s.arena.variant){const col=s.arena.color,n=5+s.arena.variant%9;ctx.save();const glow=ctx.createRadialGradient(180,180,25,180,180,180);glow.addColorStop(0,'#0b112115');glow.addColorStop(.68,col+'19');glow.addColorStop(1,col+'8a');ctx.fillStyle=glow;ctx.fillRect(0,0,360,360);ctx.translate(180,180);ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.globalAlpha=.65;for(let i=0;i<n;i++){ctx.rotate(Math.PI*2/n);ctx.beginPath();ctx.arc(0,0,158,-.18,.18);ctx.stroke();ctx.beginPath();ctx.moveTo(147,-11);ctx.lineTo(133,0);ctx.lineTo(147,11);ctx.stroke();if(s.arena.variant%3===0){ctx.beginPath();ctx.arc(140,0,7,0,Math.PI*2);ctx.stroke();}else if(s.arena.variant%3===1){ctx.beginPath();ctx.moveTo(120,-8);ctx.lineTo(111,0);ctx.lineTo(120,8);ctx.lineTo(129,0);ctx.closePath();ctx.stroke();}}ctx.restore();}
+  if(s.arena.variant){const a=s.arena,col=a.color,n=5+a.variant%9;ctx.save();const glow=ctx.createRadialGradient(180,180,25,180,180,180);glow.addColorStop(0,'#0b112110');glow.addColorStop(.65,col+'22');glow.addColorStop(1,col+'8a');ctx.fillStyle=glow;ctx.fillRect(0,0,360,360);ctx.translate(180,180);ctx.strokeStyle=col;ctx.fillStyle=col+'22';ctx.shadowColor=col;ctx.shadowBlur=6;ctx.lineWidth=1.4;ctx.globalAlpha=.7;
+   const stroke=(points,closed=false)=>{ctx.beginPath();for(let i=0;i<points.length;i++)i?ctx.lineTo(...points[i]):ctx.moveTo(...points[i]);if(closed){ctx.closePath();ctx.fill();}ctx.stroke();};
+   for(let i=0;i<n;i++){ctx.save();ctx.rotate(i*Math.PI*2/n);
+    ctx.beginPath();ctx.arc(0,0,158,-.2,.2);ctx.stroke();
+    if(['leaf','petal','thorn'].includes(a.pattern)){ctx.beginPath();ctx.moveTo(132,0);ctx.quadraticCurveTo(144,-22,164,-10);ctx.quadraticCurveTo(158,13,132,0);ctx.fill();ctx.stroke();stroke([[137,0],[157,-7]]);if(a.pattern==='thorn')stroke([[150,-8],[146,-26],[158,-12]]);}
+    else if(['wave','mist','aurora','nebula','dune'].includes(a.pattern)){for(let j=0;j<3;j++){ctx.beginPath();ctx.moveTo(125+j*9,-23);ctx.bezierCurveTo(139+j*9,-9,115+j*9,8,139+j*9,23);ctx.stroke();}}
+    else if(['bolt','lava','fracture','comet'].includes(a.pattern)){stroke([[164,-19],[146,-7],[159,2],[130,18],[140,2],[130,-7]],true);}
+    else if(['crystal','rune','eclipse','moon','sun'].includes(a.pattern)){stroke([[123,0],[144,-19],[164,0],[144,19]],true);ctx.beginPath();ctx.arc(144,0,8,0,Math.PI*2);ctx.stroke();if(a.pattern==='sun')stroke([[117,0],[122,0]]);}
+    else {stroke([[130,-13],[146,-13],[146,-23],[162,-23],[162,13],[143,13],[143,23]],false);ctx.beginPath();ctx.arc(132,-13,3,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(143,23,3,0,Math.PI*2);ctx.stroke();}
+    ctx.restore();
+   }ctx.restore();}
   if(P.darkField(s)){
    // Tint only the arena, not HUD or player input. Reveal luminous corruptive seams and drifting embers.
    ctx.fillStyle='#140820b0';ctx.fillRect(0,0,360,360);

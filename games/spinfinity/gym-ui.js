@@ -19,7 +19,7 @@ function create({getProfile,onReward,onExitMission}){
  const actionLabel={atk:'Strike',mass:'Brace',drain:'Dash',dash:'Dash',guard:'Raise barrier',lock:'Launch',spirit:'Synchronize'};
  const guidance={atk:'Tap crystals or position the cursor and Strike. Every strike costs spin.',mass:'Steer back toward the inner circle and Brace immediately after knockback pulses. Counter the required number before time expires.',drain:'Collect the required energy orbs and survive until time expires. Avoid red friction fields.',dash:'Tap or steer through the numbered gates in order. Use Dash to beat the clock.',guard:'Raise the barrier just before each incoming projectile reaches the top.',lock:'Position the aim anchor. Watch the moving crosshair and launch when it covers the mark.',spirit:'Synchronize when the moving pulse enters the highlighted focus window.'};
  function open(gym,level,mission=null){
-  context={...face(),gym,level,mission};reset();$('gymOverview').hidden=true;$('gymSession').hidden=false;board.focus({preventScroll:true});
+  context={...face(),gym,level,mission};reset();$('gymOverview').hidden=true;$('gymSession').hidden=false;document.body.dataset.gymSession='true';window.scrollTo({top:0,behavior:'auto'});board.focus({preventScroll:true});
  }
  function reset(){
   if(!context)return;session=G.create(context.gym,context.level,(context.mission?.stage||context.level*71)+Math.imul(++attempt,619));pointer=null;
@@ -28,7 +28,7 @@ function create({getProfile,onReward,onExitMission}){
   text('gymAction',actionLabel[context.gym]);$('gymDirection').hidden=!['atk','mass','drain','dash','lock'].includes(context.gym);$('gymResult').hidden=true;$('gymRetry').hidden=true;$('gymStart').hidden=false;$('gymAction').hidden=true;hud();draw();
  }
  function show(){leave();overview();}
- function leave(){session=null;context=null;pointer=null;$('gymSession').hidden=true;$('gymOverview').hidden=false;}
+ function leave(){delete document.body.dataset.gymSession;session=null;context=null;pointer=null;$('gymSession').hidden=true;$('gymOverview').hidden=false;}
  function startMission(stage){const p=getProfile(),m=C.missionFor(stage);if(m&&C.missionUnlocked(p,stage))open(m.gym,m.level,m);}
  function hud(){if(!session)return;const s=session,d=s.d;
   text('gymScore',s.score+' / '+d.goal);text('gymTime',Math.max(0,d.time-s.elapsed).toFixed(1)+'s');text('gymSpinLabel',['mass','guard'].includes(d.gym)?'Integrity':'Spin');text('gymSpin',Math.max(0,Math.ceil(['mass','guard'].includes(d.gym)?s.integrity:s.spin))+'%');text('gymFeedback',s.feedback);$('gymAction').disabled=s.status!=='active'||s.cooldown>0;
