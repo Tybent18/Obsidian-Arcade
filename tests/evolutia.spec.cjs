@@ -1,0 +1,51 @@
+const {test,expect}=require('@playwright/test');
+const R=require('../games/evolutia/rules.js'),url='/games/evolutia/index.html';
+async function tap(page,locator,touch){
+ await expect(locator).toBeVisible();await expect(locator).toBeEnabled();
+ const point=()=>locator.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,hit=document.elementFromPoint(x,y);return x>=0&&y>=0&&x<innerWidth&&y<innerHeight&&(hit===el||el.contains(hit))?{x,y}:null;});
+ if(!await point())await locator.evaluate(el=>el.scrollIntoView({block:'center',inline:'center',behavior:'instant'}));
+ let p;await expect.poll(async()=>Boolean(p=await point())).toBe(true);
+ if(touch)await page.touchscreen.tap(p.x,p.y);else await page.mouse.click(p.x,p.y);
+}
+async function play(page,s,a,touch){
+ const c=R.challenge(s,a);await tap(page,page.locator('[data-activity="'+a+'"]'),touch);
+ await expect(page.locator('#challenge')).toBeVisible();
+ const answers=[];
+ for(let i=0;i<3;i++){
+  const r=c.rounds[i];
+  if(c.kind==='memory'){await expect(page.locator('#memorySequence')).toBeVisible();await tap(page,page.locator('#memoryReady'),touch);for(const value of r.sequence)await tap(page,page.locator('[data-symbol="'+value+'"]'),touch);answers.push(r.sequence);}
+  else{await tap(page,page.locator('[data-answer="'+r.answer+'"]'),touch);answers.push(r.answer);}
+  await expect(page.locator('#challengeFeedback')).toContainText('successfully');await tap(page,page.locator('#nextRound'),touch);
+ }
+ R.complete(s,c,answers);await expect(page.locator('#challenge')).toBeHidden();await expect(page.locator('#status')).toContainText('Activity complete');
+}
+test('Evolutia noncombat foraging changes traits and form, with persistence and artwork',async({page},info)=>{
+ test.setTimeout(60000);const touch=Boolean(info.project.use.hasTouch),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(url);
+ await expect(page.locator('#formName')).toHaveText('Sprout');await expect.poll(()=>page.locator('#creatureArt').evaluate(i=>i.complete&&i.naturalWidth>0)).toBe(true);
+ await expect(page.getByRole('button',{name:/strike|challenge wild|hunt/i})).toHaveCount(0);
+ await tap(page,page.locator('#exploreTab'),touch);await expect(page.locator('#habitatList button')).toHaveCount(8);await expect(page.locator('[data-habitat="sky"]')).toBeDisabled();
+ const s=R.fresh();for(let i=0;i<3;i++)await play(page,s,'forage',touch);
+ await expect(page.locator('#formName')).toHaveText('Bloomcoat');await expect(page.locator('#creatureArt')).toHaveAttribute('src','visuals/creature-botanical.webp');
+ await expect(page.locator('[data-activity="garden"]')).toBeEnabled();
+ await page.reload();await expect(page.locator('#formName')).toHaveText('Bloomcoat');await expect(page.locator('#imprintCount')).toHaveText('9 / 24');expect(errors).toEqual([]);
+});
+test('Evolutia terrain and memory challenges open habitats, and sanctuary building works',async({page},info)=>{
+ test.setTimeout(60000);const touch=Boolean(info.project.use.hasTouch);await page.goto(url);await tap(page,page.locator('#exploreTab'),touch);
+ const s=R.fresh();await tap(page,page.locator('[data-habitat="forest"]'),touch);R.travel(s,'forest');
+ await play(page,s,'climb',touch);await play(page,s,'climb',touch);await expect(page.locator('[data-habitat="dunes"]')).toBeEnabled();
+ await play(page,s,'echo',touch);await tap(page,page.locator('#sanctuaryTab'),touch);await tap(page,page.locator('#build'),touch);await expect(page.locator('#shelterStatus')).toContainText('Level 1/3');
+ await tap(page,page.locator('#genomeTab'),touch);await expect(page.locator('.trait-card')).toHaveCount(7);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
+test('Evolutia timing starts, records a real attempt and tour does not persist',async({page},info)=>{
+ const touch=Boolean(info.project.use.hasTouch);await page.goto(url+'?tour=1');await tap(page,page.locator('#exploreTab'),touch);
+ await tap(page,page.locator('[data-activity="wind"]'),touch);
+ for(let i=0;i<3;i++){await expect(page.locator('#windMarker')).toBeVisible();await tap(page,page.locator('#catchWind'),touch);await tap(page,page.locator('#nextRound'),touch);}
+ await expect(page.locator('#challenge')).toBeHidden();await expect(page.locator('#status')).not.toBeEmpty();expect(await page.evaluate(()=>localStorage.getItem('evolutia-life-v2'))).toBeNull();
+});
+test('Evolutia mature companion welcomes a new generation and keeps the family tree',async({page},info)=>{
+ const touch=Boolean(info.project.use.hasTouch),s=R.fresh('lineage','Aster');s.traits.aquatic=12;s.traits.aerial=12;s.shelter=1;s.discoveries=['meadow','forest','coast'];R.evolve(s);
+ await page.addInitScript(({key,data})=>localStorage.setItem(key,JSON.stringify(data)),{key:R.SAVE_KEY,data:s});
+ await page.goto(url);await expect(page.locator('#formName')).toContainText('Chimera');await expect(page.locator('#creatureArt')).toHaveAttribute('src','visuals/creature-adult-hybrid.webp');await expect.poll(()=>page.locator('#creatureArt').evaluate(i=>i.complete&&i.naturalWidth>0)).toBe(true);await tap(page,page.locator('#lineageTab'),touch);await expect(page.locator('#offspring')).toBeEnabled();
+ page.once('dialog',d=>d.accept('Iris'));await tap(page,page.locator('#offspring'),touch);
+ await expect(page.locator('#generationNumber')).toHaveText('Generation 2');await expect(page.locator('#creatureName')).toHaveText('Iris');await expect(page.locator('#formName')).toHaveText('Sprout');await expect(page.locator('#ancestors')).toContainText('Aster');await expect(page.locator('#imprintCount')).toHaveText('0 / 8');
+});

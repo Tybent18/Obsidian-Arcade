@@ -55,10 +55,38 @@ test('Chainbound difficulty curve, telegraphs and optional reward rules',()=>{
  }
  assert.ok(hard<easy,'advanced boards should reduce automatic neighboring matches');
 });
-test('Evolutia evolution thresholds, dominant branch and hybrid',()=>run('evolutia',"$('training').addEventListener",`
- render=()=>{};say=()=>{};fresh();gain('power',7);evolve();assert.equal(s.tier,0);gain('power');evolve();assert.equal(s.tier,1);assert.equal(s.form,'power');gain('power',16);evolve();assert.equal(s.tier,2);assert.equal(s.form,'power');
- fresh();gain('power',8);evolve();gain('power',4);gain('guard',12);evolve();assert.equal(s.form,'hybrid');assert.equal(s.tier,2);
-`));
+const EV=require('../games/evolutia/rules.js');
+function perfect(c){return c.rounds.map(r=>c.kind==='memory'?r.sequence:c.kind==='timing'?r.center:r.answer);}
+function playLife(s,a){const c=EV.challenge(s,a);assert.ok(c,'available '+a);const result=EV.complete(s,c,perfect(c));assert.equal(result.success,true);assert.equal(result.hits,3);return result;}
+test('Evolutia: seven adaptation families, 8/24 thresholds, hybrid, and inherited traits do not count as imprints',()=>{
+ const s=EV.fresh();assert.equal(EV.traitKeys.length,7);assert.equal(EV.total(s),0);
+ s.traits.aquatic=7;EV.evolve(s);assert.equal(s.tier,0);s.traits.aquatic++;EV.evolve(s);assert.equal(s.tier,1);assert.equal(EV.formName(s),'Tidefin');
+ s.traits.aquatic=12;s.traits.aerial=12;EV.evolve(s);assert.equal(s.tier,2);assert.equal(EV.artKey(s),'hybrid');assert.match(EV.formName(s),/Chimera/);
+ const h=EV.fresh();h.inherited.aerial=8;EV.evolve(h);assert.equal(h.tier,0);assert.equal(EV.total(h),0);assert.ok(EV.unlocked(h,'sky'));
+ for(const k of EV.traitKeys){const q=EV.fresh();q.traits[k]=24;EV.evolve(q);assert.equal(q.tier,2);assert.equal(EV.artKey(q),k);assert.equal(EV.portraitKey(q),'adult-'+k);assert.equal(EV.formName(q),EV.traits[k].adult);}
+});
+test('Evolutia: deterministic playable challenges, outcomes and no duplicate rewards',()=>{
+ const s=EV.fresh('test-seed');const c=EV.challenge(s,'forage');assert.deepEqual(c,EV.challenge(s,'forage'));assert.equal(c.rounds.length,3);
+ const original=s.food;assert.equal(EV.complete(s,c,perfect(c)).imprints,3);assert.equal(s.traits.botanical,3);assert.ok(s.food>original);assert.ok(s.discoveries.includes('meadow'));assert.equal(EV.complete(s,c,perfect(c)),null);
+ const c2=EV.challenge(s,'forage');assert.notEqual(c.id,c2.id);const failed=c2.rounds.map(r=>(r.answer+1)%3),n=EV.total(s);assert.equal(EV.complete(s,c2,failed).success,false);assert.equal(EV.total(s),n);assert.ok(s.vitality<100);
+ for(const h of ['forest','coast']){assert.ok(EV.travel(s,h));const a=h==='forest'?'echo':'swim';const x=EV.challenge(s,a);assert.equal(x.kind,h==='forest'?'memory':'route');for(let i=0;i<3;i++)assert.ok(EV.correct(x,i,perfect(x)[i]));}
+ EV.travel(s,'meadow');const wind=EV.challenge(s,'wind');assert.equal(wind.kind,'timing');assert.ok(EV.correct(wind,0,wind.rounds[0].center));assert.ok(!EV.correct(wind,0,0));
+});
+test('Evolutia: activity and habitat gates, needs, personality, day cycle and persistent shelter',()=>{
+ const s=EV.fresh('world');assert.equal(EV.unlocked(s,'sky'),false);assert.equal(EV.travel(s,'dunes'),false);assert.equal(EV.available(s,'garden'),false);
+ playLife(s,'forage');playLife(s,'forage');assert.ok(EV.available(s,'garden'));assert.equal(EV.dominantPersonality(s),'cautious');assert.equal(EV.preferred(s),'forage');
+ EV.travel(s,'forest');playLife(s,'climb');playLife(s,'climb');assert.ok(EV.unlocked(s,'dunes'));assert.ok(EV.unlocked(s,'mountain'));assert.equal(s.day,2);assert.ok(s.materials>=3);
+ assert.ok(EV.care(s,'build'));assert.equal(s.shelter,1);const before=s.stamina;EV.care(s,'rest');assert.ok(s.stamina>before);s.nourishment=0;assert.equal(EV.challenge(s,'climb'),null);assert.ok(EV.care(s,'feed'));assert.ok(s.nourishment>0);
+ s.traits.sensory=4;s.traits.aerial=8;s.traits.cognition=4;assert.ok(EV.unlocked(s,'cavern'));assert.ok(EV.unlocked(s,'sky'));assert.ok(EV.unlocked(s,'ruins'));assert.equal(Object.keys(EV.habitats).length,8);
+});
+test('Evolutia: a complete non-combat life cycle and bounded inheritance',()=>{
+ const s=EV.fresh('family','Aster');assert.equal(EV.canInherit(s),false);
+ function task(h,a){EV.travel(s,h);if(s.stamina<30)EV.care(s,'rest');if(s.nourishment<25)EV.care(s,'feed');playLife(s,a);}
+ for(let i=0;i<3;i++)task('meadow','forage');for(let i=0;i<3;i++)task('forest','climb');for(let i=0;i<2;i++)task('coast','swim');
+ assert.equal(EV.total(s),24);assert.equal(s.tier,2);assert.equal(s.discoveries.length,3);assert.ok(EV.care(s,'build'));assert.ok(EV.canInherit(s));
+ const child=EV.offspring(s,'Iris');assert.equal(child.name,'Iris');assert.equal(child.generation,2);assert.equal(child.tier,0);assert.equal(EV.total(child),0);assert.equal(child.lineage[0].name,'Aster');assert.ok(child.codex.includes(EV.formName(s)));assert.equal(child.shelter,1);assert.ok(Object.values(child.inherited).some(n=>n>0));assert.equal(EV.offspring(child,'No'),null);
+ const copy=EV.sanitize(JSON.parse(JSON.stringify(child)));assert.deepEqual(copy,child);assert.equal(EV.sanitize({version:1}).tier,0);
+});
 test('Hive Protocol resource transfer, role preference, trail decay and victory',()=>run('hive-protocol',' document.querySelectorAll("[data-mode]").forEach(b=>b.onclick',`
  renderUI=()=>{};reset();const c=colonies[0],a=agents.find(a=>a.c===c&&a.role==='worker');a.x=c.x;a.y=c.y;a.carry=5;const stock=c.stock;worker(a,.05);assert.equal(c.stock,stock+5);assert.equal(a.carry,0);c.mode='scout';assert.equal(roleToBirth(c),'scout');
  c.trail[0]=10;update(.05);assert.ok(c.trail[0]<10&&c.trail[0]>0);assert.ok(colonies.every(c=>c.stock>=0));colonies[1].hp=-1;update(.05);assert.match(result,/VICTORY/);
@@ -317,4 +345,23 @@ test('Every gym drill is playable through the actual deterministic controls; idl
 test('Sky Descent aims at an off-center selected point; outside targets are clamped to the playable ring',()=>{
  const l=SpinC.freshLoadout('attack');l.burst='dive';const s=SpinP.make({player:SpinC.build('attack',l),mode:'training'});SpinP.start(s);
  const target=SpinP.aimTarget(s,271,112);assert.deepEqual(target,{x:271,y:112});assert.ok(SpinP.ability(s,'burst',target));assert.equal(s.p.leapToX,271);assert.equal(s.p.leapToY,112);assert.ok(SpinP.validTarget(s,SpinP.aimTarget(s,450,-190)));
+});
+
+
+test('Evolutia: seeded activities yield valid, solvable rounds in every habitat at every mastery level',()=>{
+ let checked=0;for(let seed=0;seed<40;seed++)for(const [h,habitat] of Object.entries(EV.habitats))for(const a of habitat.activities){
+  const s=EV.fresh('validation-'+seed);for(const k of EV.traitKeys)s.inherited[k]=12;
+  assert.ok(EV.travel(s,h));s.mastery[h+':'+a]=seed%4;
+  const c=EV.challenge(s,a);assert.ok(c);assert.equal(c.rounds.length,3);
+  if(c.kind==='choice')assert.equal(new Set(c.rounds.map(r=>r.prompt)).size,3);
+  for(const [i,r] of c.rounds.entries()){
+   assert.ok(EV.correct(c,i,perfect(c)[i]));
+   if(c.kind==='choice'||c.kind==='route'){assert.ok(r.answer>=0&&r.answer<3);assert.equal(r.options.length,3);}
+   if(c.kind==='timing'){assert.ok(r.center-r.width/2>=0&&r.center+r.width/2<=1);}
+   if(c.kind==='memory')assert.ok(r.sequence.every(x=>x>=0&&x<EV.symbols.length));
+  }
+  assert.equal(EV.complete(s,c,perfect(c)).hits,3);checked++;
+ }
+ assert.ok(checked>=1000);
+ const h=EV.fresh();h.traits.botanical=12;h.traits.aerial=12;EV.evolve(h);assert.equal(EV.portraitKey(h),'adult-grovewing');
 });

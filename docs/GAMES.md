@@ -14,13 +14,13 @@ Battle twelve original beasts and regional guardians across six illustrated real
 
 ### Evolutia
 
-**Adaptive creature RPG · V0.1**
+**Creature life simulation · V0.2 — Living Ecosystem**
 
-Train, explore and battle to evolve a creature through behavioral imprints.
+A non-combat fantasy life simulator. Raise a companion whose personality and adaptations develop through experience. Explore eight illustrated habitats and care for the creature at Whisperleaf Sanctuary. The existing recorded demo depicts the V0.1 prototype.
 
-**How to play:** Train traits, explore habitats, manage vitality and stamina, and challenge wild creatures. Evolution occurs at 8 and 24 imprints.
+**How to play:** In Sanctuary, feed, rest, play and build shelter. In Explore, choose a habitat and complete three rounds of foraging, route navigation, memory, social behavior, pattern recognition or timed winds. Two correct rounds earn 2 imprints; a perfect activity earns 3. Failed activities consume resources and may reduce vitality but never require fighting. A creature can earn seven trait types; at 8 and 24 earned imprints it metamorphoses. A balanced mature pair can yield a hybrid. Certain traits open new locations or advanced activities; climate, energy and experience affect challenge costs and difficulty. A mature creature with three studied habitats and a shelter can begin another generation, retaining a family tree, limited inherited adaptations and the species catalogue. The Journal tracks the creature’s discoveries.
 
-**Engineering focus:** Deterministic trait accumulation, branching and hybrid evolution, dynamic SVG art.
+**Engineering focus:** Pure seeded simulation rules, deterministic activity generation and validated outcomes, four playable challenge formats, day/night and seasonal weather, personality preferences, adaptive habitat gates, 27 original painted WebP illustrations, accessible controls, versioned local persistence and tour isolation. V0.2 is a first playable non-combat foundation: adapted and mature forms have distinct portraits; most mature hybrid combinations share a general hybrid portrait, with a custom botanical–aerial Grovewing variant; movement is challenge-based, not a continuous free-roaming world, and inheritance is a stylized fantasy system.
 
 [Play](https://tybent18.github.io/Obsidian-Arcade/games/evolutia/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=evolutia) · [HTML](../games/evolutia/index.html) · [CSS](../games/evolutia/style.css) · [JavaScript](../games/evolutia/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/Wsooo2d97mX5/) · [Back to game index](../README.md#game-index)
 
@@ -71,5 +71,6 @@ Seven original chassis and pilots, 24 themed stadiums (four original painted bac
 **Engineering focus:** fixed-step collision impulses, modular stat composition, arena-specific traction and pull, original WebP combat sprites, animated spirit attacks, paired live-stat HUD, real rival abilities, separate battle and workshop screens, local save validation and an earned-credit shop. The existing video demo depicts the earlier V0.1 prototype. See [Spinfinity design notes](SPINFINITY.md) for the mechanical research and implementation decisions.
 
 [Play](https://tybent18.github.io/Obsidian-Arcade/games/spinfinity/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=spinfinity) · [HTML](../games/spinfinity/index.html) · [CSS](../games/spinfinity/style.css) · [JavaScript](../games/spinfinity/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/Wsk4FGwXqThV/) · [Back to game index](../README.md#game-index)
+
 
 
