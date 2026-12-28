@@ -2,13 +2,13 @@
 
 ### Chainbound
 
-**Elemental puzzle RPG · V0.1**
+**Elemental puzzle RPG · V0.3 — Elemental Awakening**
 
-Connect matching elements to cast attacks, shields, healing and ultimates.
+Battle twelve original beasts and regional guardians across six illustrated realms, with 72 combat stages, Infinite Tower, Daily Chain and Puzzle Laboratory. The existing recorded demo depicts the V0.1 prototype.
 
-**How to play:** Drag adjacent matching tiles, including diagonals; or use tap mode and Cast Chain. Choose a hero before playing.
+**How to play:** Drag adjacent matching tiles, including diagonals; or use tap mode and Cast Chain. Choose a hero before playing. The battle dock stays visible on mobile and sits beside the board on larger screens. After victory or defeat, viewport-anchored result controls let you continue or retry without scrolling or waiting for visual effects. All encounters require defeating the enemy. Optional side missions award one tactical bonus, never a free victory. Shields, heals, charged ultimates, guard turns and telegraphed heavy/siphon attacks reward strategic play. Enemy and hero stats grow with the floor, and later boards reduce automatic clusters while preserving an opening attack and defensive move.
 
-**Engineering focus:** Grid adjacency, combo multipliers, gravity refill, guaranteed available moves, character abilities.
+**Engineering focus:** Versioned seeded generation, deterministic refill, scalable combat and mission rules, 27 original WebP visual assets, event-driven combat effects, accessible controls and responsive layout. V2 campaign progress uses a new local save without deleting the V1 record; older shared seeds use the new version of the rules. A deterministic strategy test cleared all 72 floors with all three heroes; real-player playtesting is still needed to tune difficulty.
 
 [Play](https://tybent18.github.io/Obsidian-Arcade/games/chainbound/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=chainbound) · [HTML](../games/chainbound/index.html) · [CSS](../games/chainbound/style.css) · [JavaScript](../games/chainbound/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/WYKF2q0cPd9c/) · [Back to game index](../README.md#game-index)
 

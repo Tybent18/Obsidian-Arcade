@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 jobs:
-  validate:
+  mechanics:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -18,11 +18,44 @@ jobs:
       - run: npm ci
       - run: npm run validate
       - run: npm test
-      - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:browser
+  browser:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: chromium
+            browser: chromium
+          - project: firefox
+            browser: firefox
+          - project: webkit
+            browser: webkit
+          - project: mobile-chromium
+            browser: chromium
+          - project: mobile-webkit
+            browser: webkit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:browser -- --project=${{ matrix.project }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-failures
+          name: playwright-failures-${{ matrix.project }}
           path: test-results/
           if-no-files-found: ignore
+  validate:
+    runs-on: ubuntu-24.04
+    needs: [mechanics, browser]
+    if: always()
+    steps:
+      - name: Require every validation job to pass
+        env:
+          MECHANICS: ${{ needs.mechanics.result }}
+          BROWSER: ${{ needs.browser.result }}
+        run: test "$MECHANICS" = success && test "$BROWSER" = success

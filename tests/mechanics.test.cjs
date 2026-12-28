@@ -10,15 +10,51 @@ function run(game,marker,body){
  const end=game==='evolutia'?'} init();})();':'} init();';
  vm.runInNewContext(src.slice(0,i)+body+'\n'+end,context,{timeout:5000,filename:game});
 }
-test('Chainbound adjacency, valid chains, combos, refill and available moves',()=>run('chainbound',"$('ultimate').addEventListener",`
- renderBoard=()=>{};renderStats=()=>{};startGame();
- assert.equal(adjacent(4,5),false);assert.equal(adjacent(0,6),true);
- assert.equal(multiplier(3),1);assert.equal(multiplier(4),1.5);assert.equal(multiplier(6),2);
- board=Array(25).fill(0);board[1]=1;selectTile(0);selectTile(1);assert.equal(chain.length,1);
- selectTile(6);assert.equal(chain.length,2);selectTile(0);assert.equal(chain.length,1);
- board=Array.from({length:25},(_,i)=>i%5);chain=[0,5];refillBoard();assert.equal(board.length,25);assert.ok(board.every(x=>Number.isInteger(x)&&x>=0&&x<5));assert.equal(board[20],0);
- for(let n=0;n<100;n++){newBoard();assert.ok(board.some((x,a)=>board.some((y,b)=>x===y&&adjacent(a,b))));}
-`));
+const CB=require('../games/chainbound/rules.js');
+test('Chainbound adjacency, valid chains, combos, refill and available moves',()=>{
+ assert.equal(CB.adjacent(4,5,5),false);assert.equal(CB.adjacent(0,6,5),true);
+ assert.equal(CB.multiplier(3),1);assert.equal(CB.multiplier(4),1.5);assert.equal(CB.multiplier(6),2);
+ const b=Array(25).fill(0);b[1]=1;assert.equal(CB.validChain(b,[0,1],5),false);assert.equal(CB.validChain(b,[0,6],5),true);assert.equal(CB.validChain(b,[0,6,0],5),false);
+ const next=CB.refill(Array.from({length:25},(_,i)=>i%5),[0,5],5,CB.rng('test'));assert.equal(next.length,25);assert.equal(next[20],0);assert.ok(CB.findMove(next,5));
+});
+test('Chainbound v2: 72 combat stages and 1200 deterministic seeded encounters',()=>{
+ const sizes=new Set(),missions=new Set();let last=0;
+ for(let floor=1;floor<=72;floor++){
+  const c=CB.config('campaign','awakening',floor);assert.equal(c.region,Math.floor((floor-1)/12));assert.equal(c.boss,floor%12===0);
+  assert.equal(c.objective,c.boss?'boss':'combat');assert.equal(c.moveLimit,null);assert.ok(c.enemyMax>0&&c.heroMax>0);
+  const regular=CB.config('campaign','awakening',Math.max(1,floor-1));if(!c.boss&&floor%12!==1)assert.ok(c.enemyMax>=regular.enemyMax);
+  sizes.add(c.size);missions.add(c.mission.kind);
+ }
+ assert.equal(missions.size,4);assert.equal(sizes.size,3);
+ for(const mode of ['campaign','endless','daily','laboratory'])for(let i=1;i<=300;i++){
+  const c=CB.config(mode,'seed-'+i,i),a=CB.generate(c),b=CB.generate(c);assert.deepEqual(a.board,b.board);assert.equal(a.board.length,c.size*c.size);
+  assert.ok(a.board.every(x=>Number.isInteger(x)&&x>=0&&x<5));assert.ok(CB.findMove(a.board,c.size));
+  for(const type of [0,1])assert.ok(a.board.some((v,j)=>v===type&&a.board.some((w,k)=>w===type&&CB.adjacent(j,k,c.size))));
+  const move=CB.findMove(a.board,c.size);
+  assert.deepEqual(CB.refill(a.board,move,c.size,a.random,c.pressure),CB.refill(b.board,move,c.size,b.random,c.pressure));
+ }
+ const extreme=CB.config('endless','seed',Number.MAX_SAFE_INTEGER);assert.equal(extreme.floor,Number.MAX_SAFE_INTEGER);assert.ok(Number.isFinite(extreme.enemyMax)&&extreme.enemyMax>0);
+});
+test('Chainbound difficulty curve, telegraphs and optional reward rules',()=>{
+ const early=CB.config('campaign','awakening',1),last=CB.config('campaign','awakening',72);
+ assert.ok(last.enemyMax>=early.enemyMax*8);assert.ok(last.attack>=early.attack*3);assert.ok(last.heroMax>early.heroMax);
+ for(const hero of ['vanguard','mystic','architect']){
+  assert.ok(CB.chainEffect(early,hero,0,5).amount<early.enemyMax);
+  assert.ok(CB.ultimateEffect(last,hero).damage<last.enemyMax/4);
+ }
+ assert.equal(CB.intent(last,2,last.enemyMax).kind,'guard');assert.equal(CB.intent(last,2,last.enemyMax).guard,.40);
+ assert.ok(CB.intent(last,3,last.enemyMax).damage>CB.intent(last,0,last.enemyMax).damage);
+ assert.ok(CB.intent(last,0,last.enemyMax/2).damage>CB.intent(last,0,last.enemyMax).damage);
+ assert.ok(CB.intent(last,4,last.enemyMax).drain>0);
+ const m={kind:'variety',target:3};let s={mask:0,progress:0};for(const type of [0,0,1,2])s=CB.advanceMission(m,s,type,2);assert.equal(s.progress,3);
+ assert.equal(CB.advanceMission({kind:'combo',target:5},{mask:0,progress:0},1,6).progress,5);
+ assert.equal(CB.advanceMission({kind:'collect',element:3,target:5},{mask:0,progress:0},1,5).progress,0);
+ let easy=0,hard=0;for(let i=0;i<100;i++){
+  const c=CB.config('laboratory','pressure-'+i,72),count=b=>b.reduce((sum,v,k)=>sum+b.filter((w,j)=>j>k&&v===w&&CB.adjacent(k,j,c.size)).length,0);
+  easy+=count(CB.generate({...c,pressure:0}).board);hard+=count(CB.generate(c).board);
+ }
+ assert.ok(hard<easy,'advanced boards should reduce automatic neighboring matches');
+});
 test('Evolutia evolution thresholds, dominant branch and hybrid',()=>run('evolutia',"$('training').addEventListener",`
  render=()=>{};say=()=>{};fresh();gain('power',7);evolve();assert.equal(s.tier,0);gain('power');evolve();assert.equal(s.tier,1);assert.equal(s.form,'power');gain('power',16);evolve();assert.equal(s.tier,2);assert.equal(s.form,'power');
  fresh();gain('power',8);evolve();gain('power',4);gain('guard',12);evolve();assert.equal(s.form,'hybrid');assert.equal(s.tier,2);
