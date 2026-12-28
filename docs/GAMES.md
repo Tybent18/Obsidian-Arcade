@@ -62,12 +62,14 @@ Shift gravity, collect shards, traverse portals and escape nine realities.
 
 ### Spinfinity
 
-**Spinning-top battle simulator · V0.1**
+**Spinning-top battle simulator · V0.9 — World Circuit**
 
-Battle spinning tops using directional dashes, collision physics and charged abilities.
+Seven original chassis and pilots, 24 themed stadiums (four original painted backgrounds), Rival Duel, Exhibition, Training and seven Practice Gyms. Build a top with a collectible faceplate, contact ring, weight disc, height coupler, drive tip and optional function mount. Five physical components including the chassis are separate from fantasy move families. Earn workshop credits and stat points by winning Rival Duels; all starters are free, and no purchases use real money.
 
-**How to play:** Choose a top, launch or swipe to launch; swipe again to dash. Activate a charged special. Win by ring-out or spin finish.
+**How to play:** Swipe, use arrow keys, or tap the directional buttons to launch and dash. Spin determines endurance; lock integrity determines burst resistance. Win by spin finish, burst finish, ring out, or leading at the time limit. Burst Moves are the easiest and weakest; Dark Moves are stronger and restricted to Dark-class tops once per bout; Raw Moves cost full charge and are strongest. All three ordinarily cost stamina; Spin Recovery instead spends charge to return part of incoming damage for a limited time. Tap, drag or use arrows to aim Sky Descent inside the stadium, then confirm; strong outward momentum produces ring-outs. Equipped function modules unlock immediate, stamina-funded active actions with separate cooldowns. Training is a passive sparring mode with accelerated charge and no credit or point rewards. Non-Dark Blader Spirit awakens the strongest stat automatically for eight seconds. Dark wheels reverse spin direction, absorb incoming attacks and activate a separate Dark meter with a sinister arena effect. The fusion wheel sets the name prefix and archetype; the faceplate sets the main name. Seven shop tabs offer component customization. Journey advances one tile per Rival Duel win, with a gatekeeper every five to nine battles and 24 regions across five circuits (166 battles per expedition). Gatekeepers unlock optional bonus trials for credits and tuning points. Ten skill drills in each of seven gyms give permanent once-per-faceplate stat mastery beyond tuning caps. After victory, continue directly to the next battle or return to Journey; cleared battles from any expedition can be replayed without duplicate rewards.
 
-**Engineering focus:** Vector movement, inverse-mass collision impulses, exponential friction, stamina and Canvas particles.
+**Engineering focus:** fixed-step collision impulses, modular stat composition, arena-specific traction and pull, original WebP combat sprites, animated spirit attacks, paired live-stat HUD, real rival abilities, separate battle and workshop screens, local save validation and an earned-credit shop. The existing video demo depicts the earlier V0.1 prototype. See [Spinfinity design notes](SPINFINITY.md) for the mechanical research and implementation decisions.
 
 [Play](https://tybent18.github.io/Obsidian-Arcade/games/spinfinity/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=spinfinity) · [HTML](../games/spinfinity/index.html) · [CSS](../games/spinfinity/style.css) · [JavaScript](../games/spinfinity/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/Wsk4FGwXqThV/) · [Back to game index](../README.md#game-index)
+
+
