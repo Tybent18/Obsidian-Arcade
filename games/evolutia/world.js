@@ -5,19 +5,19 @@ function create(api){
  const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const sprite=k=>'visuals/sprite-'+k+'.webp',prop=k=>'visuals/prop-'+k+'.webp',field=k=>'visuals/field-'+k+'.webp';
  const spotArt={berries:'berries',spring:'spring',seedling:'garden',branches:'branches'},spotText={berries:'Food · harvesting affects vegetation',spring:'Water · clean the source',seedling:'Restoration · plant more life',branches:'Materials · gather fallen branches'};
- let s=null,active=false,habitat='',objects=new Map(),selected=null,near=false,raf=0,last=0,keys=new Set(),player={x:.50,y:.83,tx:.50,ty:.83},storedPositions={},selectedFurnishing=null;
+ let s=null,active=false,habitat='',objects=new Map(),selected=null,near=false,raf=0,last=0,keys=new Set(),player={x:.50,y:.72,tx:.50,ty:.72},storedPositions={},selectedFurnishing=null;
  const stage=$('worldStage'),panel=$('worldPanel'),playerEl=$('worldPlayer'),objectList=$('worldObjects');
  const imageTag=(src,alt='')=>'<img src="'+src+'" alt="'+esc(alt)+'">';
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),bound=(v,min,max)=>Math.max(min,Math.min(max,v));
  const place=(el,p)=>{el.style.left=(p.x*100).toFixed(3)+'%';el.style.top=(p.y*100).toFixed(3)+'%';el.style.zIndex=String(Math.round(p.y*90)+2);};
  function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;keys.clear();playerEl.classList.remove('walking');}
- function move(p,tx,ty,dt,speed,stopAt=0){const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);if(d<=stopAt+.001)return false;const step=Math.min(d-stopAt,dt*speed);p.x=bound(p.x+dx/d*step,.09,.91);p.y=bound(p.y+dy/d*step,.17,.91);if(Math.abs(dx)>.008)p.el?.setAttribute('data-direction',dx<0?'left':'right');return step>0;}
+ function move(p,tx,ty,dt,speed,stopAt=0){const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);if(d<=stopAt+.001)return false;const step=Math.min(d-stopAt,dt*speed);p.x=bound(p.x+dx/d*step,.15,.85);p.y=bound(p.y+dy/d*step,.23,.81);if(Math.abs(dx)>.008)p.el?.setAttribute('data-direction',dx<0?'left':'right');return step>0;}
  function begin(){if(!raf){last=0;raf=requestAnimationFrame(frame);}}
  function choose(id){if(!objects.has(id))return;selected=id;near=false;const o=objects.get(id);player.tx=o.x;player.ty=o.y;keys.clear();$('worldDestination').hidden=true;renderDetail();markSelected();setNear(distance(player,o)<.125);}
  function clear(){selected=null;near=false;markSelected();renderDetail();}
- function markSelected(){for(const [id,o] of objects)o.el.classList.toggle('selected',id===selected);for(const b of $('worldTargets').querySelectorAll('button')){b.classList.toggle('selected',b.dataset.target===selected);b.setAttribute('aria-pressed',String(b.dataset.target===selected));}}
+ function markSelected(){for(const [id,o] of objects){o.el.classList.toggle('selected',id===selected);o.el.setAttribute('aria-pressed',String(id===selected));}for(const b of $('worldTargets').querySelectorAll('button')){b.classList.toggle('selected',b.dataset.target===selected);b.setAttribute('aria-pressed',String(b.dataset.target===selected));}}
  function setNear(value){if(near===value&&$('worldProximity')?.dataset.ready===String(value))return;near=value;const d=$('worldProximity');if(d){d.dataset.ready=String(value);d.className=value?'near':'far';d.textContent=value?'Within reach · choose an interaction':'Approaching…';}for(const b of $('worldActions').querySelectorAll('button'))b.disabled=!value||b.dataset.blocked==='true';}
- function target(pos){clear();player.tx=bound(pos.x,.09,.91);player.ty=bound(pos.y,.17,.91);const marker=$('worldDestination');marker.style.left=player.tx*100+'%';marker.style.top=player.ty*100+'%';marker.hidden=false;}
+ function target(pos){clear();player.tx=bound(pos.x,.15,.85);player.ty=bound(pos.y,.23,.81);const marker=$('worldDestination');marker.style.left=player.tx*100+'%';marker.style.top=player.ty*100+'%';marker.hidden=false;}
  stage.addEventListener('click',e=>{if(e.target.closest('[data-world-id]'))return;const rect=stage.getBoundingClientRect();target({x:(e.clientX-rect.left)/rect.width,y:(e.clientY-rect.top)/rect.height});});
  const movements={ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0],ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1]};
  stage.addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(!movements[k]||e.target!==stage)return;e.preventDefault();if(selected)clear();keys.add(k);$('worldDestination').hidden=true;});
@@ -44,11 +44,12 @@ function create(api){
  }
  function refreshWorld(){if(!active)return;
   const h=s.habitat,b=E.world(s).habitats[h],change=h!==habitat;
-  if(change){if(habitat)storedPositions[habitat]={x:player.x,y:player.y};habitat=h;selected=null;near=false;objects.clear();const p=storedPositions[h]||{x:.5,y:.83};player={...p,tx:p.x,ty:p.y};$('worldDestination').hidden=true;}
+  if(change){if(habitat)storedPositions[habitat]={x:player.x,y:player.y};habitat=h;selected=null;near=false;objects.clear();const p=storedPositions[h]||{x:.5,y:.72};player={...p,tx:p.x,ty:p.y};$('worldDestination').hidden=true;}
   player.el=playerEl;$('worldTitle').textContent=R.habitats[h].name;const t=R.time(s);
   $('worldClimate').textContent='Day '+s.day+' · '+t.phase+' · '+t.season+' season';
   $('worldHabitat').innerHTML=Object.entries(R.habitats).map(([key,info])=>'<option value="'+key+'" '+(key===h?'selected ':'')+(R.unlocked(s,key)?'':'disabled')+'>'+esc(info.name)+(R.unlocked(s,key)?'':' · locked')+'</option>').join('');
   $('worldMetrics').innerHTML=[['Vegetation',b.flora,'#a0d87d'],['Water',b.water,'#84cce5'],['Habitat health',E.health(b),'#e8d48e']].map(([label,value,c])=>'<div class="world-metric"><div><span>'+label+'</span><b>'+value+'%</b></div><div class="meter" style="--fill:'+c+'"><i style="width:'+value+'%"></i></div></div>').join('');
+  $('worldVitals').innerHTML=[['Vitality',s.vitality+'%'],['Stamina',s.stamina+'%'],['Nourishment',s.nourishment+'%'],['Mood',s.mood+'%'],['Food',s.food],['Materials',s.materials]].map(([label,value])=>'<span><small>'+label+'</small> <b>'+value+'</b></span>').join('');
   const bg=$('worldBackground');if(bg.getAttribute('src')!==field(h))bg.src=field(h);bg.alt=R.habitats[h].name+' walkable terrain';
   $('worldLight').dataset.phase=t.phase;$('worldLight').dataset.health=E.health(b)<50?'poor':'healthy';$('worldWeatherBadge').textContent=t.weather+' · '+b.animals.length+' residents';
   const form=s.tier===0?'origin':s.form[0]||'origin';if($('worldPlayerArt').getAttribute('src')!==sprite(form))$('worldPlayerArt').src=sprite(form);
@@ -72,7 +73,7 @@ function create(api){
    else if(leader&&(o.juvenile||leader.id<o.id)){o.tx=bound(leader.x+.09*(r()-.5),.15,.87);o.ty=bound(leader.y+.09*(r()-.5),.25,.87);}
    else if(act==='Foraging'){o.tx=.22+.10*r();o.ty=.60+.11*r();}
    else if(act==='Investigating'){o.tx=.62+.17*r();o.ty=.32+.14*r();}
-   else{o.tx=.16+.68*r();o.ty=.23+.60*r();}
+   else{o.tx=.17+.66*r();o.ty=.25+.54*r();}
    o.next=now+1800+r()*3500;
   }
   const walking=move(o,o.tx,o.ty,dt,o.kind==='rare'?.10:o.juvenile?.13:.075,.012);o.el.classList.toggle('walking',walking);place(o.el,o);
@@ -80,7 +81,7 @@ function create(api){
  function frame(now){raf=0;if(!active||panel.hidden)return;const dt=last?Math.min(.06,(now-last)/1000):0;last=now;
   for(const o of objects.values())ai(o,now,dt);
   const o=objects.get(selected);
-  if(o){player.tx=o.x;player.ty=o.y;}else if(keys.size){let dx=0,dy=0;for(const k of keys){dx+=movements[k][0];dy+=movements[k][1];}if(dx||dy){player.tx=bound(player.x+dx*.22,.09,.91);player.ty=bound(player.y+dy*.22,.17,.91);}}
+  if(o){player.tx=o.x;player.ty=o.y;}else if(keys.size){let dx=0,dy=0;for(const k of keys){dx+=movements[k][0];dy+=movements[k][1];}if(dx||dy){player.tx=bound(player.x+dx*.22,.15,.85);player.ty=bound(player.y+dy*.22,.23,.81);}}
   const walking=move(player,player.tx,player.ty,dt,.56,o?.kind==='resource'?.09:o?.kind==='rare'?.09:o?.kind==='wildlife'?.085:0);playerEl.classList.toggle('walking',walking);place(playerEl,player);
   if(o)setNear(distance(player,o)<.125);else if(!walking)$('worldDestination').hidden=true;
   raf=requestAnimationFrame(frame);

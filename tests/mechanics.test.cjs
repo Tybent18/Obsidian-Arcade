@@ -377,7 +377,7 @@ test('Evolutia ecosystem migrates V0.2 saves without losing companions, traits, 
 });
 test('Evolutia field activities consume stamina, change ecology, and enforce daily resource cooldowns',()=>{
  const s=EV.fresh('ecology'),b=s.ecosystem.habitats.meadow,food=s.food,flora=b.flora,stamina=s.stamina;
- assert.ok(EV.worldAction(s,'berries','harvest'));assert.equal(s.food,food+2);assert.equal(b.flora,flora-10);assert.equal(s.stamina,stamina-4);
+ assert.ok(EV.worldAction(s,'berries','harvest'));assert.equal(s.food,food+2);assert.equal(s.traits.botanical,1);assert.equal(b.flora,flora-10);assert.equal(s.stamina,stamina-4);
  assert.equal(EV.worldAction(s,'berries','harvest'),null);assert.ok(EV.worldAction(s,'branches','gather'));assert.equal(s.materials,2);
  assert.ok(EV.worldAction(s,'seedling','restore'));assert.equal(s.materials,1);assert.equal(b.flora,flora+5);assert.equal(EV.worldAction(s,'seedling','restore'),null);
  const water=b.water;assert.ok(EV.worldAction(s,'spring','water'));assert.ok(b.water>=water+9);
@@ -385,7 +385,7 @@ test('Evolutia field activities consume stamina, change ecology, and enforce dai
 });
 test('Evolutia social trust, daily greetings, sanctuary invitations, and furnishings',()=>{
  const s=EV.fresh('social'),a=s.ecosystem.habitats.meadow.animals[0];s.shelter=1;s.materials=20;s.food=20;
- assert.ok(EV.worldAction(s,a.id,'observe'));assert.equal(a.observed,true);assert.equal(EV.worldAction(s,a.id,'observe'),null);
+ assert.ok(EV.worldAction(s,a.id,'observe'));assert.equal(a.observed,true);assert.equal(s.traits.sensory,1);assert.ok(s.discoveries.includes('meadow'));assert.equal(EV.worldAction(s,a.id,'observe'),null);
  assert.ok(EV.worldAction(s,a.id,'greet'));assert.equal(EV.worldAction(s,a.id,'greet'),null);assert.ok(EV.worldAction(s,a.id,'help'));
  EV.wait(s);assert.ok(EV.worldAction(s,a.id,'greet'));assert.ok(a.trust>=4);assert.ok(EV.worldAction(s,a.id,'invite'));assert.equal(ECO.visitors(s).length,1);
  assert.ok(ECO.purchase(s,'perch'));assert.equal(ECO.purchase(s,'perch'),false);s.stamina=10;EV.care(s,'rest');assert.equal(s.stamina,54);

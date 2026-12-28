@@ -58,8 +58,8 @@ test('Evolutia roaming follows real target movement and modifies persistent habi
  await tap(page,page.locator('[data-target="branches"]'),touch);await expect(page.locator('[data-world-action="gather"]')).toBeEnabled({timeout:8000});
  expect(await page.locator('#worldPlayer').evaluate(el=>el.style.left+':'+el.style.top)).not.toBe(initial);
  await tap(page,page.locator('[data-world-action="gather"]'),touch);await expect(page.locator('#status')).toContainText('Gathered 2 fallen materials');
- await expect(page.locator('[data-world-action="gather"]')).toBeDisabled();await expect(page.locator('#worldMetrics')).toContainText('Vegetation');
- await page.reload();const save=await page.evaluate(()=>JSON.parse(localStorage.getItem('evolutia-life-v2')));expect(save.materials).toBe(2);expect(save.ecosystem.habitats.meadow.used.branches).toBe(1);
+ await expect(page.locator('[data-world-action="gather"]')).toBeDisabled();await expect(page.locator('#worldMetrics')).toContainText('Vegetation');await expect(page.locator('#worldVitals')).toContainText('Stamina');
+ await page.reload();const save=await page.evaluate(()=>JSON.parse(localStorage.getItem('evolutia-life-v2')));expect(save.materials).toBe(2);expect(save.traits.terrestrial).toBe(1);expect(save.ecosystem.habitats.meadow.used.branches).toBe(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);expect(errors).toEqual([]);
 });
 

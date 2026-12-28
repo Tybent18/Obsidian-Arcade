@@ -42,7 +42,7 @@ const furnishings={
  mosaic:{name:'Star mosaic',icon:'mosaic',price:2,desc:'A decorative pattern of polished stone.'}
 };
 const spots=[{id:'berries',name:'Wild food patch',action:'harvest',x:.22,y:.63},{id:'spring',name:'Water source',action:'water',x:.76,y:.37},{id:'seedling',name:'Restoration plot',action:'restore',x:.75,y:.77},{id:'branches',name:'Fallen materials',action:'gather',x:.29,y:.28}];
-const slotPositions=[{x:.20,y:.68},{x:.50,y:.70},{x:.80,y:.68},{x:.22,y:.34},{x:.50,y:.30},{x:.78,y:.34}];
+const slotPositions=[{x:.26,y:.62},{x:.50,y:.62},{x:.73,y:.62},{x:.29,y:.40},{x:.50,y:.40},{x:.71,y:.40}];
 function animal(seed,h,i,type,parents=[],born=0){const r=rng(seed+'|'+h+'|'+i),p=pick(r,Object.keys(personas));return {id:h+'-'+i,name:pick(r,names)+' '+(i+1),species:type,personality:p,born,parents:parents.slice(),observed:false,trust:0,energy:70+Math.floor(r()*26),lastGreet:0,lastHelp:0,lastStudy:0,invited:false};}
 function fresh(seed){const habitats={};for(const h of keys){const [flora,water,a,b]=biomes[h];habitats[h]={flora,water,animals:[animal(seed,h,0,a),animal(seed,h,1,a),animal(seed,h,2,b)],pairs:{},nextId:3,lastBirth:0,used:{},visits:0};}return {version:VERSION,habitats,rare:{},owned:[],layout:Array(6).fill(null),events:[],actions:0};}
 function pairKey(a,b){return [a,b].sort().join('|');}
@@ -92,23 +92,23 @@ function actionOptions(s,h,id,weather){const b=world(s).habitats[h];if(!b||h!==s
   if(!why&&id==='seedling'&&s.materials<1)why='Requires 1 material';
   if(!why&&id==='seedling'&&b.flora>=100)why='Vegetation is already thriving';
   if(!why&&id==='spring'&&b.water>=100)why='Water is already pristine';
-  return [{key:spot.action,label:{harvest:'Gather food',water:'Clear the water source',restore:'Plant and restore',gather:'Gather fallen wood'}[spot.action],cost:{harvest:'4 stamina · +2 food, –10 vegetation',water:'4 stamina · +12 water',restore:'4 stamina · 1 material · +15 vegetation',gather:'4 stamina · +2 materials'}[spot.action],why}];
+  return [{key:spot.action,label:{harvest:'Gather food',water:'Clear the water source',restore:'Plant and restore',gather:'Gather fallen wood'}[spot.action],cost:{harvest:'4 stamina · +2 food · +1 Botanical · –10 vegetation',water:'4 stamina · +12 water · +1 Aquatic',restore:'4 stamina · 1 material · +15 vegetation · +1 Botanical',gather:'4 stamina · +2 materials · +1 Terrestrial'}[spot.action],why}];
  }
  if(rareAvailable(s,h,weather).some(r=>r.id===id))return [{key:'rare',label:'Observe rare species',cost:'4 stamina · record species and +1 imprint',why:tired?'Needs rest or food':''}];
  const a=findAnimal(s,h,id);if(!a)return [];const rare=visitors(s).length>=(placed(s,'guest')?3:1);
- return [{key:'observe',label:'Study behavior',cost:'4 stamina · +1 knowledge',why:a.observed?'Already studied':tired?'Needs rest or food':''},
- {key:'greet',label:'Greet gently',cost:'4 stamina · improve trust',why:a.lastGreet===s.day?'Already greeted today':tired?'Needs rest or food':''},
- {key:'help',label:'Share food',cost:'4 stamina · 1 food · improve trust',why:a.lastHelp===s.day?'Already shared today':s.food<1?'Requires 1 food':tired?'Needs rest or food':''},
+ return [{key:'observe',label:'Study behavior',cost:'4 stamina · +1 knowledge · +1 Sensory',why:a.observed?'Already studied':tired?'Needs rest or food':''},
+ {key:'greet',label:'Greet gently',cost:'4 stamina · +1 Social · improve trust',why:a.lastGreet===s.day?'Already greeted today':tired?'Needs rest or food':''},
+ {key:'help',label:'Share food',cost:'4 stamina · 1 food · +1 Social · improve trust',why:a.lastHelp===s.day?'Already shared today':s.food<1?'Requires 1 food':tired?'Needs rest or food':''},
  a.invited?{key:'dismiss',label:'Let return home',cost:'Remove sanctuary invitation',why:''}:{key:'invite',label:'Invite to sanctuary',cost:'A friend can visit your sanctuary',why:a.trust<4?'Requires friendship':s.shelter<1?'Build a shelter first':rare?'Visitor capacity full':''}];
 }
 function interact(s,h,id,action,weather){
  const opt=actionOptions(s,h,id,weather).find(o=>o.key===action);if(!opt||opt.why)return null;const w=world(s),b=w.habitats[h],spot=spots.find(p=>p.id===id);let message='',trait=null;
- if(spot){b.used[id]=s.day;if(action==='harvest'){s.food=clamp(s.food+2,0,MAX_RESOURCE);change(b,'flora',-10);message='Gathered 2 food. Vegetation fell by 10.';}
- else if(action==='water'){change(b,'water',12);message='Cleared the spring. Water quality improved.';}
- else if(action==='restore'){s.materials--;change(b,'flora',15);message='Planted a new patch. Vegetation improved.';}
- else{s.materials=clamp(s.materials+2,0,MAX_RESOURCE);message='Gathered 2 fallen materials.';}
+ if(spot){b.used[id]=s.day;if(action==='harvest'){s.food=clamp(s.food+2,0,MAX_RESOURCE);change(b,'flora',-10);trait='botanical';message='Gathered 2 food. Vegetation fell by 10.';}
+ else if(action==='water'){change(b,'water',12);trait='aquatic';message='Cleared the spring. Water quality improved.';}
+ else if(action==='restore'){s.materials--;change(b,'flora',15);trait='botanical';message='Planted a new patch. Vegetation improved.';}
+ else{s.materials=clamp(s.materials+2,0,MAX_RESOURCE);trait='terrestrial';message='Gathered 2 fallen materials.';}
  }else if(action==='rare'){const r=rareSpecies[id];w.rare[id]={day:s.day,habitat:h};s.knowledge=clamp(s.knowledge+2,0,MAX_RESOURCE);trait=r.trait;message='Rare discovery: '+r.name+'! Its species is now recorded in your field journal.';if(!s.codex.includes(r.name))s.codex.push(r.name);}
- else {const a=findAnimal(s,h,id),p=a.personality;if(action==='observe'){a.observed=true;a.lastStudy=s.day;s.knowledge=clamp(s.knowledge+1,0,MAX_RESOURCE);message='Studied '+a.name+' ('+personas[p]+').';if(!s.codex.includes(species[a.species].name))s.codex.push(species[a.species].name);}
+ else {const a=findAnimal(s,h,id),p=a.personality;if(action==='observe'){a.observed=true;a.lastStudy=s.day;trait='sensory';s.knowledge=clamp(s.knowledge+1,0,MAX_RESOURCE);message='Studied '+a.name+' ('+personas[p]+').';if(!s.codex.includes(species[a.species].name))s.codex.push(species[a.species].name);}
  else if(action==='greet'){a.lastGreet=s.day;a.trust=clamp(a.trust+(p==='social'?2:1),0,10);trait='social';message=a.name+' accepted your greeting. '+relationship(a)+'.';}
  else if(action==='help'){a.lastHelp=s.day;s.food--;a.trust=clamp(a.trust+(p==='cautious'?3:2),0,10);a.energy=clamp(a.energy+12,0,100);trait='social';message=a.name+' enjoyed the snack. '+relationship(a)+'.';}
  else if(action==='invite'){a.invited=true;message=a.name+' is now a sanctuary visitor.';}
