@@ -365,3 +365,44 @@ test('Evolutia: seeded activities yield valid, solvable rounds in every habitat 
  assert.ok(checked>=1000);
  const h=EV.fresh();h.traits.botanical=12;h.traits.aerial=12;EV.evolve(h);assert.equal(EV.portraitKey(h),'adult-grovewing');
 });
+
+
+const ECO=require('../games/evolutia/ecosystem.js');
+test('Evolutia ecosystem migrates V0.2 saves without losing companions, traits, resources or lineage',()=>{
+ const old=EV.fresh('old','Aster');delete old.ecosystem;old.traits.aquatic=9;old.food=17;old.materials=5;old.shelter=2;EV.evolve(old);const restored=EV.sanitize(old);
+ assert.equal(restored.name,'Aster');assert.equal(restored.traits.aquatic,9);assert.equal(restored.food,17);assert.equal(restored.shelter,2);assert.equal(restored.tier,1);assert.equal(restored.ecosystem.version,1);assert.equal(Object.keys(restored.ecosystem.habitats).length,8);
+ assert.deepEqual(EV.sanitize(JSON.parse(JSON.stringify(restored))),restored);
+ const bad=EV.sanitize({...old,ecosystem:{version:1,layout:['guest','guest'],owned:['guest'],habitats:{meadow:{flora:888,water:-4,animals:[{id:'invalid'}]}}}});
+ assert.equal(bad.ecosystem.habitats.meadow.flora,100);assert.equal(bad.ecosystem.habitats.meadow.water,0);assert.equal(bad.ecosystem.habitats.meadow.animals.length,3);assert.equal(bad.ecosystem.layout.filter(x=>x==='guest').length,1);
+});
+test('Evolutia field activities consume stamina, change ecology, and enforce daily resource cooldowns',()=>{
+ const s=EV.fresh('ecology'),b=s.ecosystem.habitats.meadow,food=s.food,flora=b.flora,stamina=s.stamina;
+ assert.ok(EV.worldAction(s,'berries','harvest'));assert.equal(s.food,food+2);assert.equal(b.flora,flora-10);assert.equal(s.stamina,stamina-4);
+ assert.equal(EV.worldAction(s,'berries','harvest'),null);assert.ok(EV.worldAction(s,'branches','gather'));assert.equal(s.materials,2);
+ assert.ok(EV.worldAction(s,'seedling','restore'));assert.equal(s.materials,1);assert.equal(b.flora,flora+5);assert.equal(EV.worldAction(s,'seedling','restore'),null);
+ const water=b.water;assert.ok(EV.worldAction(s,'spring','water'));assert.ok(b.water>=water+9);
+ assert.equal(s.day,2);assert.ok(EV.worldAction(s,'berries','harvest'));assert.equal(EV.worldAction(s,'unrecognized','harvest'),null);
+});
+test('Evolutia social trust, daily greetings, sanctuary invitations, and furnishings',()=>{
+ const s=EV.fresh('social'),a=s.ecosystem.habitats.meadow.animals[0];s.shelter=1;s.materials=20;s.food=20;
+ assert.ok(EV.worldAction(s,a.id,'observe'));assert.equal(a.observed,true);assert.equal(EV.worldAction(s,a.id,'observe'),null);
+ assert.ok(EV.worldAction(s,a.id,'greet'));assert.equal(EV.worldAction(s,a.id,'greet'),null);assert.ok(EV.worldAction(s,a.id,'help'));
+ EV.wait(s);assert.ok(EV.worldAction(s,a.id,'greet'));assert.ok(a.trust>=4);assert.ok(EV.worldAction(s,a.id,'invite'));assert.equal(ECO.visitors(s).length,1);
+ assert.ok(ECO.purchase(s,'perch'));assert.equal(ECO.purchase(s,'perch'),false);s.stamina=10;EV.care(s,'rest');assert.equal(s.stamina,54);
+ assert.ok(ECO.purchase(s,'guest'));const slots=s.ecosystem.layout;assert.ok(ECO.arrange(s,'guest',0));assert.equal(slots[0],'guest');assert.equal(new Set(slots.filter(Boolean)).size,2);assert.ok(ECO.arrange(s,'guest',-1));assert.ok(!ECO.placed(s,'guest'));
+ assert.ok(ECO.dismiss(s,'meadow',a.id));assert.equal(ECO.visitors(s).length,0);
+});
+test('Evolutia rare species require specific habitat conditions and only reward discovery once',()=>{
+ const s=EV.fresh('rare-test');const b=s.ecosystem.habitats.meadow;
+ assert.equal(ECO.rareAvailable(s,'meadow',EV.weather).length,0);b.flora=85;assert.ok(ECO.rareAvailable(s,'meadow',EV.weather).some(r=>r.id==='bloomhart'));
+ assert.ok(EV.worldAction(s,'bloomhart','rare'));assert.ok(s.codex.includes('Bloomhart'));assert.equal(s.traits.botanical,1);assert.equal(EV.worldAction(s,'bloomhart','rare'),null);
+ s.traits.sensory=4;assert.ok(EV.travel(s,'cavern'));s.slot=3;s.ecosystem.habitats.cavern.flora=75;assert.ok(EV.worldAction(s,'moonveil','rare'));
+ assert.equal(Object.keys(s.ecosystem.rare).length,2);assert.deepEqual(EV.sanitize(JSON.parse(JSON.stringify(s))).ecosystem,s.ecosystem);
+});
+test('Evolutia autonomous ecology runs deterministically, forms families and respects population bounds',()=>{
+ const s=EV.fresh('families'),t=EV.fresh('families');for(let i=0;i<120;i++){EV.wait(s);EV.wait(t);}
+ assert.deepEqual(s.ecosystem,t.ecosystem);const b=s.ecosystem.habitats.meadow;assert.ok(b.animals.length>3);assert.ok(b.animals.some(a=>a.parents.length===2));
+ for(const habitat of Object.values(s.ecosystem.habitats)){assert.ok(habitat.animals.length<=ECO.MAX_WILDLIFE);assert.ok([habitat.flora,habitat.water].every(v=>v>=0&&v<=100));for(const a of habitat.animals){assert.ok(a.energy>=0&&a.energy<=100);assert.ok(a.parents.every(id=>habitat.animals.some(p=>p.id===id)));}}
+ assert.deepEqual(EV.sanitize(JSON.parse(JSON.stringify(s))).ecosystem,s.ecosystem);
+ s.traits.botanical=24;EV.evolve(s);s.shelter=1;s.discoveries=['meadow','forest','coast'];s.materials=4;ECO.purchase(s,'pond');const child=EV.offspring(s,'Iris');assert.ok(child);assert.deepEqual(child.ecosystem,s.ecosystem);assert.notEqual(child.ecosystem,s.ecosystem);
+});

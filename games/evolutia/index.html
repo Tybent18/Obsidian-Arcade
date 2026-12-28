@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#15251f"><title>Evolutia | Living Ecosystem</title><link rel="stylesheet" href="../../assets/game-shell.css"><link rel="stylesheet" href="style.css"></head>
-<body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.2</span></nav>
+<body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.3</span></nav>
 <main id="game">
 <header class="masthead"><div><small>EVOLUTION THROUGH EXPERIENCE</small><h1>EVOLUTIA<span>✦</span></h1><p>Living Ecosystem</p></div><div id="time" class="time"></div></header>
 <section class="overview" aria-label="Companion overview">
@@ -16,6 +16,7 @@
 <nav id="tabs" class="tabs" role="tablist" aria-label="Game sections">
  <button id="sanctuaryTab" role="tab" aria-controls="sanctuaryPanel" aria-selected="true" data-tab="sanctuary">Sanctuary</button>
  <button id="exploreTab" role="tab" aria-controls="explorePanel" aria-selected="false" data-tab="explore">Explore</button>
+ <button id="worldTab" role="tab" aria-controls="worldPanel" aria-selected="false" data-tab="world">World</button>
  <button id="genomeTab" role="tab" aria-controls="genomePanel" aria-selected="false" data-tab="genome">Genome</button>
  <button id="lineageTab" role="tab" aria-controls="lineagePanel" aria-selected="false" data-tab="lineage">Lineage</button>
  <button id="journalTab" role="tab" aria-controls="journalPanel" aria-selected="false" data-tab="journal">Journal</button>
@@ -32,12 +33,21 @@
   <button data-care="build" id="build"><span>🪺</span><b>Improve shelter</b><small id="buildCost"></small></button>
  </div>
  <div class="suggestion"><div><b id="suggestionTitle"></b><p id="suggestionText"></p></div><button class="primary" id="exploreNow">Explore the world →</button></div>
+
+ <details class="home-custom" id="homeCustom"><summary>Customize your sanctuary <span id="homeSummary"></span></summary>
+  <p class="hint">Choose a furnishing, then tap a garden position to place or move it. Furnishings are permanent purchases; active placements grant their perks.</p>
+  <div class="home-stage" id="homeStage"><img src="visuals/field-sanctuary.webp" alt="Sanctuary garden layout"><div id="homeSlots"></div><div id="homeVisitors"></div></div>
+  <div class="heading-line"><h3>Furnishings</h3><button class="quiet" id="stowFurnishing" disabled>Store selected</button></div>
+  <div id="furnishingList" class="furnishing-list"></div>
+  <div class="visitor-panel"><h3>Sanctuary visitors</h3><p id="visitorSummary" class="hint"></p><div id="visitorList" class="visitor-list"></div></div>
+ </details>
 </section>
 <section id="explorePanel" class="panel" role="tabpanel" aria-labelledby="exploreTab" hidden>
  <div id="exploreHub">
   <div class="section-head"><div><p class="kicker">HABITAT ATLAS</p><h2>Where will life lead?</h2></div><span id="discoveryCount"></span></div>
   <div id="habitatList" class="habitat-list"></div>
   <div class="habitat-feature"><img id="habitatArt" src="visuals/habitat-meadow.webp" alt=""><div><p id="habitatWeather" class="kicker"></p><h2 id="habitatName"></h2><p id="habitatDesc"></p></div></div>
+  <div class="world-entry"><div><b>Enter the living habitat</b><p>Walk with your companion, meet wildlife, collect fallen resources and restore the land.</p></div><button class="primary" id="enterWorld">Enter habitat →</button></div>
   <div class="section-head"><div><h2>Activities</h2><p>Complete three challenges to earn adaptive imprints.</p></div><button id="followPreference" class="quiet">Let creature choose</button></div>
   <div id="activityList" class="activity-list"></div>
   <p id="exploreHint" class="hint"></p>
@@ -50,6 +60,19 @@
   <p id="challengeFeedback" class="challenge-feedback" aria-live="polite"></p>
   <div class="challenge-footer"><button id="cancelChallenge" class="quiet">Return to habitat</button><button id="nextRound" class="primary" hidden>Continue →</button></div>
  </section>
+</section>
+
+<section id="worldPanel" class="panel world-panel" role="tabpanel" aria-labelledby="worldTab" hidden>
+ <div class="world-header"><div><p class="kicker">LIVING HABITATS</p><h2 id="worldTitle">Sunpetal Meadow</h2><p id="worldClimate"></p></div><label class="world-select">Travel to <select id="worldHabitat" aria-label="Travel to habitat"></select></label></div>
+ <div id="worldMetrics" class="world-metrics"></div>
+ <div class="world-layout">
+  <div class="world-map-column">
+   <div class="world-stage" id="worldStage" tabindex="0" role="region" aria-label="Interactive habitat. Tap to walk, or use arrow keys and WASD."><img id="worldBackground" alt=""><div class="world-light" id="worldLight"></div><div id="worldObjects" class="world-objects"></div><div class="world-player" id="worldPlayer"><span class="player-ring"></span><img id="worldPlayerArt" alt=""><b id="worldPlayerName">Sprout</b></div><div id="worldDestination" class="destination" hidden></div><div id="worldWeatherBadge" class="weather-badge"></div></div>
+   <div class="world-map-footer"><p id="worldMovement">Tap the ground to walk or select a nearby object. On keyboard, use arrow keys or WASD.</p><button class="quiet" id="worldWait">Wait for next phase</button></div>
+  </div>
+  <aside class="encounter"><div class="heading-line"><h3>Nearby life</h3><span id="worldCount"></span></div><div id="worldTargets" class="world-targets" aria-label="Habitat residents and locations"></div><div id="worldEncounter" class="encounter-detail" aria-live="polite"><p>Choose a resident or resource to approach.</p></div><div id="worldActions" class="world-actions"></div></aside>
+ </div>
+ <div class="world-bottom"><button class="quiet" id="worldActivities">Habitat activities</button><button class="quiet" id="worldHome">Return to sanctuary</button></div>
 </section>
 <section id="genomePanel" class="panel" role="tabpanel" aria-labelledby="genomeTab" hidden>
  <div class="section-head"><div><p class="kicker">ADAPTIVE GENOME</p><h2>Every experience leaves an imprint</h2></div></div>
@@ -65,10 +88,11 @@
 </section>
 <section id="journalPanel" class="panel" role="tabpanel" aria-labelledby="journalTab" hidden>
  <div class="section-head"><div><p class="kicker">FIELD JOURNAL</p><h2>Discoveries &amp; milestones</h2></div><span id="journalStats"></span></div>
- <div id="milestones" class="milestones"></div><h3>Species catalogue</h3><div id="codex" class="codex"></div><h3>Recent experiences</h3><div id="log" class="log" role="log" aria-live="polite"></div>
+ <div id="milestones" class="milestones"></div><h3>Species catalogue</h3><div id="codex" class="codex"></div><h3>Wildlife field guide</h3><div id="rareGuide" class="rare-guide"></div><h3>Relationships &amp; families</h3><div id="wildlifeJournal" class="wildlife-journal"></div><h3>Ecosystem news</h3><div id="ecosystemNews" class="log"></div><h3>Recent experiences</h3><div id="log" class="log" role="log" aria-live="polite"></div>
  <button id="reset" class="quiet danger">Start a new lineage</button>
 </section>
 <footer>Life is shaped by experience.</footer>
 </main>
-<script src="../../assets/storage.js" defer></script><script src="../../assets/game-launch.js" defer></script><script src="rules.js" defer></script><script src="script.js" defer></script>
+<script src="../../assets/storage.js" defer></script><script src="../../assets/game-launch.js" defer></script><script src="ecosystem.js" defer></script><script src="rules.js" defer></script><script src="world.js" defer></script><script src="script.js" defer></script>
 </body></html>
+

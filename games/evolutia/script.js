@@ -1,9 +1,18 @@
 (function(){'use strict';function init(){
- const R=globalThis.EvolutiaRules,$=id=>document.getElementById(id),tour=new URLSearchParams(location.search).get('tour')==='1'||globalThis.ObsidianStorage?.tour;
+ const R=globalThis.EvolutiaRules,E=globalThis.EvolutiaEcosystem,$=id=>document.getElementById(id),tour=new URLSearchParams(location.search).get('tour')==='1'||globalThis.ObsidianStorage?.tour;
  const asset=(kind,k)=>'visuals/'+kind+'-'+k+'.webp',esc=x=>String(x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
  const icons={aquatic:'≈',aerial:'➶',terrestrial:'◆',botanical:'❀',sensory:'◈',social:'♡',cognition:'✧'};
  const careNames={feed:'Meal shared.',rest:'Rest complete.',play:'Time spent together.',build:'Shelter improved.',gather:'Fruit collected.'};
  let state=load(),tab='sanctuary',active=null,answers=[],round=0,locked=false,studied=false,sequence=[],timingStart=0,raf=0,pos=0;
+ const field=globalThis.EvolutiaWorldUI.create({
+  tab:setTab,
+  travel:h=>{if(R.travel(state,h)){render();status('Exploring '+R.habitats[h].name+'.');}},
+  action:(id,action)=>{const result=R.worldAction(state,id,action);if(result){render();status(result.message);}},
+  wait:()=>{R.wait(state);render();status('Time passed. '+R.time(state).phase+' · Day '+state.day+'.');},
+  purchase:k=>{if(E.purchase(state,k)){render();status('Built '+E.furnishings[k].name+'.');}},
+  arrange:(k,slot)=>{if(E.arrange(state,k,slot)){render();status(slot<0?'Furnishing stored.':'Sanctuary layout changed.');}},
+  dismiss:(h,id)=>{if(E.dismiss(state,h,id)){render();status('Visitor returned home.');}}
+ });
  function load(){if(tour)return R.fresh();try{const raw=localStorage.getItem(R.SAVE_KEY);return raw?R.sanitize(JSON.parse(raw)):R.fresh();}catch{return R.fresh();}}
  function save(){if(tour)return;try{localStorage.setItem(R.SAVE_KEY,JSON.stringify(state));}catch{ /* Play remains available in restricted storage contexts. */}}
  function status(msg){$('status').textContent=msg;}
@@ -24,7 +33,7 @@
  $('build').disabled=state.shelter===3||state.materials<3+state.shelter*2;document.querySelector('[data-care="feed"]').disabled=state.food<1;document.querySelector('[data-care="play"]').disabled=state.stamina<5||state.nourishment<5;
  const pref=R.preferred(state);$('suggestionTitle').textContent=pref?state.name+' wants to '+R.activities[pref].name.toLowerCase()+'.':state.name+' needs a break.';
  $('suggestionText').textContent=pref?'Explore '+R.habitats[state.habitat].name+' and follow its curiosity.':'Feed or rest your companion before exploring again.';
- renderExplore();renderGenome();renderLineage();renderJournal();save();
+ renderExplore();renderGenome();renderLineage();renderJournal();field.sync(state,tab==='world');save();
  }
  function renderExplore(){
  $('discoveryCount').textContent=state.discoveries.length+' / '+Object.keys(R.habitats).length+' studied';
@@ -51,7 +60,7 @@
  $('codex').innerHTML=state.codex.map(x=>'<span>'+esc(x)+'</span>').join('');
  $('log').replaceChildren(...state.log.map(x=>{const d=document.createElement('div');d.textContent=x;return d;}));
  }
- function setTab(name){if(active&&name!=='explore')return;tab=name;for(const b of document.querySelectorAll('[data-tab]')){const selected=b.dataset.tab===name;b.setAttribute('aria-selected',String(selected));$(b.dataset.tab+'Panel').hidden=!selected;}}
+ function setTab(name){if(active&&name!=='explore')return;tab=name;for(const b of document.querySelectorAll('[data-tab]')){const selected=b.dataset.tab===name;b.setAttribute('aria-selected',String(selected));$(b.dataset.tab+'Panel').hidden=!selected;}if(name==='world'){$('game').dataset.world='active';window.scrollTo(0,0);}else delete $('game').dataset.world;field.sync(state,name==='world');}
  function stopTiming(){if(raf)cancelAnimationFrame(raf);raf=0;}
  function beginActivity(a){if(active)return;active=R.challenge(state,a);if(!active){status('This activity is not available right now.');return;}answers=[];round=0;status('');$('game').dataset.challenge='active';setTab('explore');$('exploreHub').hidden=true;$('challenge').hidden=false;window.scrollTo(0,0);document.querySelectorAll('[data-tab]').forEach(b=>b.disabled=b.dataset.tab!=='explore');renderRound();}
  function renderRound(){
@@ -77,3 +86,4 @@
  $('reset').onclick=()=>{if(window.confirm('Start a completely new lineage? Your current Evolutia progress will be replaced.')){state=R.fresh();setTab('sanctuary');render();status('A new lineage begins.');}};
  render();setTab('sanctuary');
 }if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
+

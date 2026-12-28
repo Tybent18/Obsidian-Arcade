@@ -49,3 +49,36 @@ test('Evolutia mature companion welcomes a new generation and keeps the family t
  page.once('dialog',d=>d.accept('Iris'));await tap(page,page.locator('#offspring'),touch);
  await expect(page.locator('#generationNumber')).toHaveText('Generation 2');await expect(page.locator('#creatureName')).toHaveText('Iris');await expect(page.locator('#formName')).toHaveText('Sprout');await expect(page.locator('#ancestors')).toContainText('Aster');await expect(page.locator('#imprintCount')).toHaveText('0 / 8');
 });
+
+
+test('Evolutia roaming follows real target movement and modifies persistent habitat resources',async({page},info)=>{
+ test.setTimeout(60000);const touch=Boolean(info.project.use.hasTouch),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(url);await tap(page,page.locator('#worldTab'),touch);await expect(page.locator('#worldStage')).toBeVisible();await expect(page.locator('#worldPlayerArt')).toHaveAttribute('src','visuals/sprite-origin.webp');await expect.poll(()=>page.locator('#worldPlayerArt').evaluate(i=>i.complete&&i.naturalWidth>0)).toBe(true);
+ const initial=await page.locator('#worldPlayer').evaluate(el=>el.style.left+':'+el.style.top);
+ await tap(page,page.locator('[data-target="branches"]'),touch);await expect(page.locator('[data-world-action="gather"]')).toBeEnabled({timeout:8000});
+ expect(await page.locator('#worldPlayer').evaluate(el=>el.style.left+':'+el.style.top)).not.toBe(initial);
+ await tap(page,page.locator('[data-world-action="gather"]'),touch);await expect(page.locator('#status')).toContainText('Gathered 2 fallen materials');
+ await expect(page.locator('[data-world-action="gather"]')).toBeDisabled();await expect(page.locator('#worldMetrics')).toContainText('Vegetation');
+ await page.reload();const save=await page.evaluate(()=>JSON.parse(localStorage.getItem('evolutia-life-v2')));expect(save.materials).toBe(2);expect(save.ecosystem.habitats.meadow.used.branches).toBe(1);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);expect(errors).toEqual([]);
+});
+
+test('Evolutia social wildlife, invitation and sanctuary furnishings survive a reload',async({page},info)=>{
+ test.setTimeout(60000);const touch=Boolean(info.project.use.hasTouch);const s=R.fresh('field-test','Iris');s.shelter=1;s.materials=10;
+ const a=s.ecosystem.habitats.meadow.animals[0];a.trust=4;a.observed=true;
+ await page.addInitScript(({key,data})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(data));},{key:R.SAVE_KEY,data:s});
+ await page.goto(url);await tap(page,page.locator('#worldTab'),touch);await tap(page,page.locator('[data-target="'+a.id+'"]'),touch);
+ await expect(page.locator('[data-world-action="invite"]')).toBeEnabled({timeout:8000});await tap(page,page.locator('[data-world-action="invite"]'),touch);await expect(page.locator('#status')).toContainText('sanctuary visitor');
+ await tap(page,page.locator('#worldHome'),touch);await tap(page,page.locator('#homeCustom summary'),touch);await expect(page.locator('#visitorList')).toContainText(a.name);
+ await tap(page,page.locator('[data-buy-furnishing="garden"]'),touch);await expect(page.locator('#homeSummary')).toHaveText('1 / 6 placed');
+ await tap(page,page.locator('[data-slot="2"]'),touch);await expect(page.locator('[data-slot="2"]')).toContainText('Bloom garden');
+ await page.reload();await tap(page,page.locator('#homeCustom summary'),touch);await expect(page.locator('[data-slot="2"]')).toContainText('Bloom garden');await expect(page.locator('#visitorList')).toContainText(a.name);
+});
+test('Evolutia rare wildlife appears only in its conditions and enters the guide after observation',async({page},info)=>{
+ test.setTimeout(60000);const touch=Boolean(info.project.use.hasTouch),s=R.fresh('rare-field');s.ecosystem.habitats.meadow.flora=90;
+ await page.addInitScript(({key,data})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(data));},{key:R.SAVE_KEY,data:s});
+ await page.goto(url);await tap(page,page.locator('#worldTab'),touch);await expect(page.locator('[data-target="bloomhart"]')).toBeVisible();
+ await tap(page,page.locator('[data-target="bloomhart"]'),touch);await expect(page.locator('[data-world-action="rare"]')).toBeEnabled({timeout:8000});await tap(page,page.locator('[data-world-action="rare"]'),touch);
+ await expect(page.locator('#status')).toContainText('Rare discovery: Bloomhart');await expect(page.locator('[data-target="bloomhart"]')).toHaveCount(0);
+ await tap(page,page.locator('#journalTab'),touch);await expect(page.locator('#rareGuide')).toContainText('Discovered on day 1');await expect(page.locator('#codex')).toContainText('Bloomhart');
+});

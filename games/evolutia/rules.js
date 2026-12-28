@@ -1,5 +1,5 @@
 /* Evolutia: Living Ecosystem — pure deterministic rules, no DOM or combat. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.EvolutiaRules=api;})(globalThis,function(){
+(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./ecosystem.js'):root.EvolutiaEcosystem);if(typeof module==='object'&&module.exports)module.exports=api;else root.EvolutiaRules=api;})(globalThis,function(E){
 'use strict';
 const VERSION=2, SAVE_KEY='evolutia-life-v2', clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const traits={
@@ -41,7 +41,7 @@ function rng(seed){let s=2166136261;for(const ch of String(seed))s=Math.imul(s^c
 const pick=(r,a)=>a[Math.floor(r()*a.length)];
 function shuffle(r,a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function fresh(seed='living-world',name='Sprout'){
- return {version:VERSION,seed:String(seed).slice(0,64),name:String(name).trim().slice(0,30)||'Sprout',day:1,slot:0,generation:1,stamina:100,vitality:100,nourishment:85,mood:75,food:4,materials:0,knowledge:0,bonds:0,shelter:0,habitat:'meadow',traits:blank(traitKeys),inherited:blank(traitKeys),personality:blank(personKeys),tier:0,form:[],history:['Sprout'],completed:0,attempts:0,visits:['meadow'],discoveries:[],mastery:{},codex:['Sprout'],lineage:[],mutation:null,log:['A new Sprout has hatched. Its future comes from experience.']};
+ return {ecosystem:E.fresh(String(seed).slice(0,64)),version:VERSION,seed:String(seed).slice(0,64),name:String(name).trim().slice(0,30)||'Sprout',day:1,slot:0,generation:1,stamina:100,vitality:100,nourishment:85,mood:75,food:4,materials:0,knowledge:0,bonds:0,shelter:0,habitat:'meadow',traits:blank(traitKeys),inherited:blank(traitKeys),personality:blank(personKeys),tier:0,form:[],history:['Sprout'],completed:0,attempts:0,visits:['meadow'],discoveries:[],mastery:{},codex:['Sprout'],lineage:[],mutation:null,log:['A new Sprout has hatched. Its future comes from experience.']};
 }
 const int=(n,max=999999)=>Number.isSafeInteger(n)?clamp(n,0,max):0;
 function sanitize(raw){
@@ -61,7 +61,7 @@ function sanitize(raw){
  s.codex=[...new Set(['Sprout',...safeList(raw.codex,100)])];s.log=safeList(raw.log,30);
  if(raw.mastery&&typeof raw.mastery==='object')for(const h of Object.keys(habitats))for(const a of habitats[h].activities){const k=h+':'+a;if(raw.mastery[k])s.mastery[k]=int(raw.mastery[k]);}
  s.lineage=Array.isArray(raw.lineage)?raw.lineage.filter(x=>x&&typeof x.name==='string'&&typeof x.form==='string').slice(-40).map(x=>({name:x.name.slice(0,30),form:x.form.slice(0,80),generation:Math.max(1,int(x.generation)),discoveries:int(x.discoveries,8)})):[];
- s.mutation=own(traits,raw.mutation)?raw.mutation:null;s.habitat=own(habitats,raw.habitat)&&unlocked(s,raw.habitat)?raw.habitat:'meadow';evolve(s);return s;
+ s.ecosystem=E.restore(s.seed,raw.ecosystem);s.mutation=own(traits,raw.mutation)?raw.mutation:null;s.habitat=own(habitats,raw.habitat)&&unlocked(s,raw.habitat)?raw.habitat:'meadow';evolve(s);return s;
 }
 const total=s=>traitKeys.reduce((n,k)=>n+s.traits[k],0), effective=(s,k)=>s.traits[k]+s.inherited[k];
 function ranking(s){return traitKeys.slice().sort((a,b)=>s.traits[b]-s.traits[a]||s.inherited[b]-s.inherited[a]||traitKeys.indexOf(a)-traitKeys.indexOf(b));}
@@ -78,7 +78,7 @@ function evolve(s){const r=ranking(s);while(s.tier<2&&total(s)>=(s.tier===0?8:24
 const phases=['Dawn','Daylight','Dusk','Night'], seasons=['Bloom','Suncrest','Harvest','Frost'];
 function weather(s,h=s.habitat){const r=rng(s.seed+'|'+s.day+'|'+h),types=h==='dunes'?['Dry heat','Clear','Sand gusts']:h==='mountain'?['Frost','Clear','Crosswinds']:h==='sky'?['Crosswinds','Clear','Cloud mist']:h==='coast'?['High tide','Clear','Sea breeze']:h==='cavern'?['Still air','Dripping water','Crystal fog']:['Clear','Light rain','Golden haze'];return pick(r,types);}
 function time(s){return {phase:phases[s.slot],season:seasons[Math.floor((s.day-1)/12)%4],weather:weather(s)};}
-function advance(s){s.slot++;if(s.slot===4){s.slot=0;s.day++;s.nourishment=clamp(s.nourishment-3,0,100);}if(s.nourishment===0)s.vitality=clamp(s.vitality-5,0,100);if(s.vitality===0){s.habitat='meadow';s.vitality=35;s.stamina=30;s.nourishment=35;message(s,'A sanctuary keeper carried your exhausted companion home. Rest and recover.');}}
+function advance(s){s.slot++;if(s.slot===4){s.slot=0;s.day++;s.nourishment=clamp(s.nourishment-3,0,100);}if(s.nourishment===0)s.vitality=clamp(s.vitality-5,0,100);if(s.vitality===0){s.habitat='meadow';s.vitality=35;s.stamina=30;s.nourishment=35;message(s,'A sanctuary keeper carried your exhausted companion home. Rest and recover.');}E.tick(s,weather);}
 function unlocked(s,h){return own(habitats,h)&&(!habitats[h].unlock.length||habitats[h].unlock.some(([k,n])=>effective(s,k)>=n));}
 function requirement(h){return habitats[h].unlock.map(([k,n])=>traits[k].name+' '+n).join(' or ');}
 function travel(s,h){if(!unlocked(s,h))return false;s.habitat=h;if(!s.visits.includes(h)){s.visits.push(h);message(s,'Discovered '+habitats[h].name+'.');}return true;}
@@ -105,15 +105,15 @@ function correct(c,index,input){const r=c.rounds[index];if(!r)return false;if(c.
 function complete(s,c,answers){if(!c||!Array.isArray(answers)||answers.length!==3||s.habitat!==c.habitat||!available(s,c.activity))return null;const expected=challenge(s,c.activity);if(!expected||c.id!==expected.id)return null;
  const a=activities[c.activity],hits=answers.reduce((n,x,i)=>n+Number(correct(expected,i,x)),0),success=hits>=2;const oldPerson=dominantPersonality(s),key=c.habitat+':'+c.activity;
  s.attempts++;s.stamina=clamp(s.stamina-expected.cost,0,100);s.nourishment=clamp(s.nourishment-5,0,100);
- if(success){const imprints=hits===3?3:2;s.completed++;s.traits[a.trait]=int(s.traits[a.trait]+imprints);s.personality[a.personality]++;s.mastery[key]=(s.mastery[key]||0)+1;
+ if(success){const imprints=hits===3?3:2;s.completed++;s.traits[a.trait]=int(s.traits[a.trait]+imprints);s.personality[a.personality]++;s.mastery[key]=(s.mastery[key]||0)+1;E.activityImpact(s,c.activity);
  if(!s.discoveries.includes(c.habitat))s.discoveries.push(c.habitat);
  const amount=a.reward==='food'?2+(hits===3?1:0)+(effective(s,'botanical')>=8?1:0):a.reward==='materials'?2:1;s[a.reward]=int(s[a.reward]+amount);s.mood=clamp(s.mood+(oldPerson===a.personality?8:5),0,100);message(s,a.name+' completed ('+hits+'/3) · +'+imprints+' '+traits[a.trait].name+' imprints, +'+amount+' '+a.reward+'.');evolve(s);
  }else{s.vitality=clamp(s.vitality-(4+(3-hits)*2),0,100);s.mood=clamp(s.mood-5,0,100);message(s,a.name+' was difficult ('+hits+'/3). Your creature learned safely from the setback; rest and try again.');}
  advance(s);return {hits,success,imprints:success?(hits===3?3:2):0};
 }
 function care(s,action){if(action==='feed'){if(s.food<1)return false;s.food--;s.nourishment=clamp(s.nourishment+35,0,100);s.vitality=clamp(s.vitality+10,0,100);s.stamina=clamp(s.stamina+8,0,100);message(s,'Shared a nourishing meal.');}
- else if(action==='rest'){s.stamina=clamp(s.stamina+28+s.shelter*8,0,100);s.vitality=clamp(s.vitality+14+s.shelter*4,0,100);s.nourishment=clamp(s.nourishment-2,0,100);message(s,'Rested in the sanctuary.');}
- else if(action==='play'){if(s.stamina<5||s.nourishment<5)return false;s.stamina-=5;s.nourishment-=4;s.mood=clamp(s.mood+20,0,100);s.personality.social++;message(s,'Spent time playing together.');}
+ else if(action==='rest'){s.stamina=clamp(s.stamina+28+s.shelter*8+(E.placed(s,'perch')?8:0),0,100);s.vitality=clamp(s.vitality+14+s.shelter*4,0,100);s.nourishment=clamp(s.nourishment-2,0,100);message(s,'Rested in the sanctuary.');}
+ else if(action==='play'){if(s.stamina<5||s.nourishment<5)return false;s.stamina-=5;s.nourishment-=4;s.mood=clamp(s.mood+20+(E.placed(s,'lantern')?8:0),0,100);s.personality.social++;message(s,'Spent time playing together.');}
  else if(action==='build'){const price=3+s.shelter*2;if(s.materials<price||s.shelter===3)return false;s.materials-=price;s.shelter++;message(s,'Improved the sanctuary to level '+s.shelter+'.');}
  else if(action==='gather'){s.food=clamp(s.food+1,0,999999);s.mood=clamp(s.mood+1,0,100);message(s,'Collected a fallen fruit near camp (no imprint).');}
  else return false;advance(s);return true;}
@@ -121,8 +121,11 @@ function preferred(s){const p=dominantPersonality(s),options=habitats[s.habitat]
 function canInherit(s){return s.tier===2&&s.discoveries.length>=3&&s.shelter>=1;}
 function offspring(s,name){if(!canInherit(s))return null;const next=fresh(s.seed,name),r=ranking(s),random=rng(s.seed+'|lineage|'+s.generation);
  next.generation=s.generation+1;next.day=s.day+1;next.inherited[r[0]]=Math.min(6,Math.floor(effective(s,r[0])/4));next.inherited[r[1]]=Math.min(3,Math.floor(effective(s,r[1])/5));if(random()<.2){const k=pick(random,traitKeys.filter(k=>!next.inherited[k]));next.inherited[k]++;next.mutation=k;}
- next.lineage=[...s.lineage,{name:s.name,form:formName(s),generation:s.generation,discoveries:s.discoveries.length}].slice(-40);next.codex=s.codex.slice();next.shelter=s.shelter;next.food=Math.max(4,s.food);next.materials=s.materials;next.knowledge=s.knowledge;
+ next.lineage=[...s.lineage,{name:s.name,form:formName(s),generation:s.generation,discoveries:s.discoveries.length}].slice(-40);next.codex=s.codex.slice();next.shelter=s.shelter;next.food=Math.max(4,s.food);next.materials=s.materials;next.knowledge=s.knowledge;next.ecosystem=E.restore(s.seed,s.ecosystem);
  message(next,'Generation '+next.generation+' hatched. Inherited traits open paths but do not count toward metamorphosis.');if(next.mutation)message(next,'A rare inherited variation: '+traits[next.mutation].name+'.');return next;
 }
-return Object.freeze({VERSION,SAVE_KEY,traits,personalities,habitats,activities,symbols,traitKeys,personKeys,fresh,sanitize,rng,total,effective,ranking,formName,artKey,portraitKey,dominantPersonality,evolve,time,weather,unlocked,requirement,travel,cost,available,challenge,correct,complete,care,preferred,canInherit,offspring});
+function worldAction(s,id,action){const result=E.interact(s,s.habitat,id,action,weather);if(!result)return null;if(result.trait){s.traits[result.trait]=int(s.traits[result.trait]+1);if(result.trait==='social'){s.personality.social=int(s.personality.social+1);s.bonds=int(s.bonds+1);}evolve(s);}message(s,result.message);if(result.advances)advance(s);return result;}
+function wait(s){advance(s);message(s,'Watched the habitat as time passed.');}
+return Object.freeze({worldAction,wait,VERSION,SAVE_KEY,traits,personalities,habitats,activities,symbols,traitKeys,personKeys,fresh,sanitize,rng,total,effective,ranking,formName,artKey,portraitKey,dominantPersonality,evolve,time,weather,unlocked,requirement,travel,cost,available,challenge,correct,complete,care,preferred,canInherit,offspring});
 });
+
