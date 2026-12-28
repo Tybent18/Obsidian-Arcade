@@ -206,3 +206,111 @@ body.world-view .arcade-nav,#game[data-world="active"]>.masthead,#game[data-worl
 @media(max-width:720px){.world-facility{width:calc(100vw - 16px)}.facility-list article{padding:7px;gap:6px}.facility-list b{font-size:12px}.facility-list small{font-size:10px}.facility-list button{min-height:40px;font-size:10px;padding:5px 7px;max-width:110px;white-space:normal}.facility-list .companion-card img{width:48px;height:48px}.world-entity.gate{width:62px!important;height:46px!important}.world-entity.gate .world-name{font-size:8px!important}.world-entity.gate .gate-symbol{font-size:25px}.world-entity.landmark .world-name{font-size:8px!important}}
 
 .meal-recipient{display:grid;gap:5px;font-size:12px;color:#dce9c9}.meal-recipient select{min-height:44px;width:100%;color:#f7efda;font:inherit;background:#172d22;border:1px solid #718e66;border-radius:8px;padding:8px}
+
+/* V0.6 — open expanse. Terrain is a continuous plane of neighboring regions,
+   with a zoomed follow camera and independently depth-sorted creature sprites. */
+#worldPanel{background:#172b20}
+#worldStage{background:#20362b}
+#worldStage::before{filter:blur(20px) brightness(.55)}
+#worldPanel .world-surface{overflow:visible;background:transparent;isolation:isolate;border-radius:0;box-shadow:none}
+#worldPanel[data-camera="fit"] .world-surface{overflow:hidden;box-shadow:0 0 45px #08170d9e;border-radius:7px}
+.world-terrain{position:absolute;inset:0;overflow:visible;pointer-events:none;z-index:0}
+.terrain-region{position:absolute;width:100%;height:100%;isolation:isolate;overflow:visible;pointer-events:none}
+#worldPanel[data-camera="fit"] .terrain-region:not(.current){display:none}
+.ground-tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);overflow:hidden;z-index:0}
+.ground-tiles img{width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;pointer-events:none;display:block}
+.biome-blend{position:absolute;z-index:1;background-repeat:repeat;background-size:cover;pointer-events:none;opacity:.67;mix-blend-mode:normal}
+.biome-blend::after{content:'';position:absolute;inset:0;background:var(--neighbor-tone);opacity:.20}
+.biome-blend.east{right:0;top:0;bottom:0;width:12%;mask-image:linear-gradient(to right,transparent,#000);-webkit-mask-image:linear-gradient(to right,transparent,#000)}
+.biome-blend.west{left:0;top:0;bottom:0;width:12%;mask-image:linear-gradient(to left,transparent,#000);-webkit-mask-image:linear-gradient(to left,transparent,#000)}
+.biome-blend.north{top:0;left:0;right:0;height:12%;mask-image:linear-gradient(to top,transparent,#000);-webkit-mask-image:linear-gradient(to top,transparent,#000)}
+.biome-blend.south{bottom:0;left:0;right:0;height:12%;mask-image:linear-gradient(to bottom,transparent,#000);-webkit-mask-image:linear-gradient(to bottom,transparent,#000)}
+.terrain-trails{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.scenery-prop{position:absolute;object-fit:contain;transform:translate(-50%,-82%);max-width:none;filter:drop-shadow(1px 3px 3px #26362055);pointer-events:none;user-select:none}
+.scenery-prop.named-vista{filter:drop-shadow(1px 5px 6px #15291c64)}
+.terrain-mote{position:absolute;width:4px;height:4px;background:#fff7ad;border-radius:50%;box-shadow:0 0 9px 2px #e6ff9b8c;opacity:.4;z-index:96;pointer-events:none;animation:floatMote 6s ease-in-out infinite}
+@keyframes floatMote{0%,100%{transform:translate(-12px,8px);opacity:.12}50%{transform:translate(15px,-14px);opacity:.75}}
+#worldLight{inset:-100%;z-index:100}
+#worldPanel[data-camera="fit"] #worldLight{inset:0}
+#worldPanel .world-entity.landmark{width:calc(var(--entity-size)*1.92);height:calc(var(--entity-size)*1.92)}
+#worldPanel .world-entity.landmark::before{border:0;opacity:.28}
+#worldPanel .world-entity.vista{width:calc(var(--entity-size)*2.2);height:calc(var(--entity-size)*2.2);background:transparent!important;filter:none}
+#worldPanel .world-entity.vista::before{display:none}
+#worldPanel .world-entity.gate{width:calc(var(--entity-size)*1.15)!important;height:calc(var(--entity-size)*1.15)!important;transform:translate(-50%,-77%);filter:drop-shadow(0 2px 4px #0d221b80)}
+#worldPanel .world-entity.gate img{object-fit:contain}
+#worldPanel .world-entity.gate .gate-symbol{inset:auto 0 0 auto;width:30px;height:30px;line-height:1;border:1px solid #f1e8b3a0;border-radius:50%;background:#1b392bc9;box-shadow:none;z-index:3;font-size:18px}
+#worldPanel .world-entity.gate:not(.locked):not(.nearby):not(.selected) .gate-symbol{opacity:.65}
+#worldPanel .world-entity.gate.locked .gate-symbol{width:40px;height:40px;background:#563b27e7;border:1px solid #f6d198;color:#f6d198;font-size:21px;box-shadow:0 0 16px #f3bd7299}
+#worldPanel .world-entity.gate .world-name{bottom:-7px}
+#worldPanel .world-entity .world-name{opacity:0;transition:opacity .16s;max-width:140px}
+#worldPanel .world-entity.nearby .world-name,#worldPanel .world-entity.selected .world-name,#worldPanel .world-entity:hover .world-name,#worldPanel .world-entity:focus-visible .world-name,#worldPanel .world-entity.gate.locked .world-name{opacity:1}
+#worldPanel .world-entity.vista .world-name{background:#2a442dca;border:1px solid #d1dca26e;color:#f7edcc}
+#worldPanel .world-entity .activity-mark{opacity:0;transition:opacity .16s}
+#worldPanel .world-entity.nearby .activity-mark,#worldPanel .world-entity.selected .activity-mark{opacity:1}
+#worldPanel .world-player b{opacity:0}
+#worldPanel .world-player .player-ring{border:1px solid #d5ffdf99;box-shadow:0 0 5px #a0e9b755;background:#81d9b318;opacity:.65}
+#worldPanel[data-camera="fit"] .world-entity.landmark .world-name{opacity:1;font-size:8px!important}
+#worldPanel[data-camera="fit"] .world-entity.vista .world-name{opacity:1;font-size:8px!important}
+#worldPanel[data-camera="fit"] .world-player b{opacity:1}
+/* Motion: use the original painted sprites with brief gait-specific squash,
+   stretch, tilt and bounce, rather than moving a rigid sticker. */
+#worldPanel .world-player img,#worldPanel .world-entity.wildlife img,#worldPanel .world-entity.rare img{transform-origin:50% 82%;will-change:transform;animation:creatureIdle 2.7s ease-in-out infinite;animation-delay:var(--motion-offset,0s)}
+#worldPanel .world-player.walking img,#worldPanel .world-entity.walking img{animation:creatureTrot .32s ease-in-out infinite;animation-delay:var(--motion-offset,0s)}
+#worldPanel [data-gait="stride"].walking img{animation:creatureStride .43s ease-in-out infinite}
+#worldPanel [data-gait="flutter"].walking img{animation:creatureFlutter .39s ease-in-out infinite}
+#worldPanel [data-gait="sway"].walking img{animation:creatureSway .48s ease-in-out infinite}
+#worldPanel .world-player.walking::before,#worldPanel .world-entity.walking::before{animation:gaitShadow .32s ease-in-out infinite}
+@keyframes creatureIdle{0%,100%{transform:scale(1,1)}50%{transform:translateY(-1.5px) scale(1.018,.982)}}
+@keyframes creatureTrot{0%,100%{transform:translateY(0) scale(1.07,.92) rotate(-2deg)}25%{transform:translateY(-6px) scale(.96,1.065) rotate(2.5deg)}50%{transform:translateY(-2px) scale(1.035,.97) rotate(-1deg)}75%{transform:translateY(-5px) scale(.97,1.045) rotate(2deg)}}
+@keyframes creatureStride{0%,100%{transform:translateY(0) rotate(-3deg) scale(1.06,.94)}50%{transform:translateY(-5px) rotate(3deg) scale(.985,1.035)}}
+@keyframes creatureFlutter{0%,100%{transform:translateY(-4px) rotate(-3deg) scale(1.075,.97)}50%{transform:translateY(-10px) rotate(3deg) scale(.96,1.055)}}
+@keyframes creatureSway{0%,100%{transform:translateY(-2px) rotate(-5deg) scale(1.02,.98)}50%{transform:translateY(-5px) rotate(4deg) scale(.98,1.02)}}
+@keyframes gaitShadow{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(.79);opacity:.40}}
+#worldPanel[data-menu="open"] .world-player img,#worldPanel[data-menu="open"] .world-entity img,#worldPanel[data-menu="open"] .terrain-mote{animation-play-state:paused!important}
+
+/* Almost HUD-free exploration. The menu's hit target stays accessible but
+   translucent at rest; the full information panel appears only on demand. */
+#worldPanel .world-hud{display:flex;justify-content:flex-end;pointer-events:none;gap:0}
+#worldPanel .world-menu-toggle{opacity:.46;background:#12251f60;border:1px solid #fff8d75c;box-shadow:0 2px 5px #14291d40;backdrop-filter:none;min-height:45px;padding:6px 11px;transition:opacity .18s,background .18s;color:#fff;text-shadow:0 1px 4px #102318}
+#worldPanel .world-menu-toggle:hover,#worldPanel .world-menu-toggle:focus-visible,#worldPanel .world-menu-toggle:active{opacity:1;background:#153326ed}
+#worldPanel .world-menu-toggle>span{font-size:22px}
+#worldPanel .world-menu-toggle b{font-size:11px}
+#worldPanel .world-move-hint{display:none}
+#worldPanel .world-controls{justify-content:flex-end}
+#worldPanel .world-quick{margin-left:auto}
+#worldPanel .world-minimap{display:flex;align-items:center;gap:5px;justify-content:center;width:auto;min-width:48px;min-height:43px;padding:6px 9px;background:#12251f60;border:1px solid #fff8d75c;box-shadow:none;backdrop-filter:none;opacity:.5;transition:opacity .18s;text-shadow:0 1px 3px #0b2017}
+#worldPanel .world-minimap:hover,#worldPanel .world-minimap:focus-visible,#worldPanel .world-minimap:active{opacity:1;background:#153326e8}
+#worldPanel .world-minimap>span:first-child{font-size:19px}
+#worldPanel .world-minimap>span:last-of-type{font-size:11px}
+#worldPanel .world-joystick{opacity:.42;transition:opacity .18s;backdrop-filter:none;box-shadow:none}
+#worldPanel .world-joystick:active{opacity:.9}
+#worldPanel .world-menu-shade{background:#09180c30;backdrop-filter:none}
+#worldPanel .world-menu{background:linear-gradient(135deg,#1b382dd9,#152d24eb);backdrop-filter:blur(10px);border-color:#d1eacb80;box-shadow:0 6px 26px #07190d80}
+#worldPanel .world-menu-heading{position:sticky;top:-1px;background:#1b382dec;padding:8px 0;z-index:4;backdrop-filter:blur(7px)}
+.menu-region{margin:6px 0 12px;border-bottom:1px solid #b0d09642;padding:0 0 10px}
+.menu-region h2{font-size:24px;margin:4px 0;color:#fff1c9}
+.menu-region p:not(.kicker){font-size:11px;line-height:1.5;color:#c3ddbe}
+#worldPanel .world-vitals{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 12px;padding:8px;background:#152a20a0;border-color:#95bc7769;gap:5px}
+#worldPanel .world-vitals span{display:grid;gap:3px;border:0;padding:5px 6px;min-width:0}
+#worldPanel .world-vitals small{font-size:10px;white-space:normal}
+#worldPanel .world-vitals b{font-size:15px;color:#f4f3d6}
+.world-area-intro{position:absolute;z-index:142;top:10%;left:50%;width:min(83vw,660px);transform:translateX(-50%);display:grid;justify-items:center;gap:7px;padding:16px 12px;color:#fff7db;text-align:center;pointer-events:none;text-shadow:0 3px 9px #142414,0 1px 3px #0f2515;opacity:0}
+.world-area-intro::before{content:'';position:absolute;inset:-14px -6px;background:radial-gradient(ellipse,#142c20ac,#142c2038 52%,transparent 72%);z-index:-1}
+.world-area-intro.show{animation:areaTitle 2.65s ease-in-out forwards}
+.world-area-intro span{font-size:10px;letter-spacing:.19em;text-transform:uppercase;font-weight:700}
+.world-area-intro strong{font:700 clamp(23px,4.5vw,43px)/1.14 Georgia,serif}
+.world-area-intro i{height:1px;width:52%;max-width:240px;background:linear-gradient(90deg,transparent,#f8e9a6,transparent)}
+@keyframes areaTitle{0%{opacity:0;transform:translate(-50%,-8px)}15%,77%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-6px)}}
+#worldPanel[data-menu="open"] .world-area-intro{visibility:hidden}
+#worldPanel .world-toast{top:auto;bottom:max(80px,calc(env(safe-area-inset-bottom) + 70px));max-width:min(88vw,520px);background:#142e23c9;font-size:12px;z-index:141}
+#worldPanel .world-encounter-panel:not([hidden])~.world-controls{pointer-events:none}
+@media(max-width:840px),(pointer:coarse){
+ #worldPanel .world-controls{justify-content:space-between}
+ #worldPanel .world-quick{margin-left:auto}
+ #worldPanel .world-toast{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 115px)}
+ #worldPanel .world-area-intro{top:9%;width:88vw}
+ #worldPanel .world-menu-toggle{min-height:44px}
+ #worldPanel .world-minimap{min-height:44px}
+ #worldPanel .world-entity.gate.locked .gate-symbol{width:33px;height:33px;font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){#worldPanel .world-player img,#worldPanel .world-entity img,#worldPanel .terrain-mote,#worldPanel .world-player.walking::before,#worldPanel .world-entity.walking::before{animation:none!important}.world-area-intro.show{animation:none;opacity:1}.world-menu-toggle,.world-minimap{transition:none}}

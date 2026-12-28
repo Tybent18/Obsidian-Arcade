@@ -441,3 +441,32 @@ test('Evolutia immersive camera covers or fits the viewport and correctly transf
   const p=CAM.toWorld({left:t.x,top:t.y,width:t.size,height:t.size},t.x+x*t.size,t.y+y*t.size);assert.ok(Math.abs(p.x-x)<1e-8&&Math.abs(p.y-y)<1e-8);
  }
 });
+
+const EXPANSE=require('../games/evolutia/expanse.js');
+test('Evolutia continuous landscape spans 8 distinct regions with larger follow camera and reciprocal edge coordinates',()=>{
+ assert.equal(Object.keys(EXPANSE.landmarks).length,8);assert.equal(EXPANSE.SCALE,2.65);
+ for(const h of Object.keys(EV.habitats)){
+  assert.equal(EXPANSE.scenery(h).length,3);assert.equal(EXPANSE.decorations(h).length,38);
+  assert.deepEqual(EXPANSE.decorations(h),EXPANSE.decorations(h));
+  for(const g of HOME.neighbors(h)){
+   const p=EXPANSE.gatePoint(g),q=EXPANSE.transfer(p,g.direction),a=EXPANSE.globalPosition(h,p),b=EXPANSE.globalPosition(g.to,q);
+   assert.ok(EXPANSE.dist(a,b)<.005,'coordinate shift is less than one half percent of a region');
+   assert.equal(EXPANSE.gateAt(h,p).to,g.to);assert.ok(EXPANSE.canStand(h,p));assert.ok(EXPANSE.canStand(g.to,q));
+   const e1=Object.fromEntries(HOME.neighbors(h).map(x=>[x.direction,true])),e2=Object.fromEntries(HOME.neighbors(g.to).map(x=>[x.direction,true]));
+   const v1=CAM.regionLayout(1200,800,p,'follow',EXPANSE.SCALE,e1),v2=CAM.regionLayout(1200,800,q,'follow',EXPANSE.SCALE,e2);
+   assert.equal(v1.size,v2.size);assert.equal(v1.size,3180);
+   const before={x:v1.x+p.x*v1.size,y:v1.y+p.y*v1.size},after={x:v2.x+q.x*v2.size,y:v2.y+q.y*v2.size};assert.ok(EXPANSE.dist(before,after)<1e-7,'player and camera do not jump at shared borders');
+  }
+ }
+});
+test('Evolutia automatic walking routes avoid scenery and can reach every actual facility, resource, landmark and border',()=>{
+ for(const h of Object.keys(EV.habitats)){
+  const start={x:.5,y:.72},targets=[...HOME.landmarks,...Object.values(EXPANSE.resources),...EXPANSE.scenery(h),...HOME.neighbors(h).map(g=>EXPANSE.gatePoint(g))];
+  for(const p of targets){const path=EXPANSE.route(h,start,p);assert.ok(path.length,h+' '+JSON.stringify(p));let from=start;for(const q of path){assert.ok(EXPANSE.segment(h,from,q),'route segment crosses a static obstacle');from=q;}assert.ok(EXPANSE.dist(from,p)<EXPANSE.REACH,'target accessible to interaction');}
+  for(const o of EXPANSE.obstacles(h))assert.equal(EXPANSE.canStand(h,o),false);
+ }
+});
+test('Evolutia scenic discoveries award knowledge once, cannot be claimed from other habitats, and save valid positions',()=>{
+ let s=EV.fresh();const p=EXPANSE.scenery('meadow')[0];assert.equal(EV.discoverScenery(s,'forest-vista-0'),null);assert.ok(EV.discoverScenery(s,p.id));assert.equal(s.knowledge,1);assert.equal(EV.discoverScenery(s,p.id),null);assert.equal(s.scenery.length,1);
+ s.positions.meadow={x:.5,y:.54};s.positions.forest={x:1e8,y:-1};s=EV.sanitize(JSON.parse(JSON.stringify(s)));assert.deepEqual(s.positions.meadow,{x:.5,y:.54});assert.equal(s.positions.forest,undefined);assert.deepEqual(s.scenery,[p.id]);assert.equal(EV.discoverScenery(s,p.id),null);
+});

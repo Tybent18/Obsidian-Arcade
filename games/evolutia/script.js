@@ -6,8 +6,10 @@
  let state=load(),tab='sanctuary',active=null,answers=[],round=0,locked=false,studied=false,sequence=[],timingStart=0,raf=0,pos=0;
  const field=globalThis.EvolutiaWorldUI.create({
   tab:setTab,
-  cross:h=>{const p=R.cross(state,h);if(!p)return false;render();status('Entered '+R.habitats[h].name+'.');return true;},
+  cross:h=>{const p=R.cross(state,h);if(!p)return false;render();$('status').textContent='Entered '+R.habitats[h].name+'.';return true;},
   facility:facilityAction,
+  position:(h,p)=>{if(R.unlocked(state,h)){state.positions[h]={x:p.x,y:p.y};save();}},
+  discover:id=>{const p=R.discoverScenery(state,id);if(!p)return false;save();renderJournal();status('Discovered '+p.name+' · +1 Knowledge');return true;},
   action:(id,action)=>{const result=R.worldAction(state,id,action);if(result){render();status(result.message);}},
   wait:()=>{R.wait(state);render();status('Time passed. '+R.time(state).phase+' · Day '+state.day+'.');},
   purchase:k=>{if(E.purchase(state,k)){render();status('Built '+E.furnishings[k].name+'.');}},

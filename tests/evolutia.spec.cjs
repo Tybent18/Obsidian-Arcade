@@ -9,7 +9,7 @@ async function tap(page,locator,touch){
 }
 async function menu(page,touch){await tap(page,page.locator('#worldMenuToggle'),touch);await expect(page.locator('#worldMenu')).toBeVisible();}
 async function approach(page,id,touch){await menu(page,touch);await tap(page,page.locator('[data-target="'+id+'"]'),touch);await expect(page.locator('#worldMenu')).toBeHidden();}
-async function facility(page,id,touch){await approach(page,id,touch);const open=page.locator('[data-world-action="open"]');await expect(open).toBeEnabled({timeout:8000});await tap(page,open,touch);await expect(page.locator('#worldFacility')).toBeVisible();}
+async function facility(page,id,touch){await approach(page,id,touch);const open=page.locator('[data-world-action="open"]');await expect(open).toBeEnabled({timeout:12000});await tap(page,open,touch);await expect(page.locator('#worldFacility')).toBeVisible();}
 async function play(page,s,a,touch){
  const c=R.challenge(s,a);await tap(page,page.locator('[data-activity="'+a+'"]'),touch);
  await expect(page.locator('#challenge')).toBeVisible();
@@ -58,7 +58,7 @@ test('Evolutia roaming follows real target movement and modifies persistent habi
  test.setTimeout(60000);const touch=Boolean(info.project.use.hasTouch),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(url);await tap(page,page.locator('#worldTab'),touch);await expect(page.locator('#worldStage')).toBeVisible();await expect(page.locator('#worldPlayerArt')).toHaveAttribute('src','visuals/sprite-origin.webp');await expect.poll(()=>page.locator('#worldPlayerArt').evaluate(i=>i.complete&&i.naturalWidth>0)).toBe(true);
  const initial=await page.locator('#worldPlayer').evaluate(el=>el.style.left+':'+el.style.top);
- await approach(page,'branches',touch);await expect(page.locator('[data-world-action="gather"]')).toBeEnabled({timeout:8000});
+ await approach(page,'branches',touch);await expect(page.locator('[data-world-action="gather"]')).toBeEnabled({timeout:12000});
  expect(await page.locator('#worldPlayer').evaluate(el=>el.style.left+':'+el.style.top)).not.toBe(initial);
  await tap(page,page.locator('[data-world-action="gather"]'),touch);await expect(page.locator('#worldToast')).toContainText('Gathered 2 fallen materials');
  await expect(page.locator('[data-world-action="gather"]')).toBeDisabled();await expect(page.locator('#worldMetrics')).toContainText('Vegetation');await expect(page.locator('#worldVitals')).toContainText('Stamina');
@@ -71,7 +71,7 @@ test('Evolutia social wildlife, invitation and sanctuary furnishings survive a r
  const a=s.ecosystem.habitats.meadow.animals[0];a.trust=4;a.observed=true;
  await page.addInitScript(({key,data})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(data));},{key:R.SAVE_KEY,data:s});
  await page.goto(url);await tap(page,page.locator('#worldTab'),touch);await approach(page,a.id,touch);
- await expect(page.locator('[data-world-action="invite"]')).toBeEnabled({timeout:8000});await tap(page,page.locator('[data-world-action="invite"]'),touch);await expect(page.locator('#status')).toContainText('sanctuary visitor');
+ await expect(page.locator('[data-world-action="invite"]')).toBeEnabled({timeout:12000});await tap(page,page.locator('[data-world-action="invite"]'),touch);await expect(page.locator('#status')).toContainText('sanctuary visitor');
  await menu(page,touch);await tap(page,page.locator('#worldHome'),touch);await tap(page,page.locator('#homeCustom summary'),touch);await expect(page.locator('#visitorList')).toContainText(a.name);
  await tap(page,page.locator('[data-buy-furnishing="garden"]'),touch);await expect(page.locator('#homeSummary')).toHaveText('1 / 6 placed');
  await tap(page,page.locator('[data-slot="2"]'),touch);await expect(page.locator('[data-slot="2"]')).toContainText('Bloom garden');
@@ -80,7 +80,7 @@ test('Evolutia social wildlife, invitation and sanctuary furnishings survive a r
 test('Evolutia rare wildlife appears only in its conditions and enters the guide after observation',async({page},info)=>{
  test.setTimeout(60000);const touch=Boolean(info.project.use.hasTouch),s=R.fresh('rare-field');s.ecosystem.habitats.meadow.flora=90;
  await page.addInitScript(({key,data})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(data));},{key:R.SAVE_KEY,data:s});
- await page.goto(url);await tap(page,page.locator('#worldTab'),touch);await approach(page,'bloomhart',touch);await expect(page.locator('[data-world-action="rare"]')).toBeEnabled({timeout:8000});await tap(page,page.locator('[data-world-action="rare"]'),touch);
+ await page.goto(url);await tap(page,page.locator('#worldTab'),touch);await approach(page,'bloomhart',touch);await expect(page.locator('[data-world-action="rare"]')).toBeEnabled({timeout:12000});await tap(page,page.locator('[data-world-action="rare"]'),touch);
  await expect(page.locator('#status')).toContainText('Rare discovery: Bloomhart');await expect(page.locator('[data-target="bloomhart"]')).toHaveCount(0);
  await menu(page,touch);await tap(page,page.locator('#worldJournal'),touch);await expect(page.locator('#rareGuide')).toContainText('Discovered on day 1');await expect(page.locator('#codex')).toContainText('Bloomhart');
 });
@@ -88,14 +88,14 @@ test('Evolutia rare wildlife appears only in its conditions and enters the guide
 test('Evolutia immersive field, paused menu, connected borders and locked gates',async({page},info)=>{
  test.setTimeout(90000);const touch=Boolean(info.project.use.hasTouch),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(url);await tap(page,page.locator('#worldTab'),touch);
- await expect(page.locator('#worldMenu')).toBeHidden();await expect.poll(()=>page.locator('#worldStage').evaluate(el=>{const r=el.getBoundingClientRect();return Math.abs(r.width-innerWidth)<3&&Math.abs(r.height-innerHeight)<3;})).toBe(true);
+ await expect(page.locator('#worldMenu')).toBeHidden();await expect(page.locator('#worldVitals')).toBeHidden();await expect(page.locator('#worldAreaName')).toHaveText('Sunpetal Meadow');await expect.poll(()=>page.locator('#worldStage').evaluate(el=>{const r=el.getBoundingClientRect();return Math.abs(r.width-innerWidth)<3&&Math.abs(r.height-innerHeight)<3;})).toBe(true);
  await tap(page,page.locator('#worldMapToggle'),touch);await expect(page.locator('#worldPanel')).toHaveAttribute('data-camera','fit');expect(await page.locator('#worldSurface').evaluate(el=>{const r=el.getBoundingClientRect();return r.width<=innerWidth+1&&r.height<=innerHeight+1;})).toBe(true);
- await tap(page,page.locator('#worldMapToggle'),touch);await expect(page.locator('#worldPanel')).toHaveAttribute('data-camera','follow');
- await menu(page,touch);await expect(page.locator('#worldAtlas button')).toHaveCount(8);await expect(page.locator('#worldUnlockCount')).toHaveText('3 / 8 open');
+ await tap(page,page.locator('#worldMapToggle'),touch);await expect(page.locator('#worldPanel')).toHaveAttribute('data-camera','follow');expect(await page.locator('#worldSurface').evaluate(el=>el.getBoundingClientRect().width>Math.max(innerWidth,innerHeight)*2.5)).toBe(true);
+ await menu(page,touch);await expect(page.locator('#worldVitals')).toBeVisible();await expect(page.locator('#worldTitle')).toBeVisible();await expect(page.locator('#worldAtlas button')).toHaveCount(8);await expect(page.locator('#worldUnlockCount')).toHaveText('3 / 8 open');
  const pos=await page.locator('#worldPlayer').evaluate(e=>e.style.left+e.style.top);await page.waitForTimeout(200);expect(await page.locator('#worldPlayer').evaluate(e=>e.style.left+e.style.top)).toBe(pos);
- await tap(page,page.locator('[data-target="gate-east"]'),touch);await expect(page.locator('#worldTitle')).toHaveText('Elderwood Forest',{timeout:8000});await expect(page.locator('#worldMenu')).toBeHidden();
+ await tap(page,page.locator('[data-target="gate-east"]'),touch);await expect(page.locator('#worldTitle')).toHaveText('Elderwood Forest',{timeout:12000});await expect(page.locator('#worldAreaName')).toHaveText('Elderwood Forest');await expect(page.locator('#worldMenu')).toBeHidden();await expect(page.locator('[data-region="forest"]')).toHaveClass(/current/);
  await approach(page,'gate-east',touch);await expect(page.locator('#worldEncounter')).toContainText('Locked');await expect(page.locator('[data-world-action="cross"]')).toBeDisabled();await expect(page.locator('#worldTitle')).toHaveText('Elderwood Forest');
- await approach(page,'gate-west',touch);await expect(page.locator('#worldTitle')).toHaveText('Sunpetal Meadow',{timeout:8000});
+ await approach(page,'gate-west',touch);await expect(page.locator('#worldTitle')).toHaveText('Sunpetal Meadow',{timeout:12000});
  await menu(page,touch);await tap(page,page.locator('#worldGenome'),touch);await expect(page.locator('#genomePanel')).toBeVisible();await tap(page,page.locator('#worldTab'),touch);await expect(page.locator('#worldMenu')).toBeHidden();
  if(!touch){const before=await page.locator('#worldPlayer').evaluate(e=>e.style.top);await page.keyboard.down('ArrowDown');try{await expect.poll(()=>page.locator('#worldPlayer').evaluate(e=>e.style.top)).not.toBe(before);}finally{await page.keyboard.up('ArrowDown');}await page.keyboard.press('Escape');await expect(page.locator('#worldMenu')).toBeVisible();await page.keyboard.press('Escape');await expect(page.locator('#worldMenu')).toBeHidden();}
  else await expect(page.locator('#worldJoystick')).toBeVisible();
@@ -118,4 +118,25 @@ test('Evolutia walk-up facilities craft food, switch companions, breed and hatch
  await tap(page,page.locator('[data-facility-action="hatch"]'),touch);await expect(page.locator('#facilityStatus')).toContainText('Acorn hatched');
  await page.reload();await tap(page,page.locator('#worldTab'),touch);await facility(page,'lodge',touch);await expect(page.locator('#facilityBody')).toContainText('Companions · 3 / 40');await expect(page.locator('#facilityBody')).toContainText('Acorn');expect(errors).toEqual([]);
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('evolutia-life-v2')));expect(saved.homestead.eggs).toHaveLength(0);expect(saved.homestead.creatures).toHaveLength(2);expect(saved.homestead.meals.salad).toBe(0);
+});
+
+test('Evolutia expanded terrain scrolls, creatures animate, and scenic discoveries save without cluttering the field',async({page},info)=>{
+ test.setTimeout(60000);const touch=Boolean(info.project.use.hasTouch),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(url);await tap(page,page.locator('#worldTab'),touch);
+ await expect(page.locator('#worldAreaIntro')).toBeVisible();await expect(page.locator('#worldAreaIntro')).toBeHidden({timeout:6000});await expect(page.locator('#worldVitals')).toBeHidden();
+ const terrain=page.locator('.terrain-region.current');await expect(terrain.locator('.ground-tiles img')).toHaveCount(9);await expect(terrain.locator('.scenery-prop')).toHaveCount(41);
+ expect(await page.locator('#worldSurface').evaluate(el=>el.getBoundingClientRect().width>Math.max(innerWidth,innerHeight)*2.5)).toBe(true);
+ await expect.poll(()=>terrain.locator('.ground-tiles img').first().evaluate(el=>el.complete&&el.naturalWidth>0)).toBe(true);
+ await tap(page,page.locator('#worldMapToggle'),touch);await expect(page.locator('#worldPanel')).toHaveAttribute('data-camera','fit');
+ // Touch the real, visible landmark on the atlas-sized field; the creature
+ // must walk there rather than receive a reward directly from a menu.
+ await tap(page,page.locator('[data-world-id="meadow-vista-0"]'),touch);
+ await expect(page.locator('#worldPlayer')).toHaveClass(/walking/,{timeout:4000});
+ expect(await page.locator('#worldPlayerArt').evaluate(el=>getComputedStyle(el).animationName)).toMatch(/creatureTrot/);
+ await expect(page.locator('#worldToast')).toContainText('Discovered Dawnblossom Tree',{timeout:12000});
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('evolutia-life-v2')).scenery.includes('meadow-vista-0'))).toBe(true);
+ await menu(page,touch);await expect(page.locator('#worldScenicCount')).toContainText('1 / 3');
+ const pos=await page.evaluate(()=>JSON.parse(localStorage.getItem('evolutia-life-v2')).positions.meadow);
+ expect(pos.x).toBeLessThan(.29);expect(pos.y).toBeLessThan(.28);
+ await tap(page,page.locator('#worldJournal'),touch);await expect(page.locator('#scenicJournal')).toContainText('Dawnblossom Tree');
+ await page.reload();await tap(page,page.locator('#worldTab'),touch);await menu(page,touch);await expect(page.locator('#worldScenicCount')).toContainText('1 / 3');expect(errors).toEqual([]);
 });

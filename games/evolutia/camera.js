@@ -7,5 +7,10 @@ function layout(width,height,player,mode='follow'){
  return {size,x:fit?(w-size)/2:clamp(w/2-player.x*size,w-size,0),y:fit?(h-size)/2:clamp(h/2-player.y*size,h-size,0)};
 }
 function toWorld(rect,x,y){return {x:clamp((x-rect.left)/Math.max(1,rect.width),0,1),y:clamp((y-rect.top)/Math.max(1,rect.height),0,1)};}
-return Object.freeze({layout,toWorld});
+function regionLayout(width,height,player,mode,scale,edges={}){
+ if(mode==='fit')return layout(width,height,player,mode);
+ const w=Math.max(1,width),h=Math.max(1,height),size=Math.max(w,h)*scale,centerX=w/2-player.x*size,centerY=h/2-player.y*size;
+ return {size,x:clamp(centerX,edges.east?-size:w-size,edges.west?w/2:0),y:clamp(centerY,edges.south?-size:h-size,edges.north?h/2:0)};
+}
+return Object.freeze({layout,toWorld,regionLayout});
 });

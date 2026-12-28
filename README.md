@@ -45,7 +45,7 @@ Connect matching elements to cast attacks, shields, healing and ultimates.
 
 ### Evolutia demo
 
-*Recorded preview: V0.1 prototype. The current V0.5 game has full-viewport roaming, connected gated habitats, cooking, companion management and hatcheries.*
+*Recorded preview: V0.1 prototype. The current V0.6 game has eight expansive connected regions, a low-clutter field HUD, terrain trails and scenic discoveries, cooking, companion management and hatcheries.*
 
 [![Evolutia animated gameplay preview](demos/previews/evolutia.gif)](demos/evolutia.mp4)
 
@@ -88,7 +88,7 @@ Battle spinning tops using directional dashes, collision physics and charged abi
 ## Engineering highlights
 
 - **Chainbound:** Grid adjacency, chain validation, combo scoring, gravity refill and legal-move generation.
-- **Evolutia:** Persistent seeded ecology, eight connected habitats, full-viewport exploration, on-demand menu, regional recipes, playable companion lodge, eggs and breeding integrated with seven adaptive traits and branching metamorphosis.
+- **Evolutia:** Persistent seeded ecology, eight expansive continuously connected habitats, scenic discovery, animated creature gaits, minimal field HUD, regional recipes, playable companion lodge, eggs and breeding integrated with seven adaptive traits and branching metamorphosis.
 - **Hive Protocol:** Rule-based agents, shared resource discovery, pheromone decay and adaptive opponent policy.
 - **Numeria:** Integer arithmetic, primality, divisibility and attainable-target enumeration.
 - **Paradox:** Breadth-first search, deterministic state transitions, bitmask state and reversible snapshots.
