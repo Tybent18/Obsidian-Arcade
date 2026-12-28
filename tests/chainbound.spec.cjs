@@ -1,17 +1,32 @@
 const {test,expect}=require('@playwright/test');
 const R=require('../games/chainbound/rules.js');
 const url='/games/chainbound/index.html';
-async function cast(page,path){await page.locator('#tapMode').check();for(const i of path)await page.locator('#board .tile').nth(i).click();await expect(page.locator('#commit')).toBeEnabled();await page.locator('#commit').click();}
+// Use actual mouse/touch input at a hit-tested point. WebKit's locator click
+// interceptor can stall after scrolling animated puzzle controls into view.
+async function activate(page,locator,touch=false){
+ await expect(locator).toBeVisible();await expect(locator).toBeEnabled();
+ const point=()=>locator.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,hit=document.elementFromPoint(x,y);return x>=0&&y>=0&&x<innerWidth&&y<innerHeight&&(hit===el||el.contains(hit))?{x,y}:null;});
+ if(!await point())await locator.evaluate(el=>el.scrollIntoView({block:'center',inline:'center',behavior:'instant'}));
+ let p;await expect.poll(async()=>Boolean(p=await point())).toBe(true);
+ if(touch)await page.touchscreen.tap(p.x,p.y);else await page.mouse.click(p.x,p.y);
+}
+async function cast(page,path,touch=null){
+ if(touch===null){await page.locator('#tapMode').check();for(const i of path)await page.locator('#board .tile').nth(i).click();await expect(page.locator('#commit')).toBeEnabled();await page.locator('#commit').click();return;}
+ await page.locator('#tapMode').check();
+ for(const i of path){const tile=page.locator('#board .tile').nth(i);await activate(page,tile,touch);await expect(tile).toHaveAttribute('aria-pressed','true');}
+ await activate(page,page.locator('#commit'),touch);
+}
 async function imageReady(locator){await expect.poll(()=>locator.evaluate(img=>img.complete&&img.naturalWidth>0),{timeout:15000}).toBe(true);}
-test('Chainbound optional mission rewards but does not end battle; actual victory unlocks next floor',async({page})=>{
+test('Chainbound optional mission rewards but does not end battle; actual victory unlocks next floor',async({page},testInfo)=>{
+ const touch=Boolean(testInfo.project.use.hasTouch);
  test.setTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(url);
  await expect(page.locator('#board .tile')).toHaveCount(25);await imageReady(page.locator('#heroIcon .hero-idle'));await imageReady(page.locator('#enemyIcon .beast-sprite'));await imageReady(page.locator('#landscape .arena-image'));
- await expect(page.locator('#floor')).toHaveAttribute('max','1');await cast(page,[10,6,7,8,12,13,14,19,23]);
+ await expect(page.locator('#floor')).toHaveAttribute('max','1');await cast(page,[10,6,7,8,12,13,14,19,23],touch);
  await expect(page.locator('#objectiveType')).toHaveText('BONUS EARNED');await expect(page.locator('#energyText')).toHaveText('4/10');await expect(page.locator('#resultPanel')).toBeHidden();await expect(page.locator('#enemyHealth')).toHaveText('96 / 96');
- await cast(page,[5,10,6,12,13]);await cast(page,[3,9,14,19]);await expect(page.locator('#ultimate')).toBeEnabled();await page.locator('#ultimate').click();
+ await cast(page,[5,10,6,12,13],touch);await cast(page,[3,9,14,19],touch);await activate(page,page.locator('#ultimate'),touch);
  await expect(page.locator('#resultTitle')).toContainText('Victory');await expect(page.locator('#floor')).toHaveAttribute('max','2');
  const next=page.locator('#next');await expect(next).toBeVisible();await expect(next).toBeEnabled();await expect.poll(()=>next.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&(hit===el||el.contains(hit));})).toBe(true);
- await next.click();await expect(page.locator('#stage')).toHaveText('2');await expect(page.locator('#resultPanel')).toBeHidden();await expect(page.locator('#board .tile').first()).toBeEnabled();await expect(page.locator('#energyText')).toHaveText('0/10');expect(errors).toEqual([]);
+ await activate(page,next,touch);await expect(page.locator('#stage')).toHaveText('2');await expect(page.locator('#resultPanel')).toBeHidden();await expect(page.locator('#board .tile').first()).toBeEnabled();await expect(page.locator('#energyText')).toHaveText('0/10');expect(errors).toEqual([]);
 });
 test('Chainbound laboratory is reproducible on a variable grid and sticky combat layout fits',async({page})=>{
  const seed='browser-test',floor=17,c=R.config('laboratory',seed,floor),g=R.generate(c);await page.goto(url+'?mode=laboratory&seed='+seed+'&floor='+floor);

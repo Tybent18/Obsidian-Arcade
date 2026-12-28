@@ -197,3 +197,8 @@
 #resultPanel p{font-size:clamp(10px,2.7vw,13px);line-height:1.3}
 #ultimateArt,#ultimateArt *{pointer-events:none!important}
 @media(max-height:420px){#resultPanel{bottom:6px;padding:7px 10px}#resultPanel p{margin:3px 0 5px}#resultPanel .result-actions button{min-height:36px;padding:5px 8px}}
+
+/* Keep the interactive surfaces stationary during activation. The rune art and
+   battlefield still animate independently, including on touch devices. */
+#board .tile:active:not(:disabled),#resultPanel button:active:not(:disabled){transform:none}
+#resultPanel button,#ultimate,.board-actions button{touch-action:manipulation}
