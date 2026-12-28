@@ -82,12 +82,10 @@ async function spinfinity(){
 
   },{max:32});
  await clip('05-abilities','Unleash your spirit','Training mode lets you practice each move.',async()=>{
-    await p.locator('#mode').selectOption('training');await click('#enterBattle');await pause(800);await click('#launch');await pause(300);
-    await waitEnabled('#special',5000);cap('BURST — fast, affordable and easy to charge.');await click('#special');await pause(1400);
-    await waitEnabled('#dark',9000);cap('DARK — exclusive to Dark fusion wheels.');await click('#dark');await ready('#aimPanel');const r=await p.locator('#arena').boundingBox();await p.mouse.click(r.x+r.width*.70,r.y+r.height*.42);cap('Tap a landing point, then Confirm target.');await pause(900);await click('#confirmAim');await pause(1900);
-    if(!await p.locator('#raw').isEnabled()){if(await p.locator('#result').isVisible()||Number((await p.locator('#playerHP').innerText()).replace('%',''))<25){await click('#reset');await click('#launch');}}
-    await waitEnabled('#raw',10000).catch(async()=>{await click('#reset');await click('#launch');await waitEnabled('#raw',5000);});
-    cap('RAW — the strongest move, at full charge.');await click('#raw');await pause(2200);
+    const restart=async()=>{await p.goto('http://127.0.0.1:8873/games/spinfinity/index.html?tour=1&mode=training&core=dark&screen=battle');await ready('#launch');await pause(750);await click('#launch');};
+    await ready('#launch');await click('#launch');await waitEnabled('#special',3000);cap('BURST — fast, affordable and easy to charge.');await click('#special');await pause(1800);
+    await restart();await waitEnabled('#dark',3000);cap('DARK — exclusive to Dark fusion wheels.');await click('#dark');await ready('#aimPanel');const r=await p.locator('#arena').boundingBox();await p.mouse.click(r.x+r.width*.70,r.y+r.height*.42);cap('Tap a landing point, then Confirm target.');await pause(1000);await click('#confirmAim');await pause(2100);
+    await restart();await waitEnabled('#raw',3000);cap('RAW — the strongest move, at full charge.');await click('#raw');await pause(2400);
   },{w:650,h:940,max:32,query:'mode=training&core=dark&screen=battle'});
 
 }
