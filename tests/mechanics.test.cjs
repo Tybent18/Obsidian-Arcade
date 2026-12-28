@@ -55,10 +55,38 @@ test('Chainbound difficulty curve, telegraphs and optional reward rules',()=>{
  }
  assert.ok(hard<easy,'advanced boards should reduce automatic neighboring matches');
 });
-test('Evolutia evolution thresholds, dominant branch and hybrid',()=>run('evolutia',"$('training').addEventListener",`
- render=()=>{};say=()=>{};fresh();gain('power',7);evolve();assert.equal(s.tier,0);gain('power');evolve();assert.equal(s.tier,1);assert.equal(s.form,'power');gain('power',16);evolve();assert.equal(s.tier,2);assert.equal(s.form,'power');
- fresh();gain('power',8);evolve();gain('power',4);gain('guard',12);evolve();assert.equal(s.form,'hybrid');assert.equal(s.tier,2);
-`));
+const EV=require('../games/evolutia/rules.js');
+function perfect(c){return c.rounds.map(r=>c.kind==='memory'?r.sequence:c.kind==='timing'?r.center:r.answer);}
+function playLife(s,a){const c=EV.challenge(s,a);assert.ok(c,'available '+a);const result=EV.complete(s,c,perfect(c));assert.equal(result.success,true);assert.equal(result.hits,3);return result;}
+test('Evolutia: seven adaptation families, 8/24 thresholds, hybrid, and inherited traits do not count as imprints',()=>{
+ const s=EV.fresh();assert.equal(EV.traitKeys.length,7);assert.equal(EV.total(s),0);
+ s.traits.aquatic=7;EV.evolve(s);assert.equal(s.tier,0);s.traits.aquatic++;EV.evolve(s);assert.equal(s.tier,1);assert.equal(EV.formName(s),'Tidefin');
+ s.traits.aquatic=12;s.traits.aerial=12;EV.evolve(s);assert.equal(s.tier,2);assert.equal(EV.artKey(s),'hybrid');assert.match(EV.formName(s),/Chimera/);
+ const h=EV.fresh();h.inherited.aerial=8;EV.evolve(h);assert.equal(h.tier,0);assert.equal(EV.total(h),0);assert.ok(EV.unlocked(h,'sky'));
+ for(const k of EV.traitKeys){const q=EV.fresh();q.traits[k]=24;EV.evolve(q);assert.equal(q.tier,2);assert.equal(EV.artKey(q),k);assert.equal(EV.portraitKey(q),'adult-'+k);assert.equal(EV.formName(q),EV.traits[k].adult);}
+});
+test('Evolutia: deterministic playable challenges, outcomes and no duplicate rewards',()=>{
+ const s=EV.fresh('test-seed');const c=EV.challenge(s,'forage');assert.deepEqual(c,EV.challenge(s,'forage'));assert.equal(c.rounds.length,3);
+ const original=s.food;assert.equal(EV.complete(s,c,perfect(c)).imprints,3);assert.equal(s.traits.botanical,3);assert.ok(s.food>original);assert.ok(s.discoveries.includes('meadow'));assert.equal(EV.complete(s,c,perfect(c)),null);
+ const c2=EV.challenge(s,'forage');assert.notEqual(c.id,c2.id);const failed=c2.rounds.map(r=>(r.answer+1)%3),n=EV.total(s);assert.equal(EV.complete(s,c2,failed).success,false);assert.equal(EV.total(s),n);assert.ok(s.vitality<100);
+ for(const h of ['forest','coast']){assert.ok(EV.travel(s,h));const a=h==='forest'?'echo':'swim';const x=EV.challenge(s,a);assert.equal(x.kind,h==='forest'?'memory':'route');for(let i=0;i<3;i++)assert.ok(EV.correct(x,i,perfect(x)[i]));}
+ EV.travel(s,'meadow');const wind=EV.challenge(s,'wind');assert.equal(wind.kind,'timing');assert.ok(EV.correct(wind,0,wind.rounds[0].center));assert.ok(!EV.correct(wind,0,0));
+});
+test('Evolutia: activity and habitat gates, needs, personality, day cycle and persistent shelter',()=>{
+ const s=EV.fresh('world');assert.equal(EV.unlocked(s,'sky'),false);assert.equal(EV.travel(s,'dunes'),false);assert.equal(EV.available(s,'garden'),false);
+ playLife(s,'forage');playLife(s,'forage');assert.ok(EV.available(s,'garden'));assert.equal(EV.dominantPersonality(s),'cautious');assert.equal(EV.preferred(s),'forage');
+ EV.travel(s,'forest');playLife(s,'climb');playLife(s,'climb');assert.ok(EV.unlocked(s,'dunes'));assert.ok(EV.unlocked(s,'mountain'));assert.equal(s.day,2);assert.ok(s.materials>=3);
+ assert.ok(EV.care(s,'build'));assert.equal(s.shelter,1);const before=s.stamina;EV.care(s,'rest');assert.ok(s.stamina>before);s.nourishment=0;assert.equal(EV.challenge(s,'climb'),null);assert.ok(EV.care(s,'feed'));assert.ok(s.nourishment>0);
+ s.traits.sensory=4;s.traits.aerial=8;s.traits.cognition=4;assert.ok(EV.unlocked(s,'cavern'));assert.ok(EV.unlocked(s,'sky'));assert.ok(EV.unlocked(s,'ruins'));assert.equal(Object.keys(EV.habitats).length,8);
+});
+test('Evolutia: a complete non-combat life cycle and bounded inheritance',()=>{
+ const s=EV.fresh('family','Aster');assert.equal(EV.canInherit(s),false);
+ function task(h,a){EV.travel(s,h);if(s.stamina<30)EV.care(s,'rest');if(s.nourishment<25)EV.care(s,'feed');playLife(s,a);}
+ for(let i=0;i<3;i++)task('meadow','forage');for(let i=0;i<3;i++)task('forest','climb');for(let i=0;i<2;i++)task('coast','swim');
+ assert.equal(EV.total(s),24);assert.equal(s.tier,2);assert.equal(s.discoveries.length,3);assert.ok(EV.care(s,'build'));assert.ok(EV.canInherit(s));
+ const child=EV.offspring(s,'Iris');assert.equal(child.name,'Iris');assert.equal(child.generation,2);assert.equal(child.tier,0);assert.equal(EV.total(child),0);assert.equal(child.lineage[0].name,'Aster');assert.ok(child.codex.includes(EV.formName(s)));assert.equal(child.shelter,1);assert.ok(Object.values(child.inherited).some(n=>n>0));assert.equal(EV.offspring(child,'No'),null);
+ const copy=EV.sanitize(JSON.parse(JSON.stringify(child)));assert.deepEqual(copy,child);assert.equal(EV.sanitize({version:1}).tier,0);
+});
 test('Hive Protocol resource transfer, role preference, trail decay and victory',()=>run('hive-protocol',' document.querySelectorAll("[data-mode]").forEach(b=>b.onclick',`
  renderUI=()=>{};reset();const c=colonies[0],a=agents.find(a=>a.c===c&&a.role==='worker');a.x=c.x;a.y=c.y;a.carry=5;const stock=c.stock;worker(a,.05);assert.equal(c.stock,stock+5);assert.equal(a.carry,0);c.mode='scout';assert.equal(roleToBirth(c),'scout');
  c.trail[0]=10;update(.05);assert.ok(c.trail[0]<10&&c.trail[0]>0);assert.ok(colonies.every(c=>c.stock>=0));colonies[1].hp=-1;update(.05);assert.match(result,/VICTORY/);
@@ -317,4 +345,128 @@ test('Every gym drill is playable through the actual deterministic controls; idl
 test('Sky Descent aims at an off-center selected point; outside targets are clamped to the playable ring',()=>{
  const l=SpinC.freshLoadout('attack');l.burst='dive';const s=SpinP.make({player:SpinC.build('attack',l),mode:'training'});SpinP.start(s);
  const target=SpinP.aimTarget(s,271,112);assert.deepEqual(target,{x:271,y:112});assert.ok(SpinP.ability(s,'burst',target));assert.equal(s.p.leapToX,271);assert.equal(s.p.leapToY,112);assert.ok(SpinP.validTarget(s,SpinP.aimTarget(s,450,-190)));
+});
+
+
+test('Evolutia: seeded activities yield valid, solvable rounds in every habitat at every mastery level',()=>{
+ let checked=0;for(let seed=0;seed<40;seed++)for(const [h,habitat] of Object.entries(EV.habitats))for(const a of habitat.activities){
+  const s=EV.fresh('validation-'+seed);for(const k of EV.traitKeys)s.inherited[k]=12;
+  assert.ok(EV.travel(s,h));s.mastery[h+':'+a]=seed%4;
+  const c=EV.challenge(s,a);assert.ok(c);assert.equal(c.rounds.length,3);
+  if(c.kind==='choice')assert.equal(new Set(c.rounds.map(r=>r.prompt)).size,3);
+  for(const [i,r] of c.rounds.entries()){
+   assert.ok(EV.correct(c,i,perfect(c)[i]));
+   if(c.kind==='choice'||c.kind==='route'){assert.ok(r.answer>=0&&r.answer<3);assert.equal(r.options.length,3);}
+   if(c.kind==='timing'){assert.ok(r.center-r.width/2>=0&&r.center+r.width/2<=1);}
+   if(c.kind==='memory')assert.ok(r.sequence.every(x=>x>=0&&x<EV.symbols.length));
+  }
+  assert.equal(EV.complete(s,c,perfect(c)).hits,3);checked++;
+ }
+ assert.ok(checked>=1000);
+ const h=EV.fresh();h.traits.botanical=12;h.traits.aerial=12;EV.evolve(h);assert.equal(EV.portraitKey(h),'adult-grovewing');
+});
+
+
+const ECO=require('../games/evolutia/ecosystem.js');
+test('Evolutia ecosystem migrates V0.2 saves without losing companions, traits, resources or lineage',()=>{
+ const old=EV.fresh('old','Aster');delete old.ecosystem;old.traits.aquatic=9;old.food=17;old.materials=5;old.shelter=2;EV.evolve(old);const restored=EV.sanitize(old);
+ assert.equal(restored.name,'Aster');assert.equal(restored.traits.aquatic,9);assert.equal(restored.food,17);assert.equal(restored.shelter,2);assert.equal(restored.tier,1);assert.equal(restored.ecosystem.version,1);assert.equal(Object.keys(restored.ecosystem.habitats).length,8);
+ assert.deepEqual(EV.sanitize(JSON.parse(JSON.stringify(restored))),restored);
+ const bad=EV.sanitize({...old,ecosystem:{version:1,layout:['guest','guest'],owned:['guest'],habitats:{meadow:{flora:888,water:-4,animals:[{id:'invalid'}]}}}});
+ assert.equal(bad.ecosystem.habitats.meadow.flora,100);assert.equal(bad.ecosystem.habitats.meadow.water,0);assert.equal(bad.ecosystem.habitats.meadow.animals.length,3);assert.equal(bad.ecosystem.layout.filter(x=>x==='guest').length,1);
+});
+test('Evolutia field activities consume stamina, change ecology, and enforce daily resource cooldowns',()=>{
+ const s=EV.fresh('ecology'),b=s.ecosystem.habitats.meadow,food=s.food,flora=b.flora,stamina=s.stamina;
+ assert.ok(EV.worldAction(s,'berries','harvest'));assert.equal(s.food,food+2);assert.equal(s.traits.botanical,1);assert.equal(b.flora,flora-10);assert.equal(s.stamina,stamina-4);
+ assert.equal(EV.worldAction(s,'berries','harvest'),null);assert.ok(EV.worldAction(s,'branches','gather'));assert.equal(s.materials,2);
+ assert.ok(EV.worldAction(s,'seedling','restore'));assert.equal(s.materials,1);assert.equal(b.flora,flora+5);assert.equal(EV.worldAction(s,'seedling','restore'),null);
+ const water=b.water;assert.ok(EV.worldAction(s,'spring','water'));assert.ok(b.water>=water+9);
+ assert.equal(s.day,2);assert.ok(EV.worldAction(s,'berries','harvest'));assert.equal(EV.worldAction(s,'unrecognized','harvest'),null);
+});
+test('Evolutia social trust, daily greetings, sanctuary invitations, and furnishings',()=>{
+ const s=EV.fresh('social'),a=s.ecosystem.habitats.meadow.animals[0];s.shelter=1;s.materials=20;s.food=20;
+ assert.ok(EV.worldAction(s,a.id,'observe'));assert.equal(a.observed,true);assert.equal(s.traits.sensory,1);assert.ok(s.discoveries.includes('meadow'));assert.equal(EV.worldAction(s,a.id,'observe'),null);
+ assert.ok(EV.worldAction(s,a.id,'greet'));assert.equal(EV.worldAction(s,a.id,'greet'),null);assert.ok(EV.worldAction(s,a.id,'help'));
+ EV.wait(s);assert.ok(EV.worldAction(s,a.id,'greet'));assert.ok(a.trust>=4);assert.ok(EV.worldAction(s,a.id,'invite'));assert.equal(ECO.visitors(s).length,1);
+ assert.ok(ECO.purchase(s,'perch'));assert.equal(ECO.purchase(s,'perch'),false);s.stamina=10;EV.care(s,'rest');assert.equal(s.stamina,54);
+ assert.ok(ECO.purchase(s,'guest'));const slots=s.ecosystem.layout;assert.ok(ECO.arrange(s,'guest',0));assert.equal(slots[0],'guest');assert.equal(new Set(slots.filter(Boolean)).size,2);assert.ok(ECO.arrange(s,'guest',-1));assert.ok(!ECO.placed(s,'guest'));
+ assert.ok(ECO.dismiss(s,'meadow',a.id));assert.equal(ECO.visitors(s).length,0);
+});
+test('Evolutia rare species require specific habitat conditions and only reward discovery once',()=>{
+ const s=EV.fresh('rare-test');const b=s.ecosystem.habitats.meadow;
+ assert.equal(ECO.rareAvailable(s,'meadow',EV.weather).length,0);b.flora=85;assert.ok(ECO.rareAvailable(s,'meadow',EV.weather).some(r=>r.id==='bloomhart'));
+ assert.ok(EV.worldAction(s,'bloomhart','rare'));assert.ok(s.codex.includes('Bloomhart'));assert.equal(s.traits.botanical,1);assert.equal(EV.worldAction(s,'bloomhart','rare'),null);
+ s.traits.sensory=4;assert.ok(EV.travel(s,'cavern'));s.slot=3;s.ecosystem.habitats.cavern.flora=75;assert.ok(EV.worldAction(s,'moonveil','rare'));
+ assert.equal(Object.keys(s.ecosystem.rare).length,2);assert.deepEqual(EV.sanitize(JSON.parse(JSON.stringify(s))).ecosystem,s.ecosystem);
+});
+test('Evolutia autonomous ecology runs deterministically, forms families and respects population bounds',()=>{
+ const s=EV.fresh('families'),t=EV.fresh('families');for(let i=0;i<120;i++){EV.wait(s);EV.wait(t);}
+ assert.deepEqual(s.ecosystem,t.ecosystem);const b=s.ecosystem.habitats.meadow;assert.ok(b.animals.length>3);assert.ok(b.animals.some(a=>a.parents.length===2));
+ for(const habitat of Object.values(s.ecosystem.habitats)){assert.ok(habitat.animals.length<=ECO.MAX_WILDLIFE);assert.ok([habitat.flora,habitat.water].every(v=>v>=0&&v<=100));for(const a of habitat.animals){assert.ok(a.energy>=0&&a.energy<=100);assert.ok(a.parents.every(id=>habitat.animals.some(p=>p.id===id)));}}
+ assert.deepEqual(EV.sanitize(JSON.parse(JSON.stringify(s))).ecosystem,s.ecosystem);
+ s.traits.botanical=24;EV.evolve(s);s.shelter=1;s.discoveries=['meadow','forest','coast'];s.materials=4;ECO.purchase(s,'pond');const child=EV.offspring(s,'Iris');assert.ok(child);assert.deepEqual(child.ecosystem,s.ecosystem);assert.notEqual(child.ecosystem,s.ecosystem);
+});
+
+const HOME=require('../games/evolutia/homestead.js'),CAM=require('../games/evolutia/camera.js');
+test('Evolutia connected geography is reciprocal, gates cannot skip locked or non-adjacent biomes, and openings persist',()=>{
+ const s=EV.fresh();for(const h of Object.keys(EV.habitats)){const gates=HOME.neighbors(h);assert.ok(gates.length);for(const g of gates){assert.ok(HOME.crossing(g.to,h));const p=HOME.arrival(g.direction);assert.ok(p.x>.06&&p.x<.94&&p.y>.07&&p.y<.93);}}
+ assert.equal(EV.cross(s,'sky'),null);assert.equal(EV.cross(s,'dunes'),null);assert.ok(EV.cross(s,'forest'));assert.equal(s.habitat,'forest');assert.equal(EV.cross(s,'cavern'),null);
+ s.traits.sensory=4;assert.ok(EV.cross(s,'cavern'));assert.equal(s.habitat,'cavern');assert.ok(s.opened.includes('cavern'));assert.ok(EV.cross(s,'forest'));s.traits.sensory=0;assert.ok(EV.cross(s,'cavern'));assert.ok(EV.sanitize(s).opened.includes('cavern'));
+ const open=EV.fresh();for(const k of EV.traitKeys)open.traits[k]=12;EV.evolve(open);const reached=new Set(['meadow']),queue=['meadow'];while(queue.length){for(const g of HOME.neighbors(queue.shift()))if(!reached.has(g.to)){assert.ok(EV.unlocked(open,g.to));reached.add(g.to);queue.push(g.to);}}assert.equal(reached.size,8);
+});
+test('Evolutia food crafting consumes real ingredients, collects regional harvests and feeds the chosen companion',()=>{
+ const s=EV.fresh(),w=HOME.home(s);assert.ok(HOME.canCook(s,'salad'));assert.ok(HOME.cook(s,'salad'));assert.equal(w.ingredients.berries,0);assert.equal(w.ingredients.leaves,0);assert.equal(w.meals.salad,1);assert.equal(HOME.cook(s,'salad'),false);assert.equal(HOME.cook(s,'bogus'),false);
+ s.nourishment=40;s.mood=60;assert.ok(HOME.serve(s,'salad'));assert.equal(s.nourishment,90);assert.equal(s.mood,72);assert.equal(HOME.serve(s,'salad'),false);
+ assert.ok(EV.worldAction(s,'berries','harvest'));assert.equal(w.ingredients.berries,2);assert.equal(w.ingredients.leaves,1);
+ EV.travel(s,'coast');assert.ok(EV.worldAction(s,'berries','harvest'));assert.equal(w.ingredients.kelp,1);
+ const friend=s.ecosystem.habitats.coast.animals[0];friend.trust=4;assert.ok(HOME.welcome(s,friend,'aquatic'));const c=HOME.roster(s)[1];c.nourishment=20;assert.ok(HOME.cook(s,'salad'));assert.ok(HOME.serve(s,'salad',c.id));assert.equal(c.nourishment,70);assert.equal(HOME.home(s).meals.salad,0);assert.ok(HOME.restore(w).creatures.length);
+});
+test('Evolutia reserve retains individual growth, compatible parents incubate exactly once, and eggs survive a save',()=>{
+ let s=EV.fresh('reserve','Juniper');const w=HOME.home(s);s.traits.botanical=24;EV.evolve(s);s.food=20;
+ const friend=s.ecosystem.habitats.forest.animals[0];assert.equal(HOME.welcome(s,friend,'terrestrial'),false);friend.trust=4;assert.ok(HOME.welcome(s,friend,'terrestrial'));assert.equal(HOME.welcome(s,friend,'terrestrial'),false);
+ const other=w.creatures[0].id;assert.equal(HOME.breed(s,w.active,other),null);assert.ok(HOME.switchTo(s,other));assert.equal(s.traits.terrestrial,8);s.traits.terrestrial=24;EV.evolve(s);assert.ok(HOME.switchTo(s,'c1'));assert.equal(s.name,'Juniper');assert.equal(s.traits.botanical,24);assert.equal(HOME.breed(s,'c1','c1'),null);
+ const egg=HOME.breed(s,'c1',other,'Acorn');assert.ok(egg);assert.equal(s.food,17);assert.equal(HOME.remaining(s,egg),8);assert.equal(HOME.hatch(s,egg.id),null);assert.equal(HOME.breed(s,'c1',other),null);
+ for(let i=0;i<7;i++)EV.wait(s);s=EV.sanitize(JSON.parse(JSON.stringify(s)));assert.equal(HOME.remaining(s,HOME.home(s).eggs[0]),1);assert.equal(HOME.hatch(s,egg.id),null);EV.wait(s);
+ const child=HOME.hatch(s,egg.id);assert.ok(child);assert.equal(child.name,'Acorn');assert.equal(EV.total(child),0);assert.equal(child.inherited.botanical,3);assert.equal(child.inherited.terrestrial,3);assert.equal(HOME.hatch(s,egg.id),null);assert.equal(HOME.roster(s).length,3);
+ child.tier=2;child.traits.botanical=24;child.form=['botanical'];assert.match(HOME.breedingReason(s,'c1',child.id),/unrelated/);assert.deepEqual(EV.sanitize(JSON.parse(JSON.stringify(s))),s);
+});
+test('Evolutia legacy generation archives its parent without discarding meals or eggs and old saves migrate',()=>{
+ const s=EV.fresh();s.traits.aerial=24;EV.evolve(s);s.shelter=1;s.discoveries=['meadow','forest','coast'];assert.ok(HOME.cook(s,'salad'));
+ const next=EV.offspring(s,'Fern');assert.ok(next);assert.equal(HOME.roster(next).length,2);assert.equal(HOME.roster(next)[1].tier,2);assert.equal(HOME.home(next).meals.salad,1);assert.ok(EV.unlocked(next,'sky'));assert.ok(HOME.switchTo(next,'c1'));assert.equal(next.tier,2);
+ const prior=EV.fresh();delete prior.homestead;delete prior.opened;prior.traits.social=4;const migrated=EV.sanitize(prior);assert.ok(EV.unlocked(migrated,'ruins'));assert.equal(HOME.roster(migrated).length,1);assert.equal(migrated.homestead.ingredients.berries,2);
+});
+test('Evolutia immersive camera covers or fits the viewport and correctly transforms touch positions',()=>{
+ for(const [w,h] of [[1280,720],[390,844],[800,800]])for(const mode of ['follow','fit'])for(const x of [.06,.5,.94])for(const y of [.07,.5,.93]){
+  const t=CAM.layout(w,h,{x,y},mode);if(mode==='fit'){assert.ok(t.size<=w&&t.size<=h);assert.equal(t.x,(w-t.size)/2);assert.equal(t.y,(h-t.size)/2);}else{assert.ok(t.size>=w&&t.size>=h&&t.x<=0&&t.y<=0&&t.x+t.size>=w&&t.y+t.size>=h);}
+  const p=CAM.toWorld({left:t.x,top:t.y,width:t.size,height:t.size},t.x+x*t.size,t.y+y*t.size);assert.ok(Math.abs(p.x-x)<1e-8&&Math.abs(p.y-y)<1e-8);
+ }
+});
+
+const EXPANSE=require('../games/evolutia/expanse.js');
+test('Evolutia continuous landscape spans 8 distinct regions with larger follow camera and reciprocal edge coordinates',()=>{
+ assert.equal(Object.keys(EXPANSE.landmarks).length,8);assert.equal(EXPANSE.SCALE,2.65);
+ for(const h of Object.keys(EV.habitats)){
+  assert.equal(EXPANSE.scenery(h).length,3);assert.equal(EXPANSE.decorations(h).length,38);
+  assert.deepEqual(EXPANSE.decorations(h),EXPANSE.decorations(h));
+  for(const g of HOME.neighbors(h)){
+   const p=EXPANSE.gatePoint(g),q=EXPANSE.transfer(p,g.direction),a=EXPANSE.globalPosition(h,p),b=EXPANSE.globalPosition(g.to,q);
+   assert.ok(EXPANSE.dist(a,b)<.005,'coordinate shift is less than one half percent of a region');
+   assert.equal(EXPANSE.gateAt(h,p).to,g.to);assert.ok(EXPANSE.canStand(h,p));assert.ok(EXPANSE.canStand(g.to,q));
+   const e1=Object.fromEntries(HOME.neighbors(h).map(x=>[x.direction,true])),e2=Object.fromEntries(HOME.neighbors(g.to).map(x=>[x.direction,true]));
+   const v1=CAM.regionLayout(1200,800,p,'follow',EXPANSE.SCALE,e1),v2=CAM.regionLayout(1200,800,q,'follow',EXPANSE.SCALE,e2);
+   assert.equal(v1.size,v2.size);assert.equal(v1.size,3180);
+   const before={x:v1.x+p.x*v1.size,y:v1.y+p.y*v1.size},after={x:v2.x+q.x*v2.size,y:v2.y+q.y*v2.size};assert.ok(EXPANSE.dist(before,after)<1e-7,'player and camera do not jump at shared borders');
+  }
+ }
+});
+test('Evolutia automatic walking routes avoid scenery and can reach every actual facility, resource, landmark and border',()=>{
+ for(const h of Object.keys(EV.habitats)){
+  const start={x:.5,y:.72},targets=[...HOME.landmarks,...Object.values(EXPANSE.resources),...EXPANSE.scenery(h),...HOME.neighbors(h).map(g=>EXPANSE.gatePoint(g))];
+  for(const p of targets){const path=EXPANSE.route(h,start,p);assert.ok(path.length,h+' '+JSON.stringify(p));let from=start;for(const q of path){assert.ok(EXPANSE.segment(h,from,q),'route segment crosses a static obstacle');from=q;}assert.ok(EXPANSE.dist(from,p)<EXPANSE.REACH,'target accessible to interaction');}
+  for(const o of EXPANSE.obstacles(h))assert.equal(EXPANSE.canStand(h,o),false);
+ }
+});
+test('Evolutia scenic discoveries award knowledge once, cannot be claimed from other habitats, and save valid positions',()=>{
+ let s=EV.fresh();const p=EXPANSE.scenery('meadow')[0];assert.equal(EV.discoverScenery(s,'forest-vista-0'),null);assert.ok(EV.discoverScenery(s,p.id));assert.equal(s.knowledge,1);assert.equal(EV.discoverScenery(s,p.id),null);assert.equal(s.scenery.length,1);
+ s.positions.meadow={x:.5,y:.54};s.positions.forest={x:1e8,y:-1};s=EV.sanitize(JSON.parse(JSON.stringify(s)));assert.deepEqual(s.positions.meadow,{x:.5,y:.54});assert.equal(s.positions.forest,undefined);assert.deepEqual(s.scenery,[p.id]);assert.equal(EV.discoverScenery(s,p.id),null);
 });

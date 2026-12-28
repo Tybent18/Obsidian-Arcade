@@ -27,7 +27,7 @@ Four themes, three catalog layouts, Player and Developer modes, search, category
 | Game | Genre | Computational focus | Explore |
 | --- | --- | --- | --- |
 | [Chainbound](#chainbound-demo) | Elemental puzzle RPG | Grid adjacency, chain validation, combo scoring, gravity refill and legal-move generation. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/chainbound/index.html) · [Source](games/chainbound/) · [Original](https://sololearn.com/compiler-playground/WYKF2q0cPd9c/) |
-| [Evolutia](#evolutia-demo) | Adaptive creature RPG | Deterministic trait accumulation, branching and hybrid evolution, dynamic SVG rendering. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/evolutia/index.html) · [Source](games/evolutia/) · [Original](https://sololearn.com/compiler-playground/Wsooo2d97mX5/) |
+| [Evolutia](#evolutia-demo) | Creature life simulation | Connected 2.5D habitats, non-combat ecology, cooking, companion lodge, breeding and adaptive metamorphosis. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/evolutia/index.html) · [Source](games/evolutia/) · [Original](https://sololearn.com/compiler-playground/Wsooo2d97mX5/) |
 | [Hive Protocol](#hive-protocol-demo) | Autonomous colony simulator | Rule-based agents, shared resource discovery, pheromone decay and adaptive opponent policy. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/hive-protocol/index.html) · [Source](games/hive-protocol/) · [Original](https://sololearn.com/compiler-playground/WX9dTJZldV6s/) |
 | [Numeria](#numeria-demo) | Mathematical combat RPG | Integer arithmetic, primality, divisibility and attainable-target enumeration. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/numeria/index.html) · [Source](games/numeria/) · [Original](https://sololearn.com/compiler-playground/WfVL4ty67jrj/) |
 | [Paradox](#paradox-demo) | Gravity puzzle | Breadth-first search, deterministic state transitions, bitmask state and reversible snapshots. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/paradox/index.html) · [Source](games/paradox/) · [Original](https://sololearn.com/compiler-playground/WEQoyMiKj12B/) |
@@ -45,9 +45,11 @@ Connect matching elements to cast attacks, shields, healing and ultimates.
 
 ### Evolutia demo
 
+*Recorded preview: V0.1 prototype. The current V0.6 game has eight expansive connected regions, a low-clutter field HUD, terrain trails and scenic discoveries, cooking, companion management and hatcheries.*
+
 [![Evolutia animated gameplay preview](demos/previews/evolutia.gif)](demos/evolutia.mp4)
 
-Train, explore and battle to evolve a creature through behavioral imprints.
+Explore, care for and befriend wildlife; develop adaptations through environmental experiences.
 
 [Full video](demos/evolutia.mp4) · [Play](https://tybent18.github.io/Obsidian-Arcade/games/evolutia/index.html) · [Controls & details](docs/GAMES.md#evolutia) · [Source](games/evolutia/)
 
@@ -86,7 +88,7 @@ Battle spinning tops using directional dashes, collision physics and charged abi
 ## Engineering highlights
 
 - **Chainbound:** Grid adjacency, chain validation, combo scoring, gravity refill and legal-move generation.
-- **Evolutia:** Deterministic trait accumulation, branching and hybrid evolution, dynamic SVG rendering.
+- **Evolutia:** Persistent seeded ecology, eight expansive continuously connected habitats, scenic discovery, animated creature gaits, minimal field HUD, regional recipes, playable companion lodge, eggs and breeding integrated with seven adaptive traits and branching metamorphosis.
 - **Hive Protocol:** Rule-based agents, shared resource discovery, pheromone decay and adaptive opponent policy.
 - **Numeria:** Integer arithmetic, primality, divisibility and attainable-target enumeration.
 - **Paradox:** Breadth-first search, deterministic state transitions, bitmask state and reversible snapshots.
@@ -121,3 +123,5 @@ Open <http://localhost:8000>. No npm installation is necessary to play. Serve vi
 ## Ownership
 
 Original games and branding by Ty Bentley. All rights reserved. See [LICENSE](LICENSE).
+
+

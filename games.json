@@ -20,20 +20,20 @@
   {
     "title": "Evolutia",
     "slug": "evolutia",
-    "genre": "Adaptive creature RPG",
-    "category": "RPG / Simulation",
+    "genre": "Creature life simulation",
+    "category": "Simulation / Exploration",
     "icon": "🌱",
     "color": "#a0f2b7",
-    "description": "Train, explore and battle to evolve a creature through behavioral imprints.",
-    "controls": "Train traits, explore habitats, manage vitality and stamina, and challenge wild creatures. Evolution occurs at 8 and 24 imprints.",
-    "technical": "Deterministic trait accumulation, branching and hybrid evolution, dynamic SVG art.",
-    "version": "0.1",
+    "description": "Raise original companions in eight interconnected, expansive fantasy regions. Wander scenic trails, discover landmarks, befriend wildlife, cook regional meals, manage your lodge, and breed mature companions.",
+    "controls": "Walk with taps, WASD, arrow keys or touch joystick. The lightweight Menu contains creature needs and maps. Follow trails across unlocked borders, discover scenic landmarks, and approach local facilities.",
+    "technical": "Persistent seeded ecology, continuous coordinate-based habitat traversal, scrolling camera, collision-aware pathfinding, animated creature gaits, 24 discoverable locations, seven adaptive traits, cooking, companion saves, incubation, genetics, 81 original WebP assets.",
+    "version": "0.6",
     "path": "games/evolutia/index.html",
     "demo": "demos/evolutia.mp4",
     "original": "https://sololearn.com/compiler-playground/Wsooo2d97mX5/",
     "cover": "assets/covers/evolutia.svg",
-    "tagline": "EVOLUTION THROUGH EXPERIENCE",
-    "hook": "Every action leaves an imprint."
+    "tagline": "LIVING ECOSYSTEM",
+    "hook": "Every experience leaves an imprint."
   },
   {
     "title": "Hive Protocol",
