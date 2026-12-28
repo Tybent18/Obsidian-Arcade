@@ -84,9 +84,9 @@ async function spinfinity(){
  await clip('05-abilities','Unleash your spirit','Training mode lets you practice each move.',async()=>{
     const restart=async()=>{await p.goto('http://127.0.0.1:8873/games/spinfinity/index.html?tour=1&mode=training&core=dark&screen=battle');await ready('#launch');await pause(750);await click('#launch');};
     await ready('#launch');await click('#launch');await waitEnabled('#special',3000);cap('BURST — fast, affordable and easy to charge.');await click('#special');await pause(1800);
-    await restart();await waitEnabled('#dark',3000);cap('DARK — exclusive to Dark fusion wheels.');await click('#dark');await ready('#aimPanel');const r=await p.locator('#arena').boundingBox();await p.mouse.click(r.x+r.width*.70,r.y+r.height*.42);cap('Tap a landing point, then Confirm target.');await pause(1000);await click('#confirmAim');await pause(2100);
+    await restart();cap('Dark Move requires a Dark wheel and 38% stamina or less.');await waitEnabled('#dark',36000);cap('DARK — stronger, once per bout.');await click('#dark');await ready('#aimPanel');const r=await p.locator('#arena').boundingBox();await p.mouse.click(r.x+r.width*.70,r.y+r.height*.42);cap('Tap a landing point, then Confirm target.');await pause(1000);await click('#confirmAim');await pause(2100);
     await restart();await waitEnabled('#raw',3000);cap('RAW — the strongest move, at full charge.');await click('#raw');await pause(2400);
-  },{w:650,h:940,max:32,query:'mode=training&core=dark&screen=battle'});
+  },{w:650,h:940,max:55,query:'mode=training&core=dark&screen=battle'});
 
 }
 (async()=>{try{await sleep(500);browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});if(game==='evolutia')await evolutia();else await spinfinity();}finally{await browser?.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});
