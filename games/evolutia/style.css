@@ -314,3 +314,13 @@ body.world-view .arcade-nav,#game[data-world="active"]>.masthead,#game[data-worl
  #worldPanel .world-entity.gate.locked .gate-symbol{width:33px;height:33px;font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){#worldPanel .world-player img,#worldPanel .world-entity img,#worldPanel .terrain-mote,#worldPanel .world-player.walking::before,#worldPanel .world-entity.walking::before{animation:none!important}.world-area-intro.show{animation:none;opacity:1}.world-menu-toggle,.world-minimap{transition:none}}
+
+/* Viewport-sized lighting and region culling avoid giant mobile compositing layers. */
+#worldPanel .terrain-region.offscreen{display:none}
+#worldPanel .terrain-region:not(.current) .terrain-mote{display:none}
+#worldPanel .scenery-prop{filter:none}
+#worldPanel #worldLight{inset:auto;mix-blend-mode:normal;background:transparent}
+#worldPanel #worldLight[data-phase="Dawn"]{background:rgba(255,226,157,.075)}
+#worldPanel #worldLight[data-phase="Dusk"]{background:rgba(140,76,42,.12)}
+#worldPanel #worldLight[data-phase="Night"]{background:rgba(38,46,98,.38)}
+#worldPanel .world-surface{will-change:auto}
