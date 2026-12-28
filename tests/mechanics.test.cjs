@@ -406,3 +406,38 @@ test('Evolutia autonomous ecology runs deterministically, forms families and res
  assert.deepEqual(EV.sanitize(JSON.parse(JSON.stringify(s))).ecosystem,s.ecosystem);
  s.traits.botanical=24;EV.evolve(s);s.shelter=1;s.discoveries=['meadow','forest','coast'];s.materials=4;ECO.purchase(s,'pond');const child=EV.offspring(s,'Iris');assert.ok(child);assert.deepEqual(child.ecosystem,s.ecosystem);assert.notEqual(child.ecosystem,s.ecosystem);
 });
+
+const HOME=require('../games/evolutia/homestead.js'),CAM=require('../games/evolutia/camera.js');
+test('Evolutia connected geography is reciprocal, gates cannot skip locked or non-adjacent biomes, and openings persist',()=>{
+ const s=EV.fresh();for(const h of Object.keys(EV.habitats)){const gates=HOME.neighbors(h);assert.ok(gates.length);for(const g of gates){assert.ok(HOME.crossing(g.to,h));const p=HOME.arrival(g.direction);assert.ok(p.x>.06&&p.x<.94&&p.y>.07&&p.y<.93);}}
+ assert.equal(EV.cross(s,'sky'),null);assert.equal(EV.cross(s,'dunes'),null);assert.ok(EV.cross(s,'forest'));assert.equal(s.habitat,'forest');assert.equal(EV.cross(s,'cavern'),null);
+ s.traits.sensory=4;assert.ok(EV.cross(s,'cavern'));assert.equal(s.habitat,'cavern');assert.ok(s.opened.includes('cavern'));assert.ok(EV.cross(s,'forest'));s.traits.sensory=0;assert.ok(EV.cross(s,'cavern'));assert.ok(EV.sanitize(s).opened.includes('cavern'));
+ const open=EV.fresh();for(const k of EV.traitKeys)open.traits[k]=12;EV.evolve(open);const reached=new Set(['meadow']),queue=['meadow'];while(queue.length){for(const g of HOME.neighbors(queue.shift()))if(!reached.has(g.to)){assert.ok(EV.unlocked(open,g.to));reached.add(g.to);queue.push(g.to);}}assert.equal(reached.size,8);
+});
+test('Evolutia food crafting consumes real ingredients, collects regional harvests and feeds the chosen companion',()=>{
+ const s=EV.fresh(),w=HOME.home(s);assert.ok(HOME.canCook(s,'salad'));assert.ok(HOME.cook(s,'salad'));assert.equal(w.ingredients.berries,0);assert.equal(w.ingredients.leaves,0);assert.equal(w.meals.salad,1);assert.equal(HOME.cook(s,'salad'),false);assert.equal(HOME.cook(s,'bogus'),false);
+ s.nourishment=40;s.mood=60;assert.ok(HOME.serve(s,'salad'));assert.equal(s.nourishment,90);assert.equal(s.mood,72);assert.equal(HOME.serve(s,'salad'),false);
+ assert.ok(EV.worldAction(s,'berries','harvest'));assert.equal(w.ingredients.berries,2);assert.equal(w.ingredients.leaves,1);
+ EV.travel(s,'coast');assert.ok(EV.worldAction(s,'berries','harvest'));assert.equal(w.ingredients.kelp,1);
+ const friend=s.ecosystem.habitats.coast.animals[0];friend.trust=4;assert.ok(HOME.welcome(s,friend,'aquatic'));const c=HOME.roster(s)[1];c.nourishment=20;assert.ok(HOME.cook(s,'salad'));assert.ok(HOME.serve(s,'salad',c.id));assert.equal(c.nourishment,70);assert.equal(HOME.home(s).meals.salad,0);assert.ok(HOME.restore(w).creatures.length);
+});
+test('Evolutia reserve retains individual growth, compatible parents incubate exactly once, and eggs survive a save',()=>{
+ let s=EV.fresh('reserve','Juniper');const w=HOME.home(s);s.traits.botanical=24;EV.evolve(s);s.food=20;
+ const friend=s.ecosystem.habitats.forest.animals[0];assert.equal(HOME.welcome(s,friend,'terrestrial'),false);friend.trust=4;assert.ok(HOME.welcome(s,friend,'terrestrial'));assert.equal(HOME.welcome(s,friend,'terrestrial'),false);
+ const other=w.creatures[0].id;assert.equal(HOME.breed(s,w.active,other),null);assert.ok(HOME.switchTo(s,other));assert.equal(s.traits.terrestrial,8);s.traits.terrestrial=24;EV.evolve(s);assert.ok(HOME.switchTo(s,'c1'));assert.equal(s.name,'Juniper');assert.equal(s.traits.botanical,24);assert.equal(HOME.breed(s,'c1','c1'),null);
+ const egg=HOME.breed(s,'c1',other,'Acorn');assert.ok(egg);assert.equal(s.food,17);assert.equal(HOME.remaining(s,egg),8);assert.equal(HOME.hatch(s,egg.id),null);assert.equal(HOME.breed(s,'c1',other),null);
+ for(let i=0;i<7;i++)EV.wait(s);s=EV.sanitize(JSON.parse(JSON.stringify(s)));assert.equal(HOME.remaining(s,HOME.home(s).eggs[0]),1);assert.equal(HOME.hatch(s,egg.id),null);EV.wait(s);
+ const child=HOME.hatch(s,egg.id);assert.ok(child);assert.equal(child.name,'Acorn');assert.equal(EV.total(child),0);assert.equal(child.inherited.botanical,3);assert.equal(child.inherited.terrestrial,3);assert.equal(HOME.hatch(s,egg.id),null);assert.equal(HOME.roster(s).length,3);
+ child.tier=2;child.traits.botanical=24;child.form=['botanical'];assert.match(HOME.breedingReason(s,'c1',child.id),/unrelated/);assert.deepEqual(EV.sanitize(JSON.parse(JSON.stringify(s))),s);
+});
+test('Evolutia legacy generation archives its parent without discarding meals or eggs and old saves migrate',()=>{
+ const s=EV.fresh();s.traits.aerial=24;EV.evolve(s);s.shelter=1;s.discoveries=['meadow','forest','coast'];assert.ok(HOME.cook(s,'salad'));
+ const next=EV.offspring(s,'Fern');assert.ok(next);assert.equal(HOME.roster(next).length,2);assert.equal(HOME.roster(next)[1].tier,2);assert.equal(HOME.home(next).meals.salad,1);assert.ok(EV.unlocked(next,'sky'));assert.ok(HOME.switchTo(next,'c1'));assert.equal(next.tier,2);
+ const prior=EV.fresh();delete prior.homestead;delete prior.opened;prior.traits.social=4;const migrated=EV.sanitize(prior);assert.ok(EV.unlocked(migrated,'ruins'));assert.equal(HOME.roster(migrated).length,1);assert.equal(migrated.homestead.ingredients.berries,2);
+});
+test('Evolutia immersive camera covers or fits the viewport and correctly transforms touch positions',()=>{
+ for(const [w,h] of [[1280,720],[390,844],[800,800]])for(const mode of ['follow','fit'])for(const x of [.06,.5,.94])for(const y of [.07,.5,.93]){
+  const t=CAM.layout(w,h,{x,y},mode);if(mode==='fit'){assert.ok(t.size<=w&&t.size<=h);assert.equal(t.x,(w-t.size)/2);assert.equal(t.y,(h-t.size)/2);}else{assert.ok(t.size>=w&&t.size>=h&&t.x<=0&&t.y<=0&&t.x+t.size>=w&&t.y+t.size>=h);}
+  const p=CAM.toWorld({left:t.x,top:t.y,width:t.size,height:t.size},t.x+x*t.size,t.y+y*t.size);assert.ok(Math.abs(p.x-x)<1e-8&&Math.abs(p.y-y)<1e-8);
+ }
+});

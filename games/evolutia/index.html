@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#15251f"><title>Evolutia | Living Ecosystem</title><link rel="stylesheet" href="../../assets/game-shell.css"><link rel="stylesheet" href="style.css"></head>
-<body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.3</span></nav>
+<body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.5</span></nav>
 <main id="game">
 <header class="masthead"><div><small>EVOLUTION THROUGH EXPERIENCE</small><h1>EVOLUTIA<span>✦</span></h1><p>Living Ecosystem</p></div><div id="time" class="time"></div></header>
 <section class="overview" aria-label="Companion overview">
@@ -63,17 +63,37 @@
 </section>
 
 <section id="worldPanel" class="panel world-panel" role="tabpanel" aria-labelledby="worldTab" hidden>
- <div class="world-header"><div><p class="kicker">LIVING HABITATS</p><h2 id="worldTitle">Sunpetal Meadow</h2><p id="worldClimate"></p></div><label class="world-select">Travel to <select id="worldHabitat" aria-label="Travel to habitat"></select></label></div>
- <div id="worldMetrics" class="world-metrics"></div>
- <div id="worldVitals" class="world-vitals" aria-label="Companion needs and resources"></div>
- <div class="world-layout">
-  <div class="world-map-column">
-   <div class="world-stage" id="worldStage" tabindex="0" role="region" aria-label="Interactive habitat. Tap to walk, or use arrow keys and WASD."><img id="worldBackground" alt=""><div class="world-light" id="worldLight"></div><div id="worldObjects" class="world-objects"></div><div class="world-player" id="worldPlayer"><span class="player-ring"></span><img id="worldPlayerArt" alt=""><b id="worldPlayerName">Sprout</b></div><div id="worldDestination" class="destination" hidden></div><div id="worldWeatherBadge" class="weather-badge"></div></div>
-   <div class="world-map-footer"><p id="worldMovement">Tap the ground to walk or select a nearby object. On keyboard, use arrow keys or WASD.</p><button class="quiet" id="worldWait">Wait for next phase</button></div>
-  </div>
-  <aside class="encounter"><div class="heading-line"><h3>Nearby life</h3><span id="worldCount"></span></div><div id="worldTargets" class="world-targets" aria-label="Habitat residents and locations"></div><div id="worldEncounter" class="encounter-detail" aria-live="polite"><p>Choose a resident or resource to approach.</p></div><div id="worldActions" class="world-actions"></div></aside>
+ <div class="world-stage" id="worldStage" tabindex="0" role="region" aria-label="Interactive habitat. Tap to walk, use the joystick, or move with WASD and arrow keys.">
+  <div class="world-surface" id="worldSurface"><img id="worldBackground" alt=""><div class="world-light" id="worldLight"></div><div id="worldObjects" class="world-objects"></div><div class="world-player" id="worldPlayer"><span class="player-ring"></span><img id="worldPlayerArt" alt=""><b id="worldPlayerName">Sprout</b></div><div id="worldDestination" class="destination" hidden></div></div>
  </div>
- <div class="world-bottom"><button class="quiet" id="worldActivities">Habitat activities</button><button class="quiet" id="worldHome">Return to sanctuary</button></div>
+ <header class="world-hud" id="worldHud">
+  <div class="world-location"><p class="kicker">EVOLUTIA</p><h2 id="worldTitle">Sunpetal Meadow</h2><p id="worldClimate"></p><p id="worldWeatherBadge"></p></div>
+  <div id="worldVitals" class="world-vitals" aria-label="Companion needs and resources"></div>
+  <button id="worldMenuToggle" class="world-menu-toggle" aria-label="Open game menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="worldMenu"><span aria-hidden="true">☰</span><b>Menu</b><small>M / Esc</small></button>
+ </header>
+ <div id="worldToast" class="world-toast" role="status" hidden></div>
+ <section id="worldEncounterPanel" class="world-encounter-panel" aria-label="Current interaction" hidden>
+  <div class="world-context-head"><div id="worldEncounter" class="encounter-detail" aria-live="polite"></div><button class="world-close" id="worldContextClose" aria-label="Close interaction">×</button></div>
+  <div id="worldActions" class="world-actions"></div>
+ </section>
+ <div class="world-controls" id="worldControls">
+  <div class="world-move-hint"><span>WASD / ↑ ↓ ← →</span><small>Click anywhere to walk · E to interact</small></div>
+  <div id="worldJoystick" class="world-joystick" aria-label="Touch movement joystick"><span class="joystick-arrows">▲<span>◀　▶</span>▼</span><i id="worldStick"></i></div>
+  <div class="world-quick"><button class="world-quick-button" id="worldWait" title="Advance to the next time phase"><span aria-hidden="true">◷</span> Wait</button>
+   <button class="world-minimap" id="worldMapToggle" aria-label="Show whole habitat" aria-pressed="false"><div><img id="worldMiniMapArt" alt=""><i id="worldMiniPlayer"></i></div><span id="worldMiniLabel">Whole map</span></button>
+  </div>
+ </div>
+ <div class="world-menu-shade" id="worldMenuShade" hidden></div>
+ <aside id="worldFacility" class="world-menu world-facility" role="dialog" aria-modal="true" aria-labelledby="facilityTitle" hidden><div class="world-menu-heading"><div><p class="kicker" id="facilityHabitat"></p><h2 id="facilityTitle"></h2></div><button class="world-close" id="facilityClose" aria-label="Close landmark">×</button></div><div id="facilityBody"></div><p id="facilityStatus" class="hint" role="status"></p></aside>
+ <aside id="worldMenu" class="world-menu" role="dialog" aria-modal="true" aria-labelledby="worldMenuTitle" hidden>
+  <div class="world-menu-heading"><div><h2 id="worldMenuTitle">Game menu</h2><p>Exploration paused</p></div><button class="world-close" id="worldMenuClose" aria-label="Close game menu">×</button></div>
+  <button id="worldResume" class="primary wide">Resume exploration</button>
+  <div class="world-nav-grid"><button id="worldHome"><span aria-hidden="true">⌂</span> Sanctuary</button><button id="worldActivities"><span aria-hidden="true">✧</span> Activities</button><button id="worldGenome"><span aria-hidden="true">❀</span> Genome</button><button id="worldLineage"><span aria-hidden="true">◇</span> Lineage</button><button id="worldJournal"><span aria-hidden="true">▤</span> Journal</button><button id="worldFullscreen"><span aria-hidden="true">⛶</span> <span id="worldFullscreenLabel">Full screen</span></button></div>
+  <div class="world-menu-section"><div class="heading-line"><h3>Connected world</h3><span id="worldUnlockCount"></span></div><div id="worldAtlas" class="world-atlas" aria-label="Connected habitat atlas"></div><label class="world-select">Walk to a border <select id="worldHabitat" aria-label="Select neighboring habitat"></select></label><button class="quiet wide" id="worldViewToggle" aria-pressed="false">Show whole map</button><div id="worldMetrics" class="world-metrics"></div></div>
+  <div class="world-menu-section"><div class="heading-line"><h3>Nearby life</h3><span id="worldCount"></span></div><p class="hint">Choose a resident, landmark, resource or border to approach.</p><div id="worldTargets" class="world-targets" aria-label="Habitat residents and locations"></div></div>
+  <p class="world-menu-help">Tap / click terrain or use WASD, arrow keys or the joystick. M / Esc opens the menu. E interacts with nearby life.</p>
+  <a class="world-arcade-link" href="../../index.html">← Return to Obsidian Arcade</a>
+ </aside>
 </section>
 <section id="genomePanel" class="panel" role="tabpanel" aria-labelledby="genomeTab" hidden>
  <div class="section-head"><div><p class="kicker">ADAPTIVE GENOME</p><h2>Every experience leaves an imprint</h2></div></div>
@@ -94,6 +114,6 @@
 </section>
 <footer>Life is shaped by experience.</footer>
 </main>
-<script src="../../assets/storage.js" defer></script><script src="../../assets/game-launch.js" defer></script><script src="ecosystem.js" defer></script><script src="rules.js" defer></script><script src="world.js" defer></script><script src="script.js" defer></script>
+<script src="../../assets/storage.js" defer></script><script src="../../assets/game-launch.js" defer></script><script src="ecosystem.js" defer></script><script src="homestead.js" defer></script><script src="rules.js" defer></script><script src="camera.js" defer></script><script src="world.js" defer></script><script src="script.js" defer></script>
 </body></html>
 

@@ -1,12 +1,13 @@
 (function(){'use strict';function init(){
- const R=globalThis.EvolutiaRules,E=globalThis.EvolutiaEcosystem,$=id=>document.getElementById(id),tour=new URLSearchParams(location.search).get('tour')==='1'||globalThis.ObsidianStorage?.tour;
+ const R=globalThis.EvolutiaRules,E=globalThis.EvolutiaEcosystem,H=globalThis.EvolutiaHomestead,$=id=>document.getElementById(id),tour=new URLSearchParams(location.search).get('tour')==='1'||globalThis.ObsidianStorage?.tour;
  const asset=(kind,k)=>'visuals/'+kind+'-'+k+'.webp',esc=x=>String(x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
  const icons={aquatic:'≈',aerial:'➶',terrestrial:'◆',botanical:'❀',sensory:'◈',social:'♡',cognition:'✧'};
  const careNames={feed:'Meal shared.',rest:'Rest complete.',play:'Time spent together.',build:'Shelter improved.',gather:'Fruit collected.'};
  let state=load(),tab='sanctuary',active=null,answers=[],round=0,locked=false,studied=false,sequence=[],timingStart=0,raf=0,pos=0;
  const field=globalThis.EvolutiaWorldUI.create({
   tab:setTab,
-  travel:h=>{if(R.travel(state,h)){render();status('Exploring '+R.habitats[h].name+'.');}},
+  cross:h=>{const p=R.cross(state,h);if(!p)return false;render();status('Entered '+R.habitats[h].name+'.');return true;},
+  facility:facilityAction,
   action:(id,action)=>{const result=R.worldAction(state,id,action);if(result){render();status(result.message);}},
   wait:()=>{R.wait(state);render();status('Time passed. '+R.time(state).phase+' · Day '+state.day+'.');},
   purchase:k=>{if(E.purchase(state,k)){render();status('Built '+E.furnishings[k].name+'.');}},
@@ -15,7 +16,18 @@
  });
  function load(){if(tour)return R.fresh();try{const raw=localStorage.getItem(R.SAVE_KEY);return raw?R.sanitize(JSON.parse(raw)):R.fresh();}catch{return R.fresh();}}
  function save(){if(tour)return;try{localStorage.setItem(R.SAVE_KEY,JSON.stringify(state));}catch{ /* Play remains available in restricted storage contexts. */}}
- function status(msg){$('status').textContent=msg;}
+ function status(msg){$('status').textContent=msg;if(tab==='world')field.notify(msg);}
+ function facilityAction(place,action,args){const [key,b,name]=args;let msg='';
+  if(place==='kitchen'&&action==='cook'&&H.cook(state,key))msg='Prepared '+H.recipes[key].name+'.';
+  if(place==='kitchen'&&action==='serve'&&H.serve(state,key,b))msg=(H.roster(state).find(c=>c.id===b)?.name||state.name)+' enjoyed '+H.recipes[key].name+'.';
+  if(place==='lodge'&&action==='switch'){R.remember(state);if(H.switchTo(state,key)){R.remember(state);msg='Now exploring with '+state.name+'.';}}
+  if(place==='lodge'&&action==='welcome'){const a=E.friends(state).find(c=>c.id===key);if(a&&H.welcome(state,a,E.species[a.species].trait))msg=a.name+' is now in your companion lodge.';}
+  if(place==='lodge'&&['rest','feed'].includes(action)&&R.care(state,action))msg=careNames[action];
+  if(place==='hatchery'&&action==='wait'){R.wait(state);msg='Time passed · '+R.time(state).phase+' · Day '+state.day+'.';}
+  if(place==='hatchery'&&action==='hatch'){const c=H.hatch(state,key);if(c)msg=c.name+' hatched! Find your new companion in the lodge.';}
+  if(place==='grove'&&action==='breed'){const egg=H.breed(state,key,b,name);if(egg)msg=egg.name+' egg is incubating in the hatchery.';}
+  if(!msg)return 'This action is not available right now.';state.log.unshift(msg);state.log=state.log.slice(0,30);render();status(msg);return msg;
+ }
  function updateImage(el,src,alt){if(el.getAttribute('src')!==src)el.src=src;el.alt=alt;}
  function markupMeter(name,n,color){return '<div class="need"><div><span>'+name+'</span><b>'+n+'%</b></div><div class="meter" style="--fill:'+color+'"><i style="width:'+n+'%"></i></div></div>';}
  function render(){
@@ -77,7 +89,7 @@
  function endActivity(){stopTiming();active=null;answers=[];delete $('game').dataset.challenge;$('exploreHub').hidden=false;$('challenge').hidden=true;document.querySelectorAll('[data-tab]').forEach(b=>b.disabled=false);render();}
  function finishRound(){if(!active||!locked)return;if(round<2){round++;renderRound();return;}const result=R.complete(state,active,answers);endActivity();status(result?(result.success?'Activity complete · +'+result.imprints+' imprints ('+result.hits+'/3).':'Activity incomplete · '+result.hits+'/3 correct. Rest and try again.'):'Activity was not valid.');}
  $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab);};$('careActions').onclick=e=>{const b=e.target.closest('[data-care]');if(b&&R.care(state,b.dataset.care)){render();status(careNames[b.dataset.care]);}};
- $('exploreNow').onclick=()=>setTab('explore');$('habitatList').onclick=e=>{const b=e.target.closest('[data-habitat]');if(b&&R.travel(state,b.dataset.habitat)){render();status('Exploring '+R.habitats[state.habitat].name+'.');}};
+ $('exploreNow').onclick=()=>setTab('world');$('habitatList').onclick=e=>{const b=e.target.closest('[data-habitat]');if(b&&R.travel(state,b.dataset.habitat)){render();status('Exploring '+R.habitats[state.habitat].name+'.');}};
  $('activityList').onclick=e=>{const b=e.target.closest('[data-activity]');if(b)beginActivity(b.dataset.activity);};$('followPreference').onclick=()=>{const a=R.preferred(state);if(a)beginActivity(a);};
  $('challengeBody').onclick=e=>{const b=e.target.closest('button');if(!b||!active||locked)return;if(b.hasAttribute('data-answer'))answer(Number(b.dataset.answer));else if(b.id==='catchWind')answer(pos);else if(b.id==='memoryReady'){studied=true;$('memorySequence').textContent='Listen carefully…';b.hidden=true;$('memoryInputs').hidden=false;}else if(studied&&b.hasAttribute('data-symbol')){sequence.push(Number(b.dataset.symbol));$('memoryEntry').textContent=sequence.map(i=>R.symbols[i]).join('  ');if(sequence.length===active.rounds[round].sequence.length)answer(sequence.slice());}};
  $('nextRound').onclick=finishRound;$('cancelChallenge').onclick=()=>{endActivity();status('Activity left. No stamina or imprints changed.');};
