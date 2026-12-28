@@ -9,7 +9,9 @@ test('Chainbound optional mission rewards but does not end battle; actual victor
  await expect(page.locator('#floor')).toHaveAttribute('max','1');await cast(page,[10,6,7,8,12,13,14,19,23]);
  await expect(page.locator('#objectiveType')).toHaveText('BONUS EARNED');await expect(page.locator('#energyText')).toHaveText('4/10');await expect(page.locator('#resultPanel')).toBeHidden();await expect(page.locator('#enemyHealth')).toHaveText('96 / 96');
  await cast(page,[5,10,6,12,13]);await cast(page,[3,9,14,19]);await expect(page.locator('#ultimate')).toBeEnabled();await page.locator('#ultimate').click();
- await expect(page.locator('#resultTitle')).toContainText('Victory');await expect(page.locator('#floor')).toHaveAttribute('max','2');await page.locator('#next').click();await expect(page.locator('#stage')).toHaveText('2');expect(errors).toEqual([]);
+ await expect(page.locator('#resultTitle')).toContainText('Victory');await expect(page.locator('#floor')).toHaveAttribute('max','2');
+ const next=page.locator('#next');await expect(next).toBeVisible();await expect(next).toBeEnabled();await expect.poll(()=>next.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&(hit===el||el.contains(hit));})).toBe(true);
+ await next.click();await expect(page.locator('#stage')).toHaveText('2');await expect(page.locator('#resultPanel')).toBeHidden();await expect(page.locator('#board .tile').first()).toBeEnabled();await expect(page.locator('#energyText')).toHaveText('0/10');expect(errors).toEqual([]);
 });
 test('Chainbound laboratory is reproducible on a variable grid and sticky combat layout fits',async({page})=>{
  const seed='browser-test',floor=17,c=R.config('laboratory',seed,floor),g=R.generate(c);await page.goto(url+'?mode=laboratory&seed='+seed+'&floor='+floor);

@@ -188,3 +188,12 @@
 @media(max-width:800px){html{scroll-padding-top:245px}.puzzle-dock .tile,#resultPanel,#board{scroll-margin-top:6px}}
 #enemyIcon .beast-sprite{justify-self:end}
 #enemyIcon[data-boss="true"] .beast-sprite{width:118%}
+
+/* Result controls live outside the sticky playfield. WebKit must never chase a moving or
+   obscured Next floor button while a cinematic or sticky arena is settling. */
+#resultPanel{position:fixed;z-index:110;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));width:min(calc(100% - 24px),480px);margin:0 auto;padding:12px;border-color:var(--gold);background:linear-gradient(145deg,#302a40,#131c2cee);box-shadow:0 10px 30px #02040dbd;scroll-margin:0;isolation:isolate}
+#resultPanel .result-actions button{min-height:44px;transform:none;animation:none}
+#resultPanel h2{font-size:clamp(17px,4vw,21px)}
+#resultPanel p{font-size:clamp(10px,2.7vw,13px);line-height:1.3}
+#ultimateArt,#ultimateArt *{pointer-events:none!important}
+@media(max-height:420px){#resultPanel{bottom:6px;padding:7px 10px}#resultPanel p{margin:3px 0 5px}#resultPanel .result-actions button{min-height:36px;padding:5px 8px}}
