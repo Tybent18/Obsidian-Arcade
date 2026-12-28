@@ -1,6 +1,6 @@
 /* Real UI input to the current game build. Prepared demo saves are isolated. */
 const {chromium}=require('playwright'),{spawn}=require('child_process'),fs=require('fs'),path=require('path');
-const R=require('../games/evolutia/rules.js'),H=require('../games/evolutia/homestead.js'),C=require('../games/spinfinity/catalog.js');
+const R=require('../games/evolutia/rules.js'),H=require('../games/evolutia/homestead.js'),C=require('../games/spinfinity/catalog.js'),G=require('../games/spinfinity/training.js');
 const game=process.argv[2],dir=path.resolve('trailer-output',game);fs.mkdirSync(dir,{recursive:true});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const server=spawn('python3',['-m','http.server','8873','--bind','127.0.0.1'],{stdio:'ignore'});
@@ -18,6 +18,7 @@ const showElement=async(sel)=>{await p.locator(sel).first().scrollIntoViewIfNeed
 const ready=async(sel)=>p.locator(sel).first().waitFor({state:'visible',timeout:12000});
 const starter=()=>R.fresh('trailer','Sprout');
 async function clip(id,title,desc,fn,{save=null,w=600,h=850,query='',max=55}={}){
+  if(process.env.ONLY&&!process.env.ONLY.split(',').includes(id))return;
   const context=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,recordVideo:{dir,size:{width:w,height:h}}});
   if(save)await context.addInitScript(({key,save})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(save))},{key:game==='evolutia'?R.SAVE_KEY:C.storageKey,save});
   p=await context.newPage();p.setDefaultTimeout(10000);start=Date.now();chapter={id,title,desc,game,w,h,captions:[]};cap(desc);
@@ -76,7 +77,18 @@ async function spinfinity(){
   },{save:veteran,max:27});
  await clip('04-gyms','Train beyond your limits','Seven gyms. 70 drills per faceplate.',async()=>{
     await tab('gyms');cap('Choose attack, defense, speed, spirit and other stat gyms.');await pause(1100);await click('#gymDrills button[data-level="1"]');await click('#gymStart');cap('Attack gym: aim at crystals and press Strike.');const board=p.locator('#gymBoard');const r=await board.boundingBox();
-    for(let i=0;i<8;i++){await p.mouse.click(r.x+r.width*(.25+.5*(i%3)/2),r.y+r.height*(.30+.4*((i+1)%3)/2));if(await p.locator('#gymAction').isEnabled())await click('#gymAction');await pause(500);if(await p.locator('#gymResult').isVisible())break;}await pause(1200);await click('#gymExit');await p.locator('#gymTabs button').nth(5).click();await click('#gymDrills button[data-level="1"]');await click('#gymStart');cap('Precision gym: aim through the moving reticle.');const r2=await p.locator('#gymBoard').boundingBox();await p.mouse.click(r2.x+r2.width*.6,r2.y+r2.height*.4);await click('#gymAction');await pause(1700);await click('#gymExit');cap('First clears reward permanent faceplate mastery.');await pause(1700);
+    const drill=G.create('atk',1,71+619);G.begin(drill);
+    for(let i=0;i<4;i++){const t=drill.objects[0];await p.mouse.click(r.x+r.width*t.x/360,r.y+r.height*t.y/360);G.point(drill,t.x,t.y);await pause(650);G.tick(drill,.05);drill.cooldown=0;}await ready('#gymResult');cap('Clear a drill to earn permanent attack mastery.');await pause(2000);await click('#gymExit');await p.locator('#gymTabs button').nth(5).click();await click('#gymDrills button[data-level="1"]');await click('#gymStart');cap('Precision gym: aim through the moving reticle.');const r2=await p.locator('#gymBoard').boundingBox();const aim=G.create('lock',1,71+619*2);const t=aim.objects[0];await p.mouse.click(r2.x+r2.width*t.x/360,r2.y+r2.height*t.y/360);await click('#gymAction');await pause(1700);await click('#gymExit');cap('First clears reward permanent faceplate mastery.');await pause(1500);
+
   },{max:32});
+ await clip('05-abilities','Unleash your spirit','Training mode lets you practice each move.',async()=>{
+    await p.locator('#mode').selectOption('training');await click('#enterBattle');await pause(800);await click('#launch');await pause(300);
+    await waitEnabled('#special',5000);cap('BURST — fast, affordable and easy to charge.');await click('#special');await pause(1400);
+    await waitEnabled('#dark',9000);cap('DARK — exclusive to Dark fusion wheels.');await click('#dark');await ready('#aimPanel');const r=await p.locator('#arena').boundingBox();await p.mouse.click(r.x+r.width*.70,r.y+r.height*.42);cap('Tap a landing point, then Confirm target.');await pause(900);await click('#confirmAim');await pause(1900);
+    if(!await p.locator('#raw').isEnabled()){if(await p.locator('#result').isVisible()||Number((await p.locator('#playerHP').innerText()).replace('%',''))<25){await click('#reset');await click('#launch');}}
+    await waitEnabled('#raw',10000).catch(async()=>{await click('#reset');await click('#launch');await waitEnabled('#raw',5000);});
+    cap('RAW — the strongest move, at full charge.');await click('#raw');await pause(2200);
+  },{w:650,h:940,max:32,query:'mode=training&core=dark&screen=battle'});
+
 }
 (async()=>{try{await sleep(500);browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});if(game==='evolutia')await evolutia();else await spinfinity();}finally{await browser?.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});

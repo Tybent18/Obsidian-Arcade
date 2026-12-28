@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        game: [evolutia, spinfinity]
+        game: [spinfinity]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,11 +18,11 @@ jobs:
       - run: npm install --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - run: node scripts/gameplay-trailers.cjs ${{ matrix.game }}
+      - run: ONLY=04-gyms,05-abilities node scripts/gameplay-trailers.cjs ${{ matrix.game }}
       - run: python3 scripts/render-trailers.py ${{ matrix.game }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ${{ matrix.game }}-mini-trailers
+          name: ${{ matrix.game }}-move-and-gym-showcase
           path: trailer-output/${{ matrix.game }}/*.mp4
           if-no-files-found: error
