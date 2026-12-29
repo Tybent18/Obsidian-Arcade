@@ -28,15 +28,18 @@ test('Chainbound optional mission rewards but does not end battle; actual victor
  const next=page.locator('#next');await expect(next).toBeVisible();await expect(next).toBeEnabled();await expect.poll(()=>next.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&(hit===el||el.contains(hit));})).toBe(true);
  await activate(page,next,touch);await expect(page.locator('#stage')).toHaveText('2');await expect(page.locator('#resultPanel')).toBeHidden();await expect(page.locator('#board .tile').first()).toBeEnabled();await expect(page.locator('#energyText')).toHaveText('0/10');expect(errors).toEqual([]);
 });
-test('Chainbound laboratory is reproducible on a variable grid and sticky combat layout fits',async({page})=>{
+test('Chainbound laboratory is reproducible on a variable grid and sticky combat layout fits',async({page},testInfo)=>{
+ test.setTimeout(60000);const touch=Boolean(testInfo.project.use.hasTouch);
  const seed='browser-test',floor=17,c=R.config('laboratory',seed,floor),g=R.generate(c);await page.goto(url+'?mode=laboratory&seed='+seed+'&floor='+floor);
  await expect(page.locator('#board .tile')).toHaveCount(49);await expect(page.locator('#objectiveType')).toHaveText('OPTIONAL SIDE MISSION');
  expect(await page.locator('#board .tile').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.element)))).toEqual(g.board);
  await page.locator('.map-toggle summary').click();await expect(page.locator('#mapArt svg')).toBeVisible();await page.locator('.map-toggle summary').click();
  await page.locator('#board').scrollIntoViewIfNeeded();
  expect(await page.evaluate(()=>{const a=document.querySelector('#arena').getBoundingClientRect(),b=document.querySelector('#board').getBoundingClientRect();return document.documentElement.scrollWidth<=innerWidth+1&&(innerWidth>800?a.right<=b.left:a.bottom>0&&a.top<innerHeight&&getComputedStyle(document.querySelector('.combat-dock')).position==='sticky');})).toBe(true);
- await cast(page,R.findMove(g.board,c.size));
- await page.locator('.setup summary').click();await page.locator('#restart').click();
+ await cast(page,R.findMove(g.board,c.size),touch);
+ const setup=page.locator('.setup');await expect(setup).not.toHaveAttribute('open','');
+ await activate(page,setup.locator('summary'),touch);await expect(setup).toHaveAttribute('open','');
+ await activate(page,page.locator('#restart'),touch);
  expect(await page.locator('#board .tile').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.element)))).toEqual(g.board);
 });
 test('Chainbound daily seed and campaign lock are independent',async({page})=>{
