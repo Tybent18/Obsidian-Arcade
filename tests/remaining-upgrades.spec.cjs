@@ -40,7 +40,7 @@ test('Paradox 1000 realities, limited hints, character, store, sentinel and dail
  for(let i=0;i<2;i++){
   if(await page.locator('#next').isVisible())break;await page.locator('#hint').click();
   const txt=await page.locator('#status').textContent(),d=['UP','LEFT','DOWN','RIGHT'].findIndex(x=>txt.includes(x));expect(d,txt).toBeGreaterThanOrEqual(0);
-  await page.locator('[data-dir="'+d+'"]').click();await page.waitForFunction(()=>!document.querySelector('[data-dir="0"]').disabled||!document.querySelector('#next').hidden);
+  await page.locator('[data-dir="'+d+'"]').click();await page.waitForFunction(()=>!document.querySelector('button[data-dir="0"]').disabled||!document.querySelector('#next').hidden);
  }
  await expect(page.locator('#status')).toContainText('REALITY RESTORED');await expect(page.locator('#progress')).toContainText('1/1000');
  await page.reload();await expect(page.locator('#progress')).toContainText('1/1000');await expect(page.locator('#hintsLeft')).toHaveText('1');
@@ -67,7 +67,7 @@ test('Paradox Sentinel battle: Ward blocks attack and tenth-level clear pays onc
  await page.locator('[data-power="ward"]').click();await expect(page.locator('#qtyWard')).toHaveText('ARMED');
  for(let i=0;i<path.length;i++){
   await page.locator('[data-dir="'+path[i]+'"]').click();
-  await page.waitForFunction(()=>!document.querySelector('[data-dir="0"]').disabled||!document.querySelector('#next').hidden);
+  await page.waitForFunction(()=>!document.querySelector('button[data-dir="0"]').disabled||!document.querySelector('#next').hidden);
   if(i===2){await expect(page.locator('#status')).toContainText('Ward blocked');await expect(page.locator('#credits')).toHaveText(String(before));}
  }
  await expect(page.locator('#status')).toContainText('REALITY RESTORED');await expect(page.locator('#status')).toContainText('Sentinel bonus');await expect(page.locator('#credits')).toHaveText(String(before+20));

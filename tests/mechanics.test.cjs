@@ -520,7 +520,7 @@ test('Paradox new obstacles, original anchors, one-way membranes, paired gates a
  const k=parse(['########','#PK.D.E#','########']);assert.equal(slide(k,start(k),3).result,'win');assert.equal(slide(k,{...start(k),i:k.a.indexOf('D')-1},3).steps,0);
  const q=parse(['#######','#P.C.E#','#######']);const cross=slide(q,start(q),3);assert.equal(cross.b,1);assert.equal(slide(q,{...cross,result:'stop'},1).i,q.a.indexOf('C')+1);assert.equal(start(q).b,0);
  const r=parse(['#####','#PV##','#.E##','#####']);assert.equal(slide(r,start(r),3).result,'win');assert.equal(slide(r,start(r),3).d,2);
- const h=parse(['#######','#P.X.E#','#######']);assert.equal(slide(h,start(h),3).result,'dead');const ward=slide(h,start(h),3,true,{ward:true});assert.equal(ward.result,'stop');assert.equal(ward.wardUsed,true);assert.equal(slide(h,ward,3).result,'win');assert.equal(slide(h,start(h),3,true,{anchor:true}).i,h.start+1);
+ const h=parse(['#######','#P.X.E#','#######']);assert.equal(slide(h,start(h),3).result,'dead');const ward=slide(h,start(h),3,true,{ward:true});assert.equal(ward.result,'stop');assert.equal(ward.wardUsed,true);assert.equal(slide(h,ward,3).result,'win');assert.equal(slide(h,start(h),3,true,{anchor:true}).i,h.start+1);assert.deepEqual(PRules.assistedHint(h,start(h),{ward:true}),[3,3]);
  for(const [n,chars] of [[31,'KD'],[71,'C'],[121,'V']]){const p=PCatalog.level(n-1),l=parse(p.rows),v=PRules.traceSolution(p.rows,solve(l,start(l))).visited;for(const c of chars)assert.ok(v.has(c));}
 });
 test('Paradox daily rotation, theme regions and sentinel milestones',()=>{

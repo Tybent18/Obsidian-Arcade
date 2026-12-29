@@ -54,7 +54,7 @@ function renderBoard(){
  board.className=state.result==='win'?'won':state.result==='dead'||state.result==='loop'?'dead':'';
  for(let i=0;i<cells.length;i++){const v=visuals(i),c=cells[i],label=(state.i===i?'Player, ':'')+v.label,sig=v.cls+'|'+v.symbol+'|'+label;if(sig!==c.signature){c.signature=sig;c.el.className='cell'+(v.cls?' '+v.cls:'');c.tile.textContent=v.symbol;c.el.setAttribute('aria-label',label);}}
  if(player.parentNode!==cells[state.i].el)cells[state.i].el.appendChild(player);
- player.dataset.step=String(step%2);player.dataset.dir=String(state.d);player.classList.toggle('walking',locked);
+ player.dataset.step=String(step%2);player.dataset.facing=String(state.d);player.classList.toggle('walking',locked);
 }
 function render(){
  renderBoard();
@@ -66,7 +66,7 @@ function render(){
  $('progress').textContent=mode==='campaign'?Object.keys(progress.medals).filter(x=>x.startsWith('campaign:')).length+'/1000 realities restored':mode==='daily'?'Daily '+dailyIds.filter(id=>progress.medals['daily:'+dailyDate+':'+id]).length+'/3 restored':'Seed: '+challengeSeed;
  $('levelMeta').textContent='Optimal shifts: '+par+' · '+(r?'Best: '+medalNames[r.medal]+' ('+r.moves+' shifts)':'No medal yet');
  $('bossPanel').hidden=!boss;if(boss){$('bossHealth').textContent=boss.hp+'/'+boss.max;$('bossBar').style.width=(boss.hp/boss.max*100)+'%';$('bossNext').textContent=boss.hp?(boss.stun?'Stunned for '+boss.stun+' shift(s)':'Attacks in '+(boss.period-boss.clock)+' shift(s)')+' · Hits: '+boss.hits+' · Stolen: '+boss.stolen:'Defeated · Clear the reality for the bonus!';$('bossPanel').classList.toggle('defeated',boss.hp===0);}
- document.querySelectorAll('[data-dir]').forEach(b=>b.disabled=locked||state.result!=='stop');
+ document.querySelectorAll('button[data-dir]').forEach(b=>b.disabled=locked||state.result!=='stop');
  $('undo').disabled=locked||!history.length;$('hint').disabled=locked||state.result!=='stop'||(!remain&&!progress.inventory.compass);
  $('next').hidden=state.result!=='win'||locked||mode==='seeded'||mode==='daily'&&dailySlot===2||mode==='campaign'&&level===C.COUNT-1;
  $('next').textContent=mode==='daily'?'NEXT DAILY →':'NEXT REALITY →';
@@ -75,7 +75,7 @@ function render(){
 }
 function doHint(forceCompass=false){
  if(locked||state.result!=='stop')return;
- const plan=R.solve(L,state);if(!plan){say('No route without assistance. Rewind, reset, or try an Anchor or Ward.');return;}
+ const plan=R.assistedHint(L,state,armed);if(!plan){say('No route without assistance. Rewind, reset, or try an Anchor or Ward.');return;}
  const used=forceCompass?(P.use(progress,'compass')?'compass':null):P.useHint(progress,key());
  if(!used){say('No free hints or Compasses remaining for this reality.');return;}
  hints++;save();render();say('Hint: shift gravity '+arrows[plan[0]]+' '+words[plan[0]]+' ('+plan.length+' optimal shifts remain).');
@@ -117,7 +117,7 @@ function changeMode(){
 const opts=document.createDocumentFragment();
 for(let i=0;i<C.COUNT;i++){const o=document.createElement('option');o.value=i;o.textContent='Level '+(i+1)+(i%10===9?' · Sentinel':'');opts.appendChild(o);}
 $('select').appendChild(opts);$('select').onchange=()=>load(+$('select').value);$('mode').onchange=changeMode;$('generate').onclick=changeMode;$('dailySelect').onchange=()=>load(+$('dailySelect').value);
-document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>shift(+b.dataset.dir)));
+document.querySelectorAll('button[data-dir]').forEach(b=>b.addEventListener('click',()=>shift(+b.dataset.dir)));
 $('undo').onclick=undo;$('hint').onclick=()=>doHint();$('restart').onclick=()=>load(mode==='daily'?dailySlot:level);$('next').onclick=()=>load(mode==='daily'?dailySlot+1:level+1);
 for(const b of document.querySelectorAll('[data-power]'))b.onclick=()=>activate(b.dataset.power);
 for(const b of document.querySelectorAll('[data-buy]'))b.onclick=()=>{if(P.buy(progress,b.dataset.buy)){save();render();say('Purchased '+b.dataset.buy+'.');}};

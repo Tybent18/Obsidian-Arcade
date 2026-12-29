@@ -33,6 +33,13 @@ function solve(l,s){
  for(let n=0;n<q.length;n++){const node=q[n];for(let d=0;d<4;d++){const t=slide(l,node.s,d),path=node.path.concat(d);if(t.result==='win')return path;if(t.result!=='stop'||!t.steps||seen.has(key(t)))continue;seen.add(key(t));q.push({s:t,path});}}
  return null;
 }
+// Account for an already-armed power on the first shift, then require a normal route.
+function assistedHint(l,s,armed={}){
+ if(!armed.anchor&&!armed.ward)return solve(l,s);
+ let best=null;
+ for(let d=0;d<4;d++){const t=slide(l,s,d,false,armed);if(!t.steps)continue;if(t.result==='win')return [d];if(t.result!=='stop')continue;const rest=solve(l,t);if(rest&&(!best||rest.length+1<best.length))best=[d,...rest];}
+ return best;
+}
 function seeded(seed){let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 function candidate(seed,n,nonce){
  const random=seeded(seed+':'+n+':'+nonce),w=n>=501?11:n>=241?10:9,h=w;
@@ -53,5 +60,5 @@ function validRows(rows){
  return rows[0].split('').every(c=>c==='#')&&rows.at(-1).split('').every(c=>c==='#')&&rows.every(r=>r[0]==='#'&&r.at(-1)==='#')&&count('P')===1&&count('E')===1&&count('*')<=10&&count('C')<=5&&count('A')===count('B')&&count('A')<=1&&(!count('D')||count('K')===1);
 }
 function traceSolution(rows,path){const l=parse(rows);let s=start(l),visited=new Set();for(const d of path){s=slide(l,s,d,true);for(const p of s.path)visited.add(l.a[p.i]);}return {state:s,visited};}
-return Object.freeze({dirs,arrows,words,directional,parse,start,slide,solve,seeded,candidate,tierMin,validRows,traceSolution});
+return Object.freeze({dirs,arrows,words,directional,parse,start,slide,solve,assistedHint,seeded,candidate,tierMin,validRows,traceSolution});
 });
