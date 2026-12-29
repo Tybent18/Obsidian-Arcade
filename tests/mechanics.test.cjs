@@ -96,11 +96,11 @@ test('Numeria arithmetic, primes, divisibility bonuses and attainable targets',(
  target=999;spell='ward';assert.match(effect(6).bonus,/Even/);spell='mend';assert.match(effect(9).bonus,/Triple/);
  for(let t=0;t<100;t++){hand=Array.from({length:6},random);const n=newTarget();assert.ok(hand.some((a,i)=>hand.some((b,j)=>i!==j&&ops.some(o=>calculate(a,b,o)===n))));}
 `));
-test('Paradox gravity, shards, portals and reversible snapshots',()=>run('paradox',"document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener",`
- const l=parse(['#####','#P*E#','#####']);const start={i:l.start,m:0,g:0};const t=slide(l,start,3,true);assert.equal(t.result,'win');assert.equal(t.m,1);assert.equal(start.m,0);assert.equal(solve(l,start).length,1);
- const portal=parse(['#######','#PA#BE#','#######']);const p=slide(portal,{i:portal.start,m:0,g:0},3,true);assert.equal(p.result,'win');assert.ok(p.path.some(x=>x.i===portal.B));
- render=()=>{};say=()=>{};state={i:4,m:1,g:1,moves:1};history=[{i:1,m:0,g:0,moves:0}];rewinds=0;locked=false;undo();assert.equal(state.i,1);assert.equal(state.m,0);assert.equal(state.g,0);assert.equal(rewinds,1);
-`));
+const PRules=require('../games/paradox/rules.js'),PCatalog=require('../games/paradox/catalog.js'),PProgress=require('../games/paradox/progress.js');
+test('Paradox gravity, shards, portals and immutable snapshots',()=>{
+ const l=PRules.parse(['#####','#P*E#','#####']),start=PRules.start(l),t=PRules.slide(l,start,3,true);assert.equal(t.result,'win');assert.equal(t.m,1);assert.equal(start.m,0);assert.equal(PRules.solve(l,start).length,1);
+ const portal=PRules.parse(['#######','#PA#BE#','#######']),p=PRules.slide(portal,PRules.start(portal),3,true);assert.equal(p.result,'win');assert.ok(p.path.some(x=>x.i===portal.B));
+});
 const SpinC=require('../games/spinfinity/catalog.js'),SpinP=require('../games/spinfinity/physics.js');
 test('Spinfinity impulse, spin drain, lock loss, dash cooldown and victory',()=>{
  const s=SpinP.make();assert.ok(SpinP.start(s));s.p.x=170;s.p.y=180;s.e.x=190;s.e.y=180;s.p.vx=100;s.e.vx=-100;s.p.vy=s.e.vy=0;assert.ok(SpinP.collide(s));
@@ -505,19 +505,43 @@ test('Numeria campaign rewards, finite finale and three rune refreshes',()=>run(
  render=()=>{};addLog=()=>{};renderBlessings=()=>{};$('mode').value='campaign';start();for(let i=0;i<3;i++)assert.ok(reroll());assert.equal(reroll(),false);enemyHP=1;const x=targetEquation();picks=[x.a,x.b];op=x.o;cast();assert.equal(rewardPending,true);assert.ok(chooseBlessing('force'));assert.equal(stage,2);assert.equal(relics.force,1);assert.equal(rerolls,3);assert.equal(chooseBlessing('force'),false);stage=18;spawn();enemyHP=1;const y=targetEquation();picks=[y.a,y.b];op=y.o;cast();assert.equal(completed,true);assert.equal(ended,true);
 `));
 
-test('Paradox all 21 campaign realities and 50 seeded realities have legal solutions',()=>run('paradox',"document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener",`
- assert.equal(levels.length,21);assert.equal(names.length,21);assert.equal(intros.length,21);
- function verify(rows){assert.ok(rows.every(row=>row.length===rows[0].length));const l=parse(rows);let s={i:l.start,m:0,g:0};const path=solve(l,s);assert.ok(path&&path.length>0);for(const d of path){s=slide(l,s,d);assert.ok(s.result==='stop'||s.result==='win');}assert.equal(s.result,'win');assert.equal(s.m,l.all);}
- levels.forEach(verify);for(let i=0;i<50;i++){const a=generate('seed-'+i,i%4,6),b=generate('seed-'+i,i%4,6);assert.deepEqual(a,b);verify(a.rows);}
-`));
-
-test('Paradox anchors, direction membranes, inverse gates and medal quality',()=>run('paradox',"document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener",`
- const a=parse(['#######','#P.O.E#','#######']);const start={i:a.start,m:0,g:0};const x=slide(a,start,3);assert.equal(x.i,a.a.indexOf('O'));assert.equal(x.result,'stop');assert.equal(slide(a,x,3).result,'win');
- const b=parse(['######','#Pl.E#','######']);assert.equal(slide(b,{i:b.start,m:0,g:0},3).i,b.start);
- const c=parse(['#######','#P.T.E#','#######']);assert.equal(slide(c,{i:c.start,m:0,g:0},3).result,'win');assert.equal(slide(c,{i:c.start,m:0,g:1},3).result,'stop');
- par=4;state={moves:4};hints=0;rewinds=0;assert.equal(medal(),3);state.moves=5;assert.equal(medal(),2);hints=1;assert.equal(medal(),1);
-`));
-
+test('Paradox 1,000 distinct campaign levels and 51 daily boards have verified optimal solutions',()=>{
+ const unique=new Set();
+ function verify(p){const rows=p.rows;assert.ok(PRules.validRows(rows));const id=rows.join('');assert.ok(!unique.has(id),'Repeated board '+p.name);unique.add(id);const l=PRules.parse(rows),path=PRules.solve(l,PRules.start(l));assert.ok(path&&path.length>0);assert.equal(path.length,p.par);let s=PRules.start(l);for(const d of path){s=PRules.slide(l,s,d);assert.ok(s.result==='stop'||s.result==='win');}assert.equal(s.result,'win');assert.equal(s.m,l.all);}
+ assert.equal(PCatalog.COUNT,1000);assert.equal(PCatalog.DAILIES,51);
+ for(let i=0;i<PCatalog.COUNT;i++)verify(PCatalog.level(i));for(let i=0;i<PCatalog.DAILIES;i++)verify(PCatalog.daily(i));assert.equal(unique.size,1051);
+ for(let i=0;i<50;i++){const a=PCatalog.seededReality('seed-'+i),b=PCatalog.seededReality('seed-'+i);assert.deepEqual(a,b);assert.equal(PRules.solve(PRules.parse(a.rows),PRules.start(PRules.parse(a.rows))).length,a.par);}
+});
+test('Paradox new obstacles, original anchors, one-way membranes, paired gates and assists',()=>{
+ const {parse,start,slide,solve}=PRules;
+ const a=parse(['#######','#P.O.E#','#######']);const x=slide(a,start(a),3);assert.equal(x.i,a.a.indexOf('O'));assert.equal(x.result,'stop');assert.equal(slide(a,x,3).result,'win');
+ const b=parse(['######','#Pl.E#','######']);assert.equal(slide(b,start(b),3).i,b.start);
+ const c=parse(['#######','#P.T.E#','#######']);assert.equal(slide(c,start(c),3).result,'win');assert.equal(slide(c,{...start(c),g:1},3).result,'stop');
+ const k=parse(['########','#PK.D.E#','########']);assert.equal(slide(k,start(k),3).result,'win');assert.equal(slide(k,{...start(k),i:k.a.indexOf('D')-1},3).steps,0);
+ const q=parse(['#######','#P.C.E#','#######']);const cross=slide(q,start(q),3);assert.equal(cross.b,1);assert.equal(slide(q,{...cross,result:'stop'},1).i,q.a.indexOf('C')+1);assert.equal(start(q).b,0);
+ const r=parse(['#####','#PV##','#.E##','#####']);assert.equal(slide(r,start(r),3).result,'win');assert.equal(slide(r,start(r),3).d,2);
+ const h=parse(['#######','#P.X.E#','#######']);assert.equal(slide(h,start(h),3).result,'dead');const ward=slide(h,start(h),3,true,{ward:true});assert.equal(ward.result,'stop');assert.equal(ward.wardUsed,true);assert.equal(slide(h,ward,3).result,'win');assert.equal(slide(h,start(h),3,true,{anchor:true}).i,h.start+1);assert.deepEqual(PRules.assistedHint(h,start(h),{ward:true}),[3,3]);
+ for(const [n,chars] of [[31,'KD'],[71,'C'],[121,'V']]){const p=PCatalog.level(n-1),l=parse(p.rows),v=PRules.traceSolution(p.rows,solve(l,start(l))).visited;for(const c of chars)assert.ok(v.has(c));}
+});
+test('Paradox daily rotation, theme regions and sentinel milestones',()=>{
+ const epoch=17*Math.floor(Date.parse('2026-12-29T00:00:00Z')/86400000/17),all=[];
+ for(let d=0;d<17;d++){const day=new Date((epoch+d)*86400000).toISOString().slice(0,10),ids=PCatalog.schedule(day);assert.equal(new Set(ids).size,3);assert.deepEqual(ids,PCatalog.schedule(day));all.push(...ids);}
+ assert.equal(new Set(all).size,51);assert.ok(all.every(i=>i>=0&&i<51));
+ assert.equal(new Set(Array.from({length:100},(_,i)=>PCatalog.theme(i*10+1).name)).size,100);
+ assert.equal(new Set(Array.from({length:100},(_,i)=>PCatalog.theme(i*10+1).hue+':'+PCatalog.theme(i*10+1).accent)).size,100);
+ for(let n=1;n<=1000;n++)assert.equal(!!PProgress.sentinel(n,3),n%10===0);
+});
+test('Paradox persistent hints, shop, first-clear rewards and anti-farming sentinel counters',()=>{
+ const P=PProgress,p=P.fresh({'campaign:0':{medal:3,moves:2}});assert.ok(P.valid(p));assert.equal(p.medals['campaign:0'].medal,3);
+ for(let i=0;i<3;i++)assert.equal(P.useHint(p,'campaign:1'),'free');assert.equal(P.hintsLeft(p,'campaign:1'),0);const reload=JSON.parse(JSON.stringify(p));assert.equal(P.useHint(reload,'campaign:1'),'compass');assert.equal(P.useHint(reload,'campaign:1'),null);
+ assert.ok(P.buy(p,'ward'));assert.equal(p.credits,7);assert.equal(p.inventory.ward,3);assert.ok(P.use(p,'ward'));assert.equal(p.inventory.ward,2);
+ const boss=P.sentinel(10,3);assert.equal(P.encounterTurn(boss,0,false,p).message,'');P.encounterTurn(boss,0,false,p);const hit=P.encounterTurn(boss,0,false,p);assert.match(hit.message,/−1 crystal/);assert.equal(p.credits,6);
+ P.encounterTurn(boss,1,false,p);assert.equal(boss.hp,2);P.encounterTurn(boss,0,false,p);const blocked=P.encounterTurn(boss,1,true,p);assert.equal(blocked.wardUsed,true);assert.equal(boss.hp,2);assert.equal(p.credits,6);
+ assert.ok(P.pulse(boss));assert.equal(boss.hp,1);P.encounterTurn(boss,3,false,p);assert.equal(boss.hp,0);assert.equal(boss.hits,1);
+ const first=P.reward(p,'campaign:9',3,6,{mode:'campaign',n:10,boss});assert.equal(first.crystals,18);assert.equal(first.bonus,6);const after=p.credits;assert.equal(P.reward(p,'campaign:9',3,6,{mode:'campaign',n:10,boss}).crystals,0);assert.equal(p.credits,after);
+ assert.equal(P.reward(p,'daily:2026-12-29:5',1,8,{mode:'daily',n:0,boss:null}).crystals,5);assert.equal(P.reward(p,'daily:2026-12-29:5',2,6,{mode:'daily',n:0,boss:null}).crystals,0);
+ assert.equal(P.reward(p,'seeded:example',3,3,{mode:'seeded',n:0,boss:null}).crystals,0);assert.equal(P.medal(4,4,0,0,0),3);assert.equal(P.medal(5,4,0,0,0),2);assert.equal(P.medal(4,4,1,0,0),1);assert.equal(P.medal(4,4,0,0,1),1);assert.ok(P.valid(p));
+});
 test('Hive CSS world camera covers portrait and landscape without distortion or out-of-bounds panning',()=>{
  const {layout,toWorld}=require('../games/hive-protocol/camera.js');
  for(const [w,h] of [[390,844],[844,390],[1280,720],[400,300]]){

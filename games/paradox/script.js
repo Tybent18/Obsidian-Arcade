@@ -1,45 +1,167 @@
 function init(){
-const $=id=>document.getElementById(id);
-const levels=[["#######", "#P....#", "#.##..#", "#....E#", "#######"], ["#######", "#P.*..#", "#.###.#", "#...*E#", "#######"], ["#######", "#.P.X##", "#..E..#", "####..#", "###X..#", "#.#..*#", "#######"], ["########", "##..#.P#", "#....#.#", "#.B.A..#", "#.*...##", "#.E....#", "########"], ["########", "#A.*.#.#", "###....#", "#..XE..#", "#......#", "#B.P#..#", "#..*...#", "########"], ["########", "##P....#", "#.....##", "#....E##", "#....G.#", "#XS##*.#", "#......#", "########"], ["#########", "#....#..#", "#X.**..##", "#P.G...##", "##.E..X##", "#S......#", "#...#.#.#", "#########"], ["#########", "#.*.....#", "##XBP.G.#", "#X..#..##", "#...###.#", "#......##", "#A#S....#", "#.E*....#", "#########"], ["##########", "#.#.X.#.E#", "#..*...G##", "#B..*...##", "#.#..X#..#", "###.A.S..#", "#X..*#P..#", "#.##.....#", "##########"]];
-const names=['First Shift','Fragments','The Abyss','Wormhole','Event Horizon','The Lock','Causality','Fractured Reality','Final Paradox'];
-const intros=['Change gravity to slide to the exit.','Collect both shards before entering the exit.','Red fractures destroy you. Rewind to recover.','Blue and violet portals are linked.','Combine portals, shards and hazard avoidance.','Cross a gold switch to toggle the gate.','Plan your route through the gate.','Portals and gates reshape your path.','Bring every rule together.'];
-levels.push(...[["#########","#...#...#","#.....O##","#*#.O...#","#..O#..##","#...X...#","#....#.*#","#.XE.#*P#","#########"],["#########","#P.**O..#","##.....##","##O#....#","#....E.##","#....O..#","#...X...#","#.*....X#","#########"],["#########","#...X...#","#.......#","#....#.##","#P..E.*O#","#..O..O.#","###...*.#","#.X.*...#","#########"],["#########","#.P..#d.#","#...*...#","#l....#.#","#..X#..##","#....u**#","##.r#...#","#X..#..E#","#########"],["#########","#.P*..X##","#.......#","#*.#.#.##","#d...#.l#","##....#r#","#XE.*.#.#","#u......#","#########"],["#########","###...u.#","#....##.#","#X..l.#X#","#....r###","#d##**#*#","#....#P.#","#......E#","#########"],["#########","###..#*.#","#.....G.#","#P..S*.##","##.E...##","#.....TX#","#.*.X##.#","##......#","#########"],["#########","#...#X..#","#.T..*P.#","#..#...##","#.#X...S#","#E......#","#*.....##","#.#*...G#","#########"],["#########","#..S..*.#","#P#T#.#.#","#**.....#","##.#..#.#","#G#X.#..#","##X.....#","##.E....#","#########"],["#########","#.O....E#","#..S#A#u#","##.###G.#","#*P.#.#.#","#.rT...##","##..*XX.#","#.#*B...#","#########"],["#########","#....#*.#","#X#X..A.#","#O..TP..#","#..*.G.E#","##..S...#","#B#.....#","#*u.#.r.#","#########"],["#########","#.X#...T#","#..#.SrG#","#...#..*#","#*A#X...#","#*..P..E#","#.B..O..#","###..#u.#","#########"]]);
-names.push(...["Still Point", "Anchor Field", "The Long Fall", "Vector Lock", "One-Way Wound", "Directional Rift", "Counterphase", "Mirror Gates", "Inverted Cause", "Broken Continuum", "Spacetime Knot", "The Last Dimension"]);
-intros.push(...["Anchors stop momentum even in open space. Plan where gravity ends.", "Use anchors like temporary stopping points to reach hidden shards.", "Cross the anchor field and collect every fragment.", "One-way membranes admit only their displayed direction.", "Find the correct approach to each membrane.", "Combine directional constraints with hazards and shards.", "A switch opens regular gates and closes inverse gates.", "Alternate gate states to reach both sides of reality.", "Plan carefully when gates share a switch.", "Anchors, membranes, portals and paired gates collide.", "Every shift reshapes the possible route.", "Restore the final fractured dimension."]);
-const dirs=[[0,-1],[-1,0],[0,1],[1,0]], arrows=['↑','←','↓','→'], words=['UP','LEFT','DOWN','RIGHT'];
-const directional={u:0,l:1,d:2,r:3};
-let level=0,L,state,history=[],rewinds=0,locked=false,token=0,pointer=null,mode='campaign',hints=0,par=0,challengeSeed='',generated=null;
-let records=typeof ObsidianStorage!=='undefined'?ObsidianStorage.read(ObsidianStorage.keys.paradoxMedals,{}):{};
-const board=$('board');
-function parse(rows){const w=rows[0].length,a=rows.join(''),sh=[];for(let i=0;i<a.length;i++)if(a[i]==='*')sh.push(i);return {w,h:rows.length,a,sh,start:a.indexOf('P'),all:(1<<sh.length)-1,A:a.indexOf('A'),B:a.indexOf('B')};}
-function slide(l,s,d,trace=false){let i=s.i,m=s.m,g=s.g;const [dx,dy]=dirs[d],seen=new Set(),path=[];const finish=(result)=>({i,m,g,result,path});while(true){const key=i+','+m+','+g;if(seen.has(key))return finish('loop');seen.add(key);const x=i%l.w+dx,y=Math.floor(i/l.w)+dy;if(x<0||y<0||x>=l.w||y>=l.h)return finish('stop');const j=y*l.w+x,c=l.a[j];if(c==='#'||(c==='G'&&!g)||(c==='T'&&g)||(Object.hasOwn(directional,c)&&directional[c]!==d))return finish('stop');i=j;if(c==='*')m|=1<<l.sh.indexOf(i);if(c==='S')g=1-g;if(trace)path.push({i,m,g});if(c==='X')return finish('dead');if(c==='O')return finish('stop');if(c==='A'||c==='B'){i=c==='A'?l.B:l.A;if(trace)path.push({i,m,g});}if(c==='E'&&m===l.all)return finish('win');}}
-function solve(l,s){const key=t=>t.i+','+t.m+','+t.g;const q=[{s,path:[]}],seen=new Set([key(s)]);for(let n=0;n<q.length;n++){const v=q[n];for(let d=0;d<4;d++){const t=slide(l,v.s,d),path=v.path.concat(d);if(t.result==='win')return path;if(t.result!=='stop'||seen.has(key(t)))continue;seen.add(key(t));q.push({s:t,path});}}return null;}
-function seeded(seed){let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
-function generate(seed,kind=3,min=5){
- const random=seeded(seed),w=9,h=9;let best=null;
- for(let a=0;a<220;a++){const grid=Array.from({length:w*h},(_,i)=>i%w===0||i%w===w-1||i<w||i>=w*(h-1)?'#':random()<.19?'#':'.');const empty=()=>{const open=grid.map((c,i)=>c==='.'?i:-1).filter(i=>i>=0);return open.length?open[Math.floor(random()*open.length)]:-1;};for(const c of ['P','E','*','*','*','X','X',...(kind===0?['O','O','O']:kind===1?['u','r','d','l']:kind===2?['S','G','T']:['A','B','S','G','T','O','u','r'])]){const i=empty();if(i>=0)grid[i]=c;}
-  const rows=Array.from({length:h},(_,y)=>grid.slice(y*w,(y+1)*w).join('')),l=parse(rows),path=solve(l,{i:l.start,m:0,g:0});if(!path)continue;
-  if(!best||path.length>best.par)best={rows,par:path.length};if(path.length>=min&&path.length<=20)return {rows,par:path.length};
- }
- // Guaranteed solvable fallback from the authored campaign.
- if(best&&best.par>=3)return best;const rows=levels[8],l=parse(rows);return {rows,par:solve(l,{i:l.start,m:0,g:0}).length};
+'use strict';
+const $=id=>document.getElementById(id),R=globalThis.ParadoxRules,C=globalThis.ParadoxCatalog,P=globalThis.ParadoxProgress;
+const {arrows,words,directional}=R,board=$('board'),main=$('paradox');
+const shared=globalThis.ObsidianStorage,localKey='paradox-progress-v3';
+function readProgress(){
+ let saved=null,legacy={};
+ if(shared){saved=shared.read(shared.keys.paradoxProgressV3,null);legacy=shared.read(shared.keys.paradoxMedals,{});}
+ else try{saved=JSON.parse(localStorage.getItem(localKey));legacy=JSON.parse(localStorage.getItem('paradox-medals-v2'))||{};}catch{}
+ return P.valid(saved)?saved:P.fresh(legacy);
 }
-function medal(){return !hints&&!rewinds&&state.moves===par?3:!hints&&state.moves<=par+3&&rewinds<=1?2:1;}
-function recordKey(){return mode==='campaign'?'campaign:'+level:mode+':'+challengeSeed;}
-function recordWin(){const k=recordKey(),old=records[k],m=medal();if(!old||m>old.medal||m===old.medal&&state.moves<old.moves){records[k]={medal:m,moves:state.moves};if(Object.keys(records).length>1000){const oldest=Object.keys(records).find(key=>!key.startsWith('campaign:'));if(oldest)delete records[oldest];}if(typeof ObsidianStorage!=='undefined')ObsidianStorage.write(ObsidianStorage.keys.paradoxMedals,records);}}
-function updateProgress(){const count=levels.filter((_,i)=>records['campaign:'+i]?.medal).length;const r=records[recordKey()];$('progress').textContent=mode==='campaign'?count+'/'+levels.length+' realities restored':mode==='daily'?'Daily seed: '+challengeSeed:'Seed: '+challengeSeed;$('levelMeta').textContent='Optimal shifts: '+par+' · Hints: '+hints+(r?' · Best medal: '+['','Bronze','Silver','Gold'][r.medal]+' ('+r.moves+' shifts)':'');}
-function load(n){token++;locked=false;pointer=null;level=n;L=parse(mode==='campaign'?levels[n]:generated.rows);state={i:L.start,m:0,g:0,d:-1,moves:0,result:'stop'};history=[];rewinds=0;hints=0;par=solve(L,state)?.length||0;$('select').value=n;$('name').textContent=mode==='campaign'?names[n]:mode==='daily'?'Daily Reality':'Seeded Reality';board.style.gridTemplateColumns=`repeat(${L.w},minmax(0,1fr))`;say(mode==='campaign'?intros[n]:'Solve this generated reality. Collect all shards and reach the exit.');render();}
+let progress=readProgress(),level=progress.lastLevel,mode='campaign',L,state,history=[],rewinds=0,hints=0,assists=0,locked=false,token=0,pointer=null,par=0,challengeSeed='',dailyDate='',dailyIds=[],dailySlot=0,puzzle,boss=null,armed={anchor:false,ward:false},cells=[],player;
+const medalNames=['','Bronze','Silver','Gold'];
+function save(){if(shared){shared.write(shared.keys.paradoxProgressV3,progress);return;}try{localStorage.setItem(localKey,JSON.stringify(progress));}catch{}}
+function key(){return mode==='campaign'?'campaign:'+level:mode==='daily'?'daily:'+dailyDate+':'+dailyIds[dailySlot]:'seeded:'+challengeSeed;}
 function say(text){$('status').textContent=text;}
-function render(){const count=L.sh.filter((_,i)=>state.m&(1<<i)).length;$('level').textContent=mode==='campaign'?(level+1)+'/'+levels.length:mode==='daily'?'DAILY':'SEED';$('shards').textContent=count+'/'+L.sh.length;$('moves').textContent=state.moves;$('rewinds').textContent=rewinds;$('gravity').textContent=state.d<0?'—':arrows[state.d]+' '+words[state.d];board.className=state.result==='win'?'won':state.result==='dead'||state.result==='loop'?'dead':'';const fragment=document.createDocumentFragment();for(let i=0;i<L.a.length;i++){const c=L.a[i],el=document.createElement('div');el.className='cell';el.setAttribute('role','gridcell');let symbol='',cls='',label='Space';if(c==='#'){cls='wall';label='Wall';}if(c==='*'&&!(state.m&(1<<L.sh.indexOf(i)))){cls='shard';symbol='✦';label='Shard';}if(c==='E'){cls='exit'+(state.m===L.all?' open':'');symbol='◎';label=state.m===L.all?'Open exit':'Locked exit';}if(c==='X'){cls='hazard';symbol='×';label='Hazard';}if(c==='A'||c==='B'){cls='portal'+c;symbol='◉';label='Portal '+c;}if(c==='S'){cls='switch';symbol='⊙';label='Switch';}if(c==='G'||c==='T'){const open=c==='G'?state.g:!state.g;cls='gate'+(c==='T'?' inverse':'')+(open?' open':'');symbol=open?'⋮':c==='T'?'▧':'▥';label=(open?'Open ':'Closed ')+(c==='T'?'inverse gate':'gate');}
-if(c==='O'){cls='anchor';symbol='○';label='Gravity anchor';}if(Object.hasOwn(directional,c)){cls='membrane';symbol=arrows[directional[c]];label='One-way '+words[directional[c]];}if(cls)el.className+=' '+cls;el.textContent=symbol;if(i===state.i){const p=document.createElement('div');p.className='player';p.textContent='◆';el.appendChild(p);label='Player, '+label;}el.setAttribute('aria-label',label);fragment.appendChild(el);}board.replaceChildren(fragment);document.querySelectorAll('[data-dir]').forEach(b=>b.disabled=locked||state.result!=='stop');$('undo').disabled=locked||!history.length;$('hint').disabled=locked||state.result!=='stop';$('next').hidden=state.result!=='win'||locked||mode!=='campaign';$('next').textContent=level===levels.length-1?'PLAY AGAIN ↻':'NEXT REALITY →';updateProgress();}
-async function shift(d){if(locked||state.result!=='stop')return;const t=slide(L,state,d,true);if(!t.path.length){say('Gravity '+words[d]+' is blocked. Try another direction.');return;}history.push({...state});locked=true;const run=++token;state={...state,d,moves:state.moves+1};render();const stride=Math.max(1,Math.ceil(t.path.length/18));for(let k=0;k<t.path.length;k+=stride){await new Promise(r=>setTimeout(r,45));if(run!==token)return;state={...state,...t.path[Math.min(k+stride-1,t.path.length-1)]};render();}state={...state,i:t.i,m:t.m,g:t.g,result:t.result};locked=false;if(t.result==='win')recordWin();render();if(t.result==='win')say((mode==='campaign'&&level===levels.length-1?'FINAL REALITY RESTORED!':'REALITY RESTORED!')+' · '+['','Bronze','Silver','Gold'][medal()]+' medal ✦');else if(t.result==='dead')say('Reality fractured! Rewind or reset.');else if(t.result==='loop')say('Portal loop! Rewind to escape the paradox.');else if(state.m===L.all)say('All shards secured. Reach the exit!');else say('Gravity shifted '+words[d]+'. Collect the remaining shards.');}
-function undo(){if(locked||!history.length)return;state=history.pop();rewinds++;say('Time reversed. Your previous reality is restored.');render();}
-function hint(){if(locked||state.result!=='stop')return;const p=solve(L,state);hints++;render();say(p?'Hint: shift gravity '+arrows[p[0]]+' '+words[p[0]]+' ('+p.length+' optimal shifts remain).':'No route from here. Rewind or reset.');}
-function changeMode(){mode=['campaign','daily','seeded'].includes($('mode').value)?$('mode').value:'campaign';$('seedPanel').hidden=mode!=='seeded';$('select').hidden=mode!=='campaign';$('selectLabel').hidden=mode!=='campaign';if(mode!=='campaign'){challengeSeed=mode==='daily'?new Date().toISOString().slice(0,10):$('seed').value.trim().slice(0,64)||'obsidian';generated=generate(challengeSeed,3,6);}load(mode==='campaign'?Math.min(level,levels.length-1):0);}
-document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>shift(+b.dataset.dir)));$('undo').onclick=undo;$('hint').onclick=hint;$('restart').onclick=()=>load(level);$('next').onclick=()=>load((level+1)%levels.length);names.forEach((name,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+name;$('select').appendChild(o);});$('select').onchange=()=>load(+$('select').value);$('mode').onchange=changeMode;$('generate').onclick=changeMode;changeMode();
-board.addEventListener('pointerdown',e=>{if(pointer||locked||state.result!=='stop')return;pointer={id:e.pointerId,x:e.clientX,y:e.clientY};board.setPointerCapture(e.pointerId);});
+function buildBoard(){
+ board.style.gridTemplateColumns='repeat('+L.w+',minmax(0,1fr))';board.dataset.layout=L.a;board.dataset.width=String(L.w);board.dataset.height=String(L.h);
+ const frag=document.createDocumentFragment();cells=[];
+ for(let i=0;i<L.a.length;i++){const el=document.createElement('div');el.className='cell';el.setAttribute('role','gridcell');const tile=document.createElement('span');tile.className='tile';el.appendChild(tile);frag.appendChild(el);cells.push({el,tile,signature:''});}
+ player=document.createElement('div');player.className='player';player.setAttribute('aria-hidden','true');player.dataset.facing='right';
+ const shadow=document.createElement('div');shadow.className='runner-shadow';
+ const facing=document.createElement('div');facing.className='runner-facing';
+ const body=document.createElement('div');body.className='runner-body';
+ for(const cls of ['arm back-arm','leg back-leg','torso','head','scarf','arm front-arm','leg front-leg']){const part=document.createElement('i');part.className=cls;body.appendChild(part);}
+ facing.appendChild(body);player.append(shadow,facing);frag.appendChild(player);
+ board.replaceChildren(frag);
+}
+function applyTheme(t){main.dataset.theme=String(t.index);main.dataset.family=String(t.family);document.body.style.setProperty('--hue',t.hue);document.body.style.setProperty('--accent',t.accent);$('themeName').textContent=t.name;}
+function load(n=level){
+ token++;locked=false;pointer=null;
+ if(mode==='campaign'){level=Math.max(0,Math.min(C.COUNT-1,n));puzzle=C.level(level);progress.lastLevel=level;save();}
+ else if(mode==='daily'){dailySlot=Math.max(0,Math.min(2,n));puzzle=C.daily(dailyIds[dailySlot]);$('dailySelect').value=String(dailySlot);}
+ else puzzle=C.seededReality(challengeSeed);
+ L=R.parse(puzzle.rows);state={...R.start(L),d:-1,moves:0,result:'stop'};history=[];rewinds=0;hints=0;assists=0;par=puzzle.par;armed={anchor:false,ward:false};
+ boss=mode==='campaign'?P.sentinel(level+1,L.sh.length):null;
+ $('select').value=String(level);$('name').textContent=puzzle.name;applyTheme(puzzle.theme);buildBoard();
+ say((boss?'Rift Sentinel encounter. ': '')+puzzle.intro);render();
+}
+function visuals(i){
+ const c=L.a[i];let cls='',symbol='',label='Space';
+ if(c==='#'){cls='wall';label='Wall';}
+ else if(c==='*'&&!(state.m&(1<<L.sh.indexOf(i)))){cls='shard';symbol='✦';label='Shard';}
+ else if(c==='E'){cls='exit'+(state.m===L.all?' open':'');symbol='◎';label=state.m===L.all?'Open exit':'Locked exit';}
+ else if(c==='X'){cls='hazard';symbol='×';label='Hazard';}
+ else if(c==='A'||c==='B'){cls='portal'+c;symbol='◉';label='Portal '+c;}
+ else if(c==='S'){cls='switch';symbol='⊙';label='Switch';}
+ else if(c==='G'||c==='T'){const open=c==='G'?state.g:!state.g;cls='gate'+(c==='T'?' inverse':'')+(open?' open':'');symbol=open?'⋮':c==='T'?'▧':'▥';label=(open?'Open ':'Closed ')+(c==='T'?'inverse gate':'gate');}
+ else if(c==='O'){cls='anchor';symbol='○';label='Gravity anchor';}
+ else if(Object.hasOwn(directional,c)){cls='membrane';symbol=arrows[directional[c]];label='One-way '+words[directional[c]];}
+ else if(c==='K'&&!state.k){cls='moon-key';symbol='⚿';label='Moon key';}
+ else if(c==='D'){cls='door'+(state.k?' open':'');symbol=state.k?'⋮':'▣';label=state.k?'Open keyed door':'Sealed keyed door';}
+ else if(c==='C'){const collapsed=state.b&(1<<L.crumb.indexOf(i));cls='crumb'+(collapsed?' collapsed':'');symbol=collapsed?'╳':'▧';label=collapsed?'Collapsed bridge':'Cracked bridge';}
+ else if(c==='V'){cls='rotor';symbol='↻';label='Clockwise gravity rotor';}
+ return {cls,symbol,label};
+}
+// Keep the traveler in one board-level layer so moving does not restart its gait.
+function placePlayer(travel=false,duration=78){
+ if(!player||!state||!cells[state.i])return;
+ const cell=cells[state.i].el;
+ player.classList.toggle('travelling',locked&&travel);
+ player.style.setProperty('--runner-step',duration+'ms');
+ player.style.width=cell.offsetWidth+'px';player.style.height=cell.offsetHeight+'px';
+ player.style.transform='translate3d('+cell.offsetLeft+'px,'+cell.offsetTop+'px,0)';
+ player.dataset.tile=String(state.i);
+ if(state.d===1)player.dataset.facing='left';else if(state.d===3)player.dataset.facing='right';
+ player.classList.toggle('running',locked);
+}
+// Portal jumps and changes of direction inside a compressed trace snap rather
+// than interpolating through walls. Ordinary straight travel is continuous.
+function straightTravel(from,points){
+ let dx=0,dy=0,previous=from;
+ for(let j=0;j<points.length;j++){
+  const next=points[j].i;
+  const x=next%L.w-previous%L.w,y=Math.floor(next/L.w)-Math.floor(previous/L.w);
+  const a=L.a[previous],b=L.a[next];
+  if(Math.abs(x)+Math.abs(y)!==1||(a==='A'&&b==='B')||(a==='B'&&b==='A')||(j&&(x!==dx||y!==dy)))return false;
+  dx=x;dy=y;previous=next;
+ }
+ return points.length>0;
+}
+function renderBoard(travel=false,duration=78){
+ board.className=state.result==='win'?'won':state.result==='dead'||state.result==='loop'?'dead':'';
+ for(let i=0;i<cells.length;i++){const v=visuals(i),c=cells[i],label=(state.i===i?'Player, ':'')+v.label,sig=v.cls+'|'+v.symbol+'|'+label;if(sig!==c.signature){c.signature=sig;c.el.className='cell'+(v.cls?' '+v.cls:'');c.tile.textContent=v.symbol;c.el.setAttribute('aria-label',label);}}
+ placePlayer(travel,duration);
+}
+function render(){
+ renderBoard();
+ $('level').textContent=mode==='campaign'?(level+1)+'/1000':mode==='daily'?(dailySlot+1)+'/3':'SEED';
+ $('credits').textContent=String(progress.credits);$('shards').textContent=L.sh.filter((_,i)=>state.m&(1<<i)).length+'/'+L.sh.length;$('moves').textContent=state.moves;$('rewinds').textContent=rewinds;
+ $('gravity').textContent=state.d<0?'—':arrows[state.d]+' '+words[state.d];$('keyState').textContent=L.a.includes('K')?(state.k?'✓':'—'):'—';
+ const k=key(),remain=P.hintsLeft(progress,k),r=progress.medals[k];
+ $('hintsLeft').textContent=String(remain);$('hint').textContent=remain?'✧ Hint ('+remain+')':progress.inventory.compass?'✧ Compass hint':'✧ No hints';
+ $('progress').textContent=mode==='campaign'?Object.keys(progress.medals).filter(x=>x.startsWith('campaign:')).length+'/1000 realities restored':mode==='daily'?'Daily '+dailyIds.filter(id=>progress.medals['daily:'+dailyDate+':'+id]).length+'/3 restored':'Seed: '+challengeSeed;
+ $('levelMeta').textContent='Optimal shifts: '+par+' · '+(r?'Best: '+medalNames[r.medal]+' ('+r.moves+' shifts)':'No medal yet');
+ $('bossPanel').hidden=!boss;if(boss){$('bossHealth').textContent=boss.hp+'/'+boss.max;$('bossBar').style.width=(boss.hp/boss.max*100)+'%';$('bossNext').textContent=boss.hp?(boss.stun?'Stunned for '+boss.stun+' shift(s)':'Attacks in '+(boss.period-boss.clock)+' shift(s)')+' · Hits: '+boss.hits+' · Stolen: '+boss.stolen:'Defeated · Clear the reality for the bonus!';$('bossPanel').classList.toggle('defeated',boss.hp===0);}
+ document.querySelectorAll('button[data-dir]').forEach(b=>b.disabled=locked||state.result!=='stop');
+ $('undo').disabled=locked||!history.length;$('hint').disabled=locked||state.result!=='stop'||(!remain&&!progress.inventory.compass);
+ $('next').hidden=state.result!=='win'||locked||mode==='seeded'||mode==='daily'&&dailySlot===2||mode==='campaign'&&level===C.COUNT-1;
+ $('next').textContent=mode==='daily'?'NEXT DAILY →':'NEXT REALITY →';
+ for(const b of document.querySelectorAll('[data-power]')){const id=b.dataset.power,busy=id==='anchor'||id==='ward'?armed[id]:false;b.disabled=locked||state.result!=='stop'||busy||!progress.inventory[id]||id==='pulse'&&(!boss||!boss.hp);if(id==='anchor'||id==='ward')b.setAttribute('aria-pressed',String(busy));$('qty'+id[0].toUpperCase()+id.slice(1)).textContent=busy?'ARMED':'×'+progress.inventory[id];}
+ for(const b of document.querySelectorAll('[data-buy]'))b.disabled=progress.credits<P.costs[b.dataset.buy]||progress.inventory[b.dataset.buy]>=99;
+}
+function doHint(forceCompass=false){
+ if(locked||state.result!=='stop')return;
+ const plan=R.assistedHint(L,state,armed);if(!plan){say('No route without assistance. Rewind, reset, or try an Anchor or Ward.');return;}
+ const used=forceCompass?(P.use(progress,'compass')?'compass':null):P.useHint(progress,key());
+ if(!used){say('No free hints or Compasses remaining for this reality.');return;}
+ hints++;save();render();say('Hint: shift gravity '+arrows[plan[0]]+' '+words[plan[0]]+' ('+plan.length+' optimal shifts remain).');
+}
+function activate(id){
+ if(locked||state.result!=='stop')return;
+ if(id==='compass'){doHint(true);return;}
+ if(id==='pulse'&&(!boss||!boss.hp)||((id==='anchor'||id==='ward')&&armed[id])||!P.use(progress,id))return;
+ assists++;if(id==='pulse'){P.pulse(boss);say(boss.hp?'Pulse hits and stuns the Sentinel for two shifts.':'Sentinel defeated! Clear the reality for your bonus.');}else{armed[id]=true;say(id==='ward'?'Ward armed: protects against the next hazard or Sentinel attack.':'Anchor armed: your next successful shift stops after one step.');}
+ save();render();
+}
+async function shift(d){
+ if(locked||state.result!=='stop')return;
+ const t=R.slide(L,state,d,true,armed);
+ if(!t.steps){say('Gravity '+words[d]+' is blocked. Try another direction.');return;}
+ history.push({...state});if(armed.anchor)armed.anchor=false;locked=true;const run=++token;
+ state={...state,d,moves:state.moves+1};render();
+ const stride=Math.max(1,Math.ceil(t.path.length/24));
+ const duration=Math.min(78,Math.max(48,Math.floor(1500/Math.ceil(t.path.length/stride))));
+ for(let i=0;i<t.path.length;i+=stride){
+  const points=t.path.slice(i,i+stride),travel=straightTravel(state.i,points);
+  state={...state,...points[points.length-1]};renderBoard(travel,duration);
+  await new Promise(r=>setTimeout(r,duration));if(run!==token)return;
+ }
+ state={...state,i:t.i,m:t.m,g:t.g,k:t.k,b:t.b,d:t.d,result:t.result};locked=false;
+ if(t.wardUsed)armed.ward=false;
+ const hit=P.encounterTurn(boss,state.m,armed.ward,progress);if(hit.wardUsed)armed.ward=false;
+ let msg=t.wardUsed?'Ward absorbed the hazard. ':'';
+ if(t.result==='win'){
+  const medal=P.medal(state.moves,par,hints,rewinds,assists),earned=P.reward(progress,key(),medal,state.moves,{mode,n:level+1,boss});
+  msg+=(mode==='campaign'&&level===C.COUNT-1?'FINAL REALITY RESTORED!':'REALITY RESTORED!')+' · '+medalNames[medal]+' medal';
+  if(earned.crystals)msg+=' · +'+earned.crystals+' crystals';if(earned.power)msg+=' · +1 '+earned.power;if(earned.bonus)msg+=' · Sentinel bonus '+earned.bonus+' included';
+ }else if(t.result==='dead')msg+='Reality fractured! Rewind or reset.';else if(t.result==='loop')msg+='Gravity loop! Rewind or reset.';else if(state.m===L.all)msg+='All shards secured. Reach the exit!';else msg+='Gravity shifted '+words[state.d]+'. Collect the remaining shards.';
+ say(msg+hit.message);save();render();
+}
+function undo(){if(locked||!history.length)return;state=history.pop();rewinds++;say('Time reversed. Spent power-ups and Sentinel damage are not refunded.');render();}
+function changeMode(){
+ mode=['campaign','daily','seeded'].includes($('mode').value)?$('mode').value:'campaign';
+ $('seedPanel').hidden=mode!=='seeded';$('dailyPanel').hidden=mode!=='daily';$('selectLabel').hidden=mode!=='campaign';
+ if(mode==='daily'){dailyDate=C.dayKey();dailyIds=C.schedule(dailyDate);$('dailyDate').textContent=dailyDate+' · 3 of 51 rotating puzzles';$('dailySelect').replaceChildren(...dailyIds.map((id,i)=>{const o=document.createElement('option');o.value=i;o.textContent='Challenge '+(i+1)+' · Reality '+(id+1);return o;}));load(0);}
+ else if(mode==='seeded'){challengeSeed=$('seed').value.trim().slice(0,64)||'obsidian';load();}
+ else load(progress.lastLevel);
+}
+const opts=document.createDocumentFragment();
+for(let i=0;i<C.COUNT;i++){const o=document.createElement('option');o.value=i;o.textContent='Level '+(i+1)+(i%10===9?' · Sentinel':'');opts.appendChild(o);}
+$('select').appendChild(opts);$('select').onchange=()=>load(+$('select').value);$('mode').onchange=changeMode;$('generate').onclick=changeMode;$('dailySelect').onchange=()=>load(+$('dailySelect').value);
+document.querySelectorAll('button[data-dir]').forEach(b=>b.addEventListener('click',()=>shift(+b.dataset.dir)));
+$('undo').onclick=undo;$('hint').onclick=()=>doHint();$('restart').onclick=()=>load(mode==='daily'?dailySlot:level);$('next').onclick=()=>load(mode==='daily'?dailySlot+1:level+1);
+for(const b of document.querySelectorAll('[data-power]'))b.onclick=()=>activate(b.dataset.power);
+for(const b of document.querySelectorAll('[data-buy]'))b.onclick=()=>{if(P.buy(progress,b.dataset.buy)){save();render();say('Purchased '+b.dataset.buy+'.');}};
+$('shopToggle').onclick=()=>{$('shop').hidden=!$('shop').hidden;$('shopToggle').setAttribute('aria-expanded',String(!$('shop').hidden));};
+board.addEventListener('pointerdown',e=>{if(pointer||locked||state.result!=='stop'||e.button>0)return;pointer={id:e.pointerId,x:e.clientX,y:e.clientY};try{board.setPointerCapture(e.pointerId);}catch{}});
 board.addEventListener('pointerup',e=>{if(!pointer||pointer.id!==e.pointerId)return;const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer=null;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;shift(Math.abs(dx)>Math.abs(dy)?(dx>0?3:1):(dy>0?2:0));});
-board.addEventListener('pointercancel',()=>{pointer=null;});
-window.addEventListener('keydown',e=>{if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName))return;const d=['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].indexOf(e.key);if(d>=0){e.preventDefault();shift(d);}else if(e.key.toLowerCase()==='z')undo();else if(e.key.toLowerCase()==='r')load(level);});
+board.addEventListener('pointercancel',()=>{pointer=null;});board.addEventListener('lostpointercapture',()=>{pointer=null;});
+window.addEventListener('keydown',e=>{if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName))return;const d=['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].indexOf(e.key);if(d>=0){e.preventDefault();shift(d);}else if(e.key.toLowerCase()==='z')undo();else if(e.key.toLowerCase()==='r')load(mode==='daily'?dailySlot:level);});
+changeMode();
+ // Re-align the independently positioned traveler when the responsive grid changes size.
+ if(typeof ResizeObserver!=='undefined'){new ResizeObserver(()=>placePlayer(false)).observe(board);}
+ else window.addEventListener('resize',()=>placePlayer(false));
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

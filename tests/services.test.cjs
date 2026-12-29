@@ -17,3 +17,12 @@ test('Paradox medal records validate, reset and remain isolated in tour mode',()
  assert.equal(normal.s.reset(),true);assert.equal(normal.values.has(key),false);assert.equal(normal.values.get('other-app'),'keep');
  const tour=storage({[key]:raw},'?tour=1');assert.equal(Object.keys(tour.s.read(key,{})).length,0);assert.equal(tour.s.write(key,data),false);assert.equal(tour.values.get(key),raw);
 });
+
+test('Paradox V3 progress persists economy, all campaign medals, and tour/reset isolation',()=>{
+ const p=require('../games/paradox/progress.js').fresh({'campaign:0':{medal:3,moves:2}});
+ p.medals['campaign:999']={medal:3,moves:12};p.medals['daily:2026-12-29:50']={medal:1,moves:6};p.hints['campaign:999']=3;p.credits=7;
+ const key='paradox-progress-v3',raw=JSON.stringify(p),legacy='{"campaign:0":{"medal":3,"moves":2}}',normal=storage({'paradox-medals-v2':legacy});
+ assert.ok(normal.s.write(normal.s.keys.paradoxProgressV3,p));assert.equal(normal.s.read(key,{}).credits,7);assert.equal(normal.s.read(key,{}).hints['campaign:999'],3);assert.equal(normal.s.write(key,{...p,credits:-1}),false);
+ const tour=storage({[key]:raw},'?tour=1');assert.equal(tour.s.read(key,null),null);assert.equal(tour.s.write(key,p),false);assert.equal(tour.values.get(key),raw);
+ assert.ok(normal.s.reset());assert.ok(!normal.values.has(key));assert.ok(!normal.values.has('paradox-medals-v2'));
+});

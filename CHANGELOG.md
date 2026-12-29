@@ -1,5 +1,11 @@
 # Changelog
 
+## Paradox V0.3 — Infinite Fractures
+
+- Preserve the original 21 puzzles and expand to 1,000 distinct solved campaign layouts, 100 themed regions, and 51 daily layouts (three per day in a shuffled 17-day cycle).
+- Introduce a running traveler with smooth tile-to-tile motion, animated limbs, and portal-safe transitions; add keys and sealed doors, collapsing bridges, and clockwise gravity rotors; validate all 1,051 layouts and optimal scores with the shared solver.
+- Add persistent three-hint allowances, crystals, four power-ups, first-clear milestone rewards and turn-based Rift Sentinels on every tenth campaign level. Preserve old campaign medals and existing arcade reset/tour protection.
+
 ## Hive Protocol V0.5 — Evolutia-style immersive world
 
 - Replace viewport-sized canvas reallocations with a fixed 960 × 720 map surface, CSS camera and always-immersive stage; default to Fill near the player hive.
