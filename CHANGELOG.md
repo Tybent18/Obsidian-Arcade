@@ -1,5 +1,11 @@
 # Changelog
 
+## Hive Protocol V0.4.1 — Fullscreen repair
+
+- Fullscreen now expands the canvas edge-to-edge with floating HUD controls and automatically activates Fill; exit restores the previous camera.
+- Use safe viewport immersion in embedded previews and when native fullscreen is unavailable or denied. Reconcile viewport changes after fullscreen and rotation transitions.
+- Cover native entry/exit, blocked native requests, embedded previews, and camera coverage in browser regression tests.
+
 ## Hive Protocol V0.4 — Immersive battlefield
 
 - Make the illustrated battlefield the default full-viewport interface, with compact resource, timer, layer and camera controls.

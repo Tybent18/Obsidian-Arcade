@@ -27,7 +27,7 @@ function init(){
   if(campaignActive){[biome,scenario]=campaign[mission];}
   difficulty=["easy","normal","hard"].includes($("difficulty").value)?$("difficulty").value:"normal";
   const kind=species[$("species").value]?$("species").value:"ant";
-  fit();selected=null;dug=new Uint8Array(COLS*ROWS);t=0;paused=false;speed=1;result="";outcome="";uiClock=0;territoryClock=0;layer=0;logs=[];agents=[];colonies=[colony(0,52,180,"#71f5d9",kind),colony(1,428,scenarios[scenario].rivals===2?87:180,"#ff719f",kind==="wasp"?"ant":"wasp")];
+  fit();if(immersive){savedCamera={...camera};camera.framing="fill";camera.zoom=fillZoom();clampCamera();}selected=null;dug=new Uint8Array(COLS*ROWS);t=0;paused=false;speed=1;result="";outcome="";uiClock=0;territoryClock=0;layer=0;logs=[];agents=[];colonies=[colony(0,52,180,"#71f5d9",kind),colony(1,428,scenarios[scenario].rivals===2?87:180,"#ff719f",kind==="wasp"?"ant":"wasp")];
   if(scenarios[scenario].rivals===2)colonies.push(colony(2,428,273,"#f2bd70","termite"));
   food=[];hazards=[];territoryMaps=[new Int8Array(COLS*ROWS).fill(-1),new Int8Array(COLS*ROWS).fill(-1)];
   for(let z=0;z<2;z++){
@@ -90,6 +90,7 @@ function init(){
  // Camera and illustrated world: presentation only, never issues agent commands.
  const camera={x:W/2,y:H/2,zoom:1,framing:"fit"};
  let selected=null,dug=new Uint8Array(COLS*ROWS),drag=null,menuOpen=false,menuOpener=null;
+ let immersive=false,savedCamera=null,nativeWasActive=false,nativeSerial=0,resizeFrame=0,resizeTimers=[],noticeTimer=0;
  const roleNames={queen:"Queen",worker:"Worker",scout:"Scout",guard:"Soldier",builder:"Builder",medic:"Medic"};
  const roleDetails={queen:"Produces new inhabitants and anchors the colony.",worker:"Gathers resources and follows pheromone trails.",scout:"Discovers resources across both layers.",guard:"Defends the colony or raids rivals.",builder:"Repairs nests and supports expansion.",medic:"Heals injured colony members."};
  const propNames={food:"Food cache",resin:"Amber resin",mineral:"Crystal minerals",royal:"Royal chamber",nursery:"Egg nursery",storage:"Food storage",engineering:"Engineering chamber",gate:"Fortified gate",tunnel:"Tunnel entrance",thorns:"Thorn hazard",pond:"Spore pool"};
@@ -100,7 +101,21 @@ function init(){
  function clampCamera(){const scale=viewScale()*camera.zoom,halfW=Math.min(W/2,canvas.width/(2*scale)),halfH=Math.min(H/2,canvas.height/(2*scale));camera.x=clamp(camera.x,halfW,W-halfW);camera.y=clamp(camera.y,halfH,H-halfH);}
  function cameraUI(){$("zoomValue").textContent=Number(camera.zoom.toFixed(1))+"×";$("fillView").setAttribute("aria-pressed",String(camera.framing==="fill"));canvas.dataset.view=camera.framing;}
  function zoom(value,framing="manual"){camera.zoom=clamp(value,1,Math.max(2.8,fillZoom()));camera.framing=framing;clampCamera();cameraUI();draw();}
- function resizeCanvas(){const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;const dpr=Math.min(window.devicePixelRatio||1,2,2200/Math.max(rect.width,rect.height)),w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));if(canvas.width===w&&canvas.height===h)return;canvas.width=w;canvas.height=h;if(camera.framing==="fill")camera.zoom=fillZoom();else if(camera.framing==="fit")camera.zoom=1;else camera.zoom=clamp(camera.zoom,1,Math.max(2.8,fillZoom()));clampCamera();cameraUI();draw();}
+ function resizeCanvas(){
+  // Measure the parent independently of canvas intrinsic size to avoid resize loops.
+  const rect=$("worldFrame").getBoundingClientRect();if(rect.width<1||rect.height<1)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2,2200/Math.max(rect.width,rect.height)),w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;drag=null;}
+  if(camera.framing==="fill")camera.zoom=fillZoom();else if(camera.framing==="fit")camera.zoom=1;else camera.zoom=clamp(camera.zoom,1,Math.max(2.8,fillZoom()));
+  clampCamera();cameraUI();
+  const style=$("game").style;style.setProperty("--hud-height",$("hud").getBoundingClientRect().height+"px");style.setProperty("--toolbar-height",$("toolbar").getBoundingClientRect().height+"px");
+ }
+ function queueResize(){if(resizeFrame)return;resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;resizeCanvas();});}
+ function settleResize(){
+  queueResize();for(const timer of resizeTimers)clearTimeout(timer);
+  // Mobile browsers may report old dimensions until after their fullscreen/orientation animation.
+  resizeTimers=[60,180,420].map(delay=>setTimeout(queueResize,delay));
+ }
  function chambers(c){
   if(!alive(c))return [];
   const side=c.x<W/2?1:-1;
@@ -189,7 +204,7 @@ function init(){
   canvas.dataset.artStatus=st.loaded+"/"+st.total;
   canvas.dataset.renderedSprites=String(rendered);
   canvas.dataset.chambers=String(chamberCount);
-  canvas.dataset.cameraX=camera.x.toFixed(2);canvas.dataset.cameraY=camera.y.toFixed(2);
+  canvas.dataset.cameraX=camera.x.toFixed(2);canvas.dataset.cameraY=camera.y.toFixed(2);canvas.dataset.cameraZoom=camera.zoom.toFixed(6);
   $("artStatus").hidden=st.loaded===st.total&&!st.failed;
   $("artStatus").textContent=st.failed?"Artwork unavailable ("+st.loaded+"/"+st.total+"); letter markers are temporary.":st.loaded===st.total?"Illustrated habitat · "+rendered+" creatures":"Loading illustrations… "+st.loaded+"/"+st.total;
  }
@@ -250,7 +265,8 @@ function init(){
  $("menuToggle").onclick=()=>setMenu(!menuOpen);$("menuClose").onclick=()=>setMenu(false);$("menuResume").onclick=()=>setMenu(false);$("menuShade").onclick=()=>setMenu(false);
  $("hudDirective").onclick=()=>{setMenu(true,$("hudDirective"));$("directives").scrollIntoView({block:"nearest"});};
  document.addEventListener("keydown",e=>{
-  if(e.key==="Escape"||(e.key.toLowerCase()==="m"&&!["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName))){e.preventDefault();setMenu(!menuOpen);return;}
+  if(e.key==="Escape"){e.preventDefault();if(menuOpen)setMenu(false);else if(immersive)exitImmersive();else setMenu(true);return;}
+  if(e.key.toLowerCase()==="m"&&!["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)){e.preventDefault();setMenu(!menuOpen);return;}
   if(menuOpen&&e.key==="Tab"){
    const nodes=[...$("gameMenu").querySelectorAll("button:not([disabled]),select,input,summary,a[href]")].filter(n=>n.getClientRects().length);
    if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];
@@ -259,11 +275,57 @@ function init(){
   }
  });
  function fullElement(){return document.fullscreenElement||document.webkitFullscreenElement;}
- function fullscreenUI(){const supported=!!($("game").requestFullscreen||$("game").webkitRequestFullscreen);$("fullscreenLabel").textContent=fullElement()?"Exit full screen":supported?"Full screen":"Viewport";$("fullscreen").setAttribute("aria-label",fullElement()?"Exit full screen":supported?"Enter full screen":"Viewport fills the screen; native full screen unavailable");$("fullscreen").disabled=!supported;}
- $("fullscreen").onclick=async()=>{try{if(fullElement()){const exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit)await exit.call(document);}else{const enter=$("game").requestFullscreen||$("game").webkitRequestFullscreen;if(enter)await enter.call($("game"));}}catch(err){$("fullscreenLabel").textContent="Viewport";$("fullscreen").title="Browser blocked native fullscreen; viewport mode remains active.";return;}fullscreenUI();resizeCanvas();};
- document.addEventListener("fullscreenchange",()=>{fullscreenUI();resizeCanvas();});document.addEventListener("webkitfullscreenchange",()=>{fullscreenUI();resizeCanvas();});
+ function embeddedPreview(){return window.self!==window.top;}
+ function canNativeFullscreen(){
+  const game=$("game");
+  return !embeddedPreview()&&((typeof game.requestFullscreen==="function"&&document.fullscreenEnabled!==false)||(typeof game.webkitRequestFullscreen==="function"&&document.webkitFullscreenEnabled!==false));
+ }
+ function fullscreenUI(){
+  const native=fullElement()===$("game");
+  $("game").dataset.fullscreenMode=immersive?(native?"native":"viewport"):"normal";
+  $("fullscreenLabel").textContent=immersive?"Exit full screen":"Full screen";
+  $("fullscreen").setAttribute("aria-label",immersive?"Exit full screen":"Enter full screen");
+  $("fullscreen").setAttribute("aria-pressed",String(immersive));
+  $("fullscreen").title=immersive?"Restore previous view":canNativeFullscreen()?"Expand to device fullscreen":"Expand within the available game viewport";
+ }
+ function announceFullscreen(message){
+  clearTimeout(noticeTimer);const n=$("fullscreenNotice");n.textContent=message;n.hidden=false;noticeTimer=setTimeout(()=>{n.hidden=true;},4000);
+ }
+ function leaveNative(){const exit=document.exitFullscreen||document.webkitExitFullscreen;try{if(exit)return Promise.resolve(exit.call(document));}catch(err){return Promise.reject(err);}return Promise.resolve();}
+ function restoreViewport(){
+  if(!immersive)return;immersive=false;nativeWasActive=false;++nativeSerial;drag=null;
+  $("game").classList.remove("immersive");if(savedCamera)Object.assign(camera,savedCamera);savedCamera=null;
+  clearTimeout(noticeTimer);$("fullscreenNotice").hidden=true;cameraUI();fullscreenUI();settleResize();
+ }
+ function nativeChanged(){
+  const native=fullElement()===$("game");
+  if(native){if(!immersive){leaveNative().catch(()=>{});return;}nativeWasActive=true;}
+  else if(nativeWasActive){restoreViewport();}
+  fullscreenUI();settleResize();
+ }
+ function enterImmersive(){
+  const game=$("game"),serial=++nativeSerial;immersive=true;savedCamera={...camera};drag=null;
+  game.classList.add("immersive");camera.framing="fill";camera.zoom=fillZoom();clampCamera();cameraUI();fullscreenUI();settleResize();
+  // Embedded compilers can block, mis-size, or abruptly dismiss native fullscreen.
+  // CSS immersion is always available; never ask an iframe to take over its parent.
+  if(!canNativeFullscreen()){
+   announceFullscreen(embeddedPreview()?"Game preview expanded. Open the standalone game for device fullscreen.":"Battlefield expanded to the available browser viewport.");return;
+  }
+  const enter=game.requestFullscreen||game.webkitRequestFullscreen;
+  try{Promise.resolve(enter.call(game)).then(()=>{if(serial===nativeSerial&&immersive)nativeChanged();}).catch(()=>{if(serial===nativeSerial&&immersive){announceFullscreen("Browser fullscreen unavailable; expanded viewport remains active.");settleResize();}});}
+  catch(err){if(serial===nativeSerial&&immersive)announceFullscreen("Browser fullscreen unavailable; expanded viewport remains active.");}
+ }
+ function exitImmersive(){
+  if(fullElement()===$("game")){
+   leaveNative().then(()=>{if(fullElement()!==$("game"))restoreViewport();}).catch(()=>{announceFullscreen("Use the browser's fullscreen exit control.");});
+  }else restoreViewport();
+ }
+ $("fullscreen").onclick=()=>{if(immersive)exitImmersive();else enterImmersive();};
+ document.addEventListener("fullscreenchange",nativeChanged);document.addEventListener("webkitfullscreenchange",nativeChanged);
+ document.addEventListener("fullscreenerror",()=>{if(immersive){announceFullscreen("Browser fullscreen unavailable; expanded viewport remains active.");settleResize();}});
  reset();inspect();cameraUI();fullscreenUI();resizeCanvas();
- if(typeof ResizeObserver!=="undefined")new ResizeObserver(resizeCanvas).observe($("worldFrame"));else window.addEventListener("resize",resizeCanvas);
+ if(typeof ResizeObserver!=="undefined"){const observer=new ResizeObserver(queueResize);for(const id of ["worldFrame","hud","toolbar"])observer.observe($(id));}
+ window.addEventListener("resize",settleResize);window.addEventListener("orientationchange",settleResize);window.visualViewport?.addEventListener("resize",settleResize);
  requestAnimationFrame(frame);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();

@@ -1,4 +1,4 @@
-/* Hive Protocol V0.4 — a viewport-first, illustrated strategy interface. */
+/* Hive Protocol V0.4.1 — a viewport-first, illustrated strategy interface. */
 :root{color-scheme:dark;--ink:#f5eedb;--mute:#c8d8bf;--edge:#79926f;--glass:#172a22de;--gold:#ffe1a2;--mint:#71f5d9}
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
@@ -11,7 +11,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 [hidden]{display:none!important}
 #game{position:fixed;inset:0;width:100%;height:100%;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;isolation:isolate;background:#152b20}
-#game:fullscreen{width:100%;height:100%}
+/* Fullscreen must not depend on dynamic viewport units during native transitions. */
+#game:fullscreen{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important}
+#game:-webkit-full-screen{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important}
 .hud,.toolbar{z-index:5;background:linear-gradient(120deg,#1a352bd9,#14271ee0);border-color:#88a07960;color:var(--ink);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .hud{padding:max(7px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 5px max(8px,env(safe-area-inset-left));border-bottom:1px solid #6b875771}
 .hud-main{display:flex;align-items:center;gap:8px;min-width:0}
@@ -24,7 +26,7 @@ h1{font:700 clamp(14px,3vw,24px) Georgia,serif;letter-spacing:1px;color:var(--go
 .own-res{color:#e2f5c3}#hudQueen{color:#b4f4e1}#hudRivals{color:#ffd2ab}
 #status{color:#fbe4a9;font-size:11px;font-weight:650;text-align:center;line-height:1.25;margin-top:4px;min-height:14px;overflow-wrap:anywhere}
 .world-frame{position:relative;min-width:0;min-height:0;overflow:hidden;background:#14251b}
-#world{display:block;width:100%;height:100%;border:0;background:#182d22;touch-action:none;cursor:grab}
+#world{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:#182d22;touch-action:none;cursor:grab}
 #world:active{cursor:grabbing}
 #artStatus{position:absolute;top:8px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);padding:6px 10px;border-radius:8px;background:#15271ce6;border:1px solid #b19b6377;font-size:11px;color:#ffe5aa;text-align:center;pointer-events:none;z-index:3}
 .inspector{position:absolute;z-index:4;left:max(8px,env(safe-area-inset-left));bottom:8px;width:min(370px,calc(100% - 16px));display:flex;align-items:center;gap:9px;padding:8px;background:#172b22dc;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);border:1px solid #9db685a0;border-radius:12px;box-shadow:0 3px 18px #0005}
@@ -61,3 +63,15 @@ select{width:100%;padding:10px 7px;font-size:12px;min-width:0}
 .game-menu nav.arcade-nav{max-width:none;padding:4px 0}
 @media(max-width:460px){.hud-main{gap:4px}.menu-toggle{min-width:0;padding:7px}.time-controls button{padding:7px 6px;font-size:11px}.hud-resources{gap:4px 9px;font-size:10px}.hud-heading h1{font-size:14px;letter-spacing:.4px}.toolbar{gap:4px}.toolbar-row{width:100%;gap:4px}.toolbar button{padding:5px 8px;min-height:34px;font-size:11px}.camera-controls{gap:4px}.game-menu{padding:12px}.colony{font-size:10px}.inspector{gap:6px}#portrait{width:46px;height:46px;flex-basis:46px}}
 @media(max-height:430px) and (orientation:landscape){.hud{padding-top:3px;padding-bottom:3px}.hud-main{gap:5px}.hud-resources{margin-top:2px}#status{margin-top:2px}.hud-main button{min-height:30px;padding:4px 8px}.toolbar{padding-top:3px;padding-bottom:3px}.toolbar button{min-height:30px;padding:4px 7px}.hud-heading h1{font-size:15px}.inspector{max-width:300px}}
+
+/* The immersive canvas occupies the entire actual game viewport. HUD elements float above it. */
+#game.immersive{display:block}
+#game.immersive #worldFrame{position:absolute;inset:0;width:100%;height:100%}
+#game.immersive #hud{position:absolute;top:0;left:0;right:0;background:linear-gradient(180deg,#14271eda,#14271e8c);backdrop-filter:none;-webkit-backdrop-filter:none}
+#game.immersive #toolbar{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,#14271eda,#14271e8c);backdrop-filter:none;-webkit-backdrop-filter:none}
+#game.immersive #artStatus{top:calc(var(--hud-height,80px) + 8px)}
+#game.immersive .inspector{bottom:calc(var(--toolbar-height,50px) + 8px)}
+#game.immersive #fullscreen{background:#4e6840;border-color:#d0e4a6}
+.fullscreen-notice{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;width:max-content;max-width:calc(100% - 24px);padding:8px 12px;border:1px solid #a8bd8f;background:#172b22eb;color:#ffe4a9;border-radius:8px;font-size:12px;text-align:center;pointer-events:none}
+#game.immersive .fullscreen-notice{bottom:calc(var(--toolbar-height,50px) + 12px)}
+@media(max-height:430px) and (orientation:landscape){#game.immersive .hud-heading p{display:none}#game.immersive .hud-resources{font-size:10px}#game.immersive .toolbar{gap:4px}}
