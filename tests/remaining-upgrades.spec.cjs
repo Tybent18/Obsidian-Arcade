@@ -5,14 +5,16 @@ test('Hive Protocol living colonies: settings, layers, directives and abilities'
  await page.goto('/games/hive-protocol/index.html');await expect(page.locator('#stats .colony')).toHaveCount(2);
  await page.locator('#pause').click();await expect(page.locator('#status')).toContainText('PAUSED');
  await page.locator('#underground').click();await expect(page.locator('#status')).toContainText('Underground');
+ await page.locator('#menuToggle').click();
  await page.locator('[data-mode="expand"]').click();await expect(page.locator('#description')).toContainText('satellite');
  await expect(page.locator('[data-mode="expand"]')).toHaveAttribute('aria-pressed','true');
+ await page.locator('#menuClose').click();
  for(const s of ['survival','civilization','conquest','ecosystem','sandbox','campaign','classic']){
-  await page.locator('#scenario').selectOption(s);await page.locator('#species').selectOption('termite');await page.locator('#biome').selectOption('forest');await page.locator('#reset').click();
+  await page.locator('#menuToggle').click();await page.locator('#scenario').selectOption(s);await page.locator('#species').selectOption('termite');await page.locator('#biome').selectOption('forest');await page.locator('#reset').click();
   await expect(page.locator('#stats')).toContainText('Termite');await expect(page.locator('#stats .colony')).toHaveCount(s==='conquest'?3:2);
   if(s==='campaign')await expect(page.locator('#objective')).toContainText('Campaign 1/5');
  }
- await page.locator('#ability').click();await expect(page.locator('#ability')).toContainText('ACTIVE');
+ await page.locator('#menuToggle').click();await page.locator('#ability').click();await expect(page.locator('#ability')).toContainText('ACTIVE');await page.locator('#menuClose').click();
  await page.locator('#speed').click();await expect(page.locator('#speed')).toContainText('×2');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);expect(errors).toEqual([]);
 });
@@ -72,13 +74,37 @@ test('Hive illustrated habitat decodes every atlas and supports inspection and c
  await page.locator('#zoomIn').click();await expect(page.locator('#zoomValue')).toHaveText('1.4×');
  await page.locator('#resetView').click();await expect(page.locator('#zoomValue')).toHaveText('1×');
  const box=await world.boundingBox();
- await world.click({position:{x:box.width*.5,y:box.height*.25}});
+ const fitScale=Math.min(box.width/480,box.height/360);
+ await world.click({position:{x:box.width/2,y:box.height/2-90*fitScale}});
  await expect(page.locator('#inspectTitle')).not.toHaveText('Meet your colony');
  await page.locator('#surface').click();await expect(world).toHaveAttribute('data-chambers','0');
  for(const [kind,biome] of [['bee','forest'],['termite','desert'],['wasp','marsh']]){
-  await page.locator('#species').selectOption(kind);await page.locator('#biome').selectOption(biome);await page.locator('#reset').click();
+  await page.locator('#menuToggle').click();await page.locator('#species').selectOption(kind);await page.locator('#biome').selectOption(biome);await page.locator('#reset').click();
   await expect(world).toHaveAttribute('data-art-status','4/4');await expect.poll(async()=>+(await world.getAttribute('data-rendered-sprites'))).toBeGreaterThan(0);
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);
  expect(errors).toEqual([]);
+});
+
+
+test('Hive immersive viewport: menu pause, fitted and filled map, panning, and rotation',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/games/hive-protocol/index.html');
+ const world=page.locator('#world'),menu=page.locator('#gameMenu');
+ await expect(world).toHaveAttribute('data-art-status','4/4',{timeout:15000});
+ await expect(menu).toBeHidden();await expect(page.locator('#menuToggle')).toHaveAttribute('aria-expanded','false');
+ const fits=()=>page.evaluate(()=>{const c=document.querySelector('#world').getBoundingClientRect(),g=document.querySelector('#game').getBoundingClientRect();return c.width>=innerWidth-2&&c.height>innerHeight*.59&&g.height>=innerHeight-3&&document.documentElement.scrollHeight<=innerHeight+2&&document.documentElement.scrollWidth<=innerWidth+2;});
+ expect(await fits()).toBe(true);
+ await page.locator('#menuToggle').click();await expect(menu).toBeVisible();await expect(page.locator('#status')).toContainText('PAUSED');
+ const stopped=await page.locator('#status').textContent();await page.waitForTimeout(1100);await expect(page.locator('#status')).toHaveText(stopped);
+ await page.locator('[data-mode="gather"]').click();await page.locator('#menuResume').click();await expect(menu).toBeHidden();await expect(page.locator('#hudDirective')).toHaveText('Gather');await expect(page.locator('#status')).toContainText('ACTIVE');
+ await page.locator('#pause').click();await page.locator('#menuToggle').click();await page.keyboard.press('Escape');await expect(menu).toBeHidden();await expect(page.locator('#pause')).toHaveText('Resume');await expect(page.locator('#status')).toContainText('PAUSED');
+ await page.locator('#fillView').click();await expect(world).toHaveAttribute('data-view','fill');await expect(page.locator('#fillView')).toHaveAttribute('aria-pressed','true');
+ const start=+(await world.getAttribute('data-camera-x')),b=await world.boundingBox();
+ await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2-65,b.y+b.height/2,{steps:5});await page.mouse.up();
+ await expect.poll(async()=>+(await world.getAttribute('data-camera-x'))).toBeGreaterThan(start+1);
+ await page.locator('#resetView').click();await expect(world).toHaveAttribute('data-view','fit');await expect(page.locator('#zoomValue')).toHaveText('1×');
+ await page.setViewportSize({width:844,height:390});await expect.poll(fits).toBe(true);await expect(world).toHaveAttribute('data-view','fit');
+ await expect(page.locator('#fullscreen')).toBeVisible();await expect(page.locator('#menuToggle')).toBeVisible();expect(errors).toEqual([]);
 });

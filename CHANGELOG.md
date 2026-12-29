@@ -1,5 +1,12 @@
 # Changelog
 
+## Hive Protocol V0.4 — Immersive battlefield
+
+- Make the illustrated battlefield the default full-viewport interface, with compact resource, timer, layer and camera controls.
+- Move settings, directives, research, colony statistics, map overlays and logs into a translucent pausing menu. Add keyboard dismissal, focus handling and optional native fullscreen.
+- Fit the entire map or fill the viewport with an undistorted, pannable view; resize for phone rotation and show the inspector only when a map object is selected.
+- Preserve autonomous gameplay rules and all V0.3 artwork; expand mobile/desktop regression coverage.
+
 ## Hive Protocol V0.3 — Living Civilizations
 
 - Replace geometric markers with 24 original fantasy creature sprites, 16 illustrated props, four surface biomes and four underground biomes.

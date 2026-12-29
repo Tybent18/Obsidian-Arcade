@@ -88,15 +88,19 @@ function init(){
   agents=agents.filter(a=>a.hp>0&&alive(a.c));for(const c of colonies)c.nests=c.nests.filter(n=>n.hp>0);territoryClock+=dt;if(territoryClock>=1){refreshTerritory();territoryClock=0;}checkWin();
  }
  // Camera and illustrated world: presentation only, never issues agent commands.
- const camera={x:W/2,y:H/2,zoom:1};
- let selected=null,dug=new Uint8Array(COLS*ROWS),drag=null;
+ const camera={x:W/2,y:H/2,zoom:1,framing:"fit"};
+ let selected=null,dug=new Uint8Array(COLS*ROWS),drag=null,menuOpen=false,menuOpener=null;
  const roleNames={queen:"Queen",worker:"Worker",scout:"Scout",guard:"Soldier",builder:"Builder",medic:"Medic"};
  const roleDetails={queen:"Produces new inhabitants and anchors the colony.",worker:"Gathers resources and follows pheromone trails.",scout:"Discovers resources across both layers.",guard:"Defends the colony or raids rivals.",builder:"Repairs nests and supports expansion.",medic:"Heals injured colony members."};
  const propNames={food:"Food cache",resin:"Amber resin",mineral:"Crystal minerals",royal:"Royal chamber",nursery:"Egg nursery",storage:"Food storage",engineering:"Engineering chamber",gate:"Fortified gate",tunnel:"Tunnel entrance",thorns:"Thorn hazard",pond:"Spore pool"};
  const sizes={queen:61,worker:35,scout:32,guard:40,builder:36,medic:36};
- function fit(){camera.zoom=1;camera.x=W/2;camera.y=H/2;}
- function clampCamera(){camera.x=clamp(camera.x,W/(2*camera.zoom),W-W/(2*camera.zoom));camera.y=clamp(camera.y,H/(2*camera.zoom),H-H/(2*camera.zoom));}
- function zoom(value){camera.zoom=clamp(value,1,2.8);clampCamera();$("zoomValue").textContent=Number(camera.zoom.toFixed(1))+"×";draw();}
+ function fit(){camera.zoom=1;camera.x=W/2;camera.y=H/2;camera.framing="fit";}
+ function viewScale(){return Math.max(.001,Math.min(canvas.width/W,canvas.height/H));}
+ function fillZoom(){return Math.max(canvas.width/W,canvas.height/H)/viewScale();}
+ function clampCamera(){const scale=viewScale()*camera.zoom,halfW=Math.min(W/2,canvas.width/(2*scale)),halfH=Math.min(H/2,canvas.height/(2*scale));camera.x=clamp(camera.x,halfW,W-halfW);camera.y=clamp(camera.y,halfH,H-halfH);}
+ function cameraUI(){$("zoomValue").textContent=Number(camera.zoom.toFixed(1))+"×";$("fillView").setAttribute("aria-pressed",String(camera.framing==="fill"));canvas.dataset.view=camera.framing;}
+ function zoom(value,framing="manual"){camera.zoom=clamp(value,1,Math.max(2.8,fillZoom()));camera.framing=framing;clampCamera();cameraUI();draw();}
+ function resizeCanvas(){const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;const dpr=Math.min(window.devicePixelRatio||1,2,2200/Math.max(rect.width,rect.height)),w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));if(canvas.width===w&&canvas.height===h)return;canvas.width=w;canvas.height=h;if(camera.framing==="fill")camera.zoom=fillZoom();else if(camera.framing==="fit")camera.zoom=1;else camera.zoom=clamp(camera.zoom,1,Math.max(2.8,fillZoom()));clampCamera();cameraUI();draw();}
  function chambers(c){
   if(!alive(c))return [];
   const side=c.x<W/2?1:-1;
@@ -141,10 +145,14 @@ function init(){
  }
  function fallback(x,y,size,key,color){oval(x,y,size*.32,size*.26,"#172920dd");ctx.fillStyle=color||"#e9cc8c";ctx.font="bold "+Math.max(10,size*.38)+"px Arial";ctx.textAlign="center";ctx.fillText(key[0].toUpperCase(),x,y+3);}
  function draw(){
-  const art=globalThis.HiveArt,profile=biomes[biome],sx=canvas.width/W,sy=canvas.height/H;
-  ctx.setTransform(sx,0,0,sy,0,0);ctx.clearRect(0,0,W,H);ctx.save();
-  ctx.translate(W/2,H/2);ctx.scale(camera.zoom,camera.zoom);ctx.translate(-camera.x,-camera.y);
+  const art=globalThis.HiveArt,profile=biomes[biome],scale=viewScale()*camera.zoom;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.save();
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+  // Darkened habitat art fills otherwise empty space, while the actual map preserves its 4:3 geometry.
+  ctx.fillStyle=layer?profile.under:profile.bg;ctx.fillRect(0,0,canvas.width,canvas.height);
+  if(art.terrain(ctx,biome,layer,canvas.width,canvas.height)){ctx.fillStyle="#07170edc";ctx.fillRect(0,0,canvas.width,canvas.height);}
+  ctx.translate(canvas.width/2,canvas.height/2);ctx.scale(scale,scale);ctx.translate(-camera.x,-camera.y);
+  ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
   if(!art.terrain(ctx,biome,layer,W,H)){ctx.fillStyle=layer?profile.under:profile.bg;ctx.fillRect(0,0,W,H);}
   if(layer)corridors();
   if($("territory").checked)for(const c of colonies.filter(alive))for(const n of homes(c).filter(n=>n.layer===layer)){
@@ -181,6 +189,8 @@ function init(){
   canvas.dataset.artStatus=st.loaded+"/"+st.total;
   canvas.dataset.renderedSprites=String(rendered);
   canvas.dataset.chambers=String(chamberCount);
+  canvas.dataset.cameraX=camera.x.toFixed(2);canvas.dataset.cameraY=camera.y.toFixed(2);
+  $("artStatus").hidden=st.loaded===st.total&&!st.failed;
   $("artStatus").textContent=st.failed?"Artwork unavailable ("+st.loaded+"/"+st.total+"); letter markers are temporary.":st.loaded===st.total?"Illustrated habitat · "+rendered+" creatures":"Loading illustrations… "+st.loaded+"/"+st.total;
  }
  function selectAt(x,y){
@@ -192,8 +202,8 @@ function init(){
   const portrait=$("portrait"),pctx=portrait.getContext("2d"),art=globalThis.HiveArt;
   pctx.clearRect(0,0,128,128);
   const n=mapItems().find(n=>selected&&n.ref===selected.ref&&n.type===selected.type&&n.key===selected.key);
-  if(!n){selected=null;$("inspectTitle").textContent="Meet your colony";$("inspectInfo").textContent="Tap a creature, nest or resource to inspect it. Zoom in for a closer look; drag to explore the map.";art.sprite(pctx,colonies[0].species,"queen",64,64,124);return;}
-  const a=n.ref;let title="",info="";
+  if(!n){selected=null;$("inspector").hidden=true;$("inspectTitle").textContent="Meet your colony";$("inspectInfo").textContent="Tap a creature, nest or resource to inspect it. Zoom in for a closer look; drag to explore the map.";art.sprite(pctx,colonies[0].species,"queen",64,64,124);return;}
+  $("inspector").hidden=false;const a=n.ref;let title="",info="";
   if(n.type==="creature"){title=species[n.c.species].name+" "+roleNames[n.key];info=n.c.name+" · Health "+Math.ceil(a.hp)+"/"+a.max+" · "+roleDetails[n.key]+(a.carry?" Carrying "+Math.ceil(a.carry)+" "+a.resource+".":"");art.sprite(pctx,n.c.species,n.key,64,64,124);}
   else{art.prop(pctx,n.key,64,64,124);title=propNames[n.key]||species[n.c.species].name+" nest";
    if(n.type==="resource")info=(colonies[0].known.has(a.id)?"Discovered":"Undiscovered")+" · "+Math.ceil(a.amount)+"/"+a.max+" available. Workers gather automatically.";
@@ -204,25 +214,56 @@ function init(){
   }
   $("inspectTitle").textContent=title;$("inspectInfo").textContent=info;
  }
- function coordinates(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+ function coordinates(e){const r=canvas.getBoundingClientRect(),scale=viewScale();return {x:((e.clientX-r.left)*canvas.width/r.width-canvas.width/2)/scale,y:((e.clientY-r.top)*canvas.height/r.height-canvas.height/2)/scale};}
  function renderUI(){const p=colonies[0],s=scenarios[scenario];$("objective").innerHTML="<strong>"+(campaignActive?"Campaign "+(mission+1)+"/"+campaign.length+" · ":"")+s.name+"</strong><span>"+s.task+"</span>";
   $("stats").innerHTML=colonies.map(c=>{const own=ownAgents(c),count=r=>own.filter(a=>a.role===r).length;return '<div class="colony"><b style="color:'+c.color+'">'+c.name+' · '+species[c.species].name+'</b>Queen '+Math.max(0,Math.ceil(c.hp))+'/'+c.max+'<div class="meter"><i style="width:'+clamp(c.hp/c.max*100,0,100)+'%;background:'+c.color+'"></i></div><strong>Food '+Math.floor(c.stock)+'</strong> · Resin '+Math.floor(c.resin)+' · Mineral '+Math.floor(c.mineral)+'<div class="meter"><i style="width:'+clamp(c.stock/GOAL*100,0,100)+'%;background:#79d975"></i></div>Workers '+count("worker")+' · Scouts '+count("scout")+' · Soldiers '+count("guard")+' · Builders '+count("builder")+' · Medics '+count("medic")+'<br>Tier '+["","I","II","III"][c.tier]+' · Nests '+homes(c).length+' · Sites '+c.known.size+'/'+food.length+'<br>Territory '+Math.round(c.territory/(COLS*ROWS*2)*100)+'% · Tech '+c.tech.size+'</div>';}).join("");
-  $("status").textContent=result||Math.floor(t)+"s"+(Number.isFinite(s.limit)?" / "+s.limit+"s":"")+" · "+(paused?"PAUSED":"ACTIVE")+" · "+biomes[biome].name+" · "+(layer?"Underground":"Surface");
+  $("hudRes").textContent="Food "+Math.floor(p.stock)+" · Resin "+Math.floor(p.resin)+" · Mineral "+Math.floor(p.mineral);
+  $("hudQueen").textContent="Queen "+Math.max(0,Math.ceil(p.hp/p.max*100))+"%";$("hudRivals").textContent=colonies.slice(1).map(c=>"Rival "+(colonies.length>2?c.id+": ":"")+Math.floor(c.stock)).join(" · ");
+  $("hudScenario").textContent=s.name+" · "+biomes[biome].name;$("hudDirective").textContent=p.mode==="scout"?"Explore":p.mode[0].toUpperCase()+p.mode.slice(1);
+  $("menuState").textContent=result?"Match ended":paused?"Manually paused · remains paused on close":"Simulation paused while menu is open";
+  $("status").textContent=result||Math.floor(t)+"s"+(Number.isFinite(s.limit)?" / "+s.limit+"s":"")+" · "+(paused||menuOpen?"PAUSED":"ACTIVE")+" · "+biomes[biome].name+" · "+(layer?"Underground":"Surface");
   $("description").textContent=modes[p.mode][5];document.querySelectorAll("[data-mode]").forEach(b=>{b.classList.toggle("active",b.dataset.mode===p.mode);b.setAttribute("aria-pressed",String(b.dataset.mode===p.mode));b.disabled=!!result||!alive(p);});document.querySelectorAll("[data-layer]").forEach(b=>{b.classList.toggle("active",+b.dataset.layer===layer);b.setAttribute("aria-pressed",String(+b.dataset.layer===layer));});
   $("development").textContent="Evolution Tier "+["","I","II","III"][p.tier]+" · "+homes(p).length+" nests · "+p.tech.size+" research · "+ownAgents(p).length+"/"+(28+p.tier*12)+" agents";
   for(const b of $("techs").children){const id=b.dataset.tech,tech=techs[id],done=p.tech.has(id);b.disabled=done||!alive(p)||!!result||p.resin<tech.resin||p.mineral<tech.mineral;b.textContent=tech.name+(done?" ✓":" · "+tech.resin+"R / "+tech.mineral+"M");}
   $("ability").textContent=species[p.species].skill+(p.ability>0?" · ACTIVE "+Math.ceil(p.ability)+"s":p.cooldown>0?" · "+Math.ceil(p.cooldown)+"s":" · 12 food");$("ability").disabled=!!result||!alive(p)||p.cooldown>0||p.stock<12;$("abilityInfo").textContent=species[p.species].detail;$("pause").textContent=paused?"Resume":"Pause";$("pause").disabled=!!result;$("speed").textContent="Speed ×"+speed;$("nextMission").hidden=!campaignActive||outcome!=="victory"||mission>=campaign.length-1;$("log").textContent=logs.join("\n");if(campaignActive&&mission===campaign.length-1&&outcome==="victory")$("status").textContent="CAMPAIGN COMPLETE — All five colonies established!";
  }
- function frame(now){const dt=Math.min(.05,(now-(last||now))/1000);last=now;if(!paused&&!result)for(let i=0;i<speed;i++)update(dt);draw();uiClock+=dt;if(uiClock>.2){renderUI();inspect();uiClock=0;}requestAnimationFrame(frame);}
+ function frame(now){const dt=Math.min(.05,(now-(last||now))/1000);last=now;if(!paused&&!menuOpen&&!result)for(let i=0;i<speed;i++)update(dt);draw();uiClock+=dt;if(uiClock>.2){renderUI();inspect();uiClock=0;}requestAnimationFrame(frame);}
  document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(!result&&alive(colonies[0])){colonies[0].mode=b.dataset.mode;note("Directive: "+b.dataset.mode.toUpperCase());renderUI();}});
  document.querySelectorAll("[data-layer]").forEach(b=>b.onclick=()=>{layer=+b.dataset.layer;selected=null;renderUI();inspect();draw();});
  Object.entries(techs).forEach(([id,tech])=>{const b=document.createElement("button");b.dataset.tech=id;b.title=tech.description;b.onclick=()=>{research(colonies[0],id);evolve(colonies[0]);renderUI();};$("techs").appendChild(b);});
- $("ability").onclick=()=>{activate(colonies[0]);renderUI();};$("pause").onclick=()=>{if(!result){paused=!paused;renderUI();}};$("speed").onclick=()=>{speed=speed===1?2:speed===2?4:1;renderUI();};$("reset").onclick=()=>{reset();$("zoomValue").textContent="1×";inspect();};$("nextMission").onclick=()=>{if(campaignActive&&outcome==="victory"&&mission<campaign.length-1){mission++;reset(true);$("zoomValue").textContent="1×";inspect();}};
- $("zoomIn").onclick=()=>zoom(camera.zoom+.4);$("zoomOut").onclick=()=>zoom(camera.zoom-.4);$("resetView").onclick=()=>{fit();zoom(1);};
- canvas.addEventListener("pointerdown",e=>{const p=coordinates(e);drag={id:e.pointerId,start:p,x:camera.x,y:camera.y,moved:false};canvas.setPointerCapture(e.pointerId);});
+ $("ability").onclick=()=>{activate(colonies[0]);renderUI();};$("pause").onclick=()=>{if(!result){paused=!paused;renderUI();}};$("speed").onclick=()=>{speed=speed===1?2:speed===2?4:1;renderUI();};$("reset").onclick=()=>{reset();cameraUI();setMenu(false);inspect();draw();};$("nextMission").onclick=()=>{if(campaignActive&&outcome==="victory"&&mission<campaign.length-1){mission++;reset(true);cameraUI();inspect();draw();}};
+ $("zoomIn").onclick=()=>zoom(camera.zoom+.4);$("zoomOut").onclick=()=>zoom(camera.zoom-.4);$("resetView").onclick=()=>{fit();zoom(1,"fit");};$("fillView").onclick=()=>zoom(fillZoom(),"fill");
+ canvas.addEventListener("pointerdown",e=>{if(menuOpen||drag||e.button>0)return;const p=coordinates(e);drag={id:e.pointerId,start:p,x:camera.x,y:camera.y,moved:false};canvas.setPointerCapture(e.pointerId);});
  canvas.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const p=coordinates(e),dx=p.x-drag.start.x,dy=p.y-drag.start.y;if(Math.hypot(dx,dy)>5)drag.moved=true;if(drag.moved){camera.x=drag.x-dx/camera.zoom;camera.y=drag.y-dy/camera.zoom;clampCamera();draw();}});
- canvas.addEventListener("pointerup",e=>{if(!drag||drag.id!==e.pointerId)return;const p=coordinates(e);if(!drag.moved)selectAt(camera.x+(p.x-W/2)/camera.zoom,camera.y+(p.y-H/2)/camera.zoom);drag=null;});
+ canvas.addEventListener("pointerup",e=>{if(!drag||drag.id!==e.pointerId)return;const p=coordinates(e);if(!drag.moved)selectAt(camera.x+p.x/camera.zoom,camera.y+p.y/camera.zoom);drag=null;});
  canvas.addEventListener("pointercancel",()=>{drag=null;});
- reset();inspect();requestAnimationFrame(frame);
+ canvas.addEventListener("lostpointercapture",()=>{drag=null;});
+ $("inspectClose").onclick=()=>{selected=null;inspect();draw();};
+ function setMenu(open,opener=$("menuToggle")){
+  if(menuOpen===open)return;
+  menuOpen=open;drag=null;$("gameMenu").hidden=!open;$("menuShade").hidden=!open;
+  $("menuToggle").setAttribute("aria-expanded",String(open));$("menuToggle").setAttribute("aria-label",open?"Close game menu":"Open game menu");
+  for(const id of ["hud","toolbar","worldFrame"])$(id).inert=open;
+  if(open){menuOpener=opener;$("menuClose").focus();}else{(menuOpener||$("menuToggle")).focus();menuOpener=null;}
+  renderUI();
+ }
+ $("menuToggle").onclick=()=>setMenu(!menuOpen);$("menuClose").onclick=()=>setMenu(false);$("menuResume").onclick=()=>setMenu(false);$("menuShade").onclick=()=>setMenu(false);
+ $("hudDirective").onclick=()=>{setMenu(true,$("hudDirective"));$("directives").scrollIntoView({block:"nearest"});};
+ document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"||(e.key.toLowerCase()==="m"&&!["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName))){e.preventDefault();setMenu(!menuOpen);return;}
+  if(menuOpen&&e.key==="Tab"){
+   const nodes=[...$("gameMenu").querySelectorAll("button:not([disabled]),select,input,summary,a[href]")].filter(n=>n.getClientRects().length);
+   if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];
+   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  }
+ });
+ function fullElement(){return document.fullscreenElement||document.webkitFullscreenElement;}
+ function fullscreenUI(){const supported=!!($("game").requestFullscreen||$("game").webkitRequestFullscreen);$("fullscreenLabel").textContent=fullElement()?"Exit full screen":supported?"Full screen":"Viewport";$("fullscreen").setAttribute("aria-label",fullElement()?"Exit full screen":supported?"Enter full screen":"Viewport fills the screen; native full screen unavailable");$("fullscreen").disabled=!supported;}
+ $("fullscreen").onclick=async()=>{try{if(fullElement()){const exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit)await exit.call(document);}else{const enter=$("game").requestFullscreen||$("game").webkitRequestFullscreen;if(enter)await enter.call($("game"));}}catch(err){$("fullscreenLabel").textContent="Viewport";$("fullscreen").title="Browser blocked native fullscreen; viewport mode remains active.";return;}fullscreenUI();resizeCanvas();};
+ document.addEventListener("fullscreenchange",()=>{fullscreenUI();resizeCanvas();});document.addEventListener("webkitfullscreenchange",()=>{fullscreenUI();resizeCanvas();});
+ reset();inspect();cameraUI();fullscreenUI();resizeCanvas();
+ if(typeof ResizeObserver!=="undefined")new ResizeObserver(resizeCanvas).observe($("worldFrame"));else window.addEventListener("resize",resizeCanvas);
+ requestAnimationFrame(frame);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
