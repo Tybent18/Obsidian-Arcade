@@ -34,9 +34,11 @@ for(const p of ['README.md','docs/GAMES.md','docs/DEVELOPMENT.md','docs/DEPLOYME
 const src=read('games/paradox/script.js');
 const levels=src.match(/const levels=(\[[^\n]*\]);/)[1];
 const dirs=src.match(/const dirs=(\[.*?\]), arrows=/)[1];
-const funcs=src.slice(src.indexOf('function parse('),src.indexOf('function load('));
-const result=vm.runInNewContext('const levels='+levels+';const dirs='+dirs+';'+funcs+';levels.map(rows=>{const l=parse(rows);const path=solve(l,{i:l.start,m:0,g:0});return path?.length??null;})');
-assert(result.every(n=>Number.isInteger(n)&&n>0),'Unsolvable Paradox level');console.log('Paradox optimal shifts:',Array.from(result).join(', '));
+const extras=src.match(/levels\.push\(\.\.\.(\[[^\n]*\])\);/)[1];
+const directional=src.match(/const directional=(\{[^\n]*\});/)[1];
+const funcs=src.slice(src.indexOf('function parse('),src.indexOf('function seeded('));
+const result=vm.runInNewContext('const levels='+levels+';levels.push(...'+extras+');const dirs='+dirs+';const directional='+directional+';'+funcs+';levels.map(rows=>{const l=parse(rows);const path=solve(l,{i:l.start,m:0,g:0});return path?.length??null;})');
+assert.equal(result.length,21);assert(result.every(n=>Number.isInteger(n)&&n>0),'Unsolvable Paradox level');console.log('Paradox optimal shifts:',Array.from(result).join(', '));
 console.log('Validated '+games.length+' games, '+media.length+' showcases, local documentation links and JavaScript syntax.');
 
 

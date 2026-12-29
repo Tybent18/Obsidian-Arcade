@@ -30,37 +30,39 @@ Raise an original companion through its experiences and explore a persistent, no
 
 ### Hive Protocol
 
-**Autonomous colony simulator · V0.1**
+**Autonomous colony strategy · Living Colonies V0.2**
 
-Guide autonomous agents using high-level directives instead of individual commands.
+Guide a self-organizing insect society without issuing individual movement commands. Ants carry more, bees move rapidly and restore food, termites build efficiently, and wasps specialize in combat. Each species has a temporary biological ability.
 
-**How to play:** Choose directives and monitor workers, scouts and guards. Reach 360 food, defeat the rival queen, or lead after 120 seconds.
+**How to play:** Choose a species, biome, scenario and difficulty, then establish a new colony. Watch both the surface and underground layers, connected by tunnels. Workers gather food, resin and minerals; scouts reveal sites; soldiers defend and raid; builders repair nests; medics heal. Directives change role-birth priorities and autonomous behavior. Expand near discovered deposits, spend resources on five technologies and evolve through three colony tiers. Colored territory displays the influence of living nests.
 
-**Engineering focus:** Multi-agent behaviors, shared resource discovery, pheromone grid with exponential decay, adaptive rival policy.
+**Objectives:** Classic duel (360 food, defeat the rival queen or lead in food after 120 seconds); Survival (keep your queen alive for 150 seconds); Civilization (four nests, three technologies, Tier III); Conquest (eliminate two rival queens); Ecosystem (22 discovered sites, 120 food and an underground nest); untimed Sandbox; and a five-mission Campaign.
+
+**Engineering focus:** Multi-agent behavior, cross-layer routing, shared resource discovery, exponential pheromone decay, territorial influence, adaptive opponent policy and distinct species modifiers.
 
 [Play](https://tybent18.github.io/Obsidian-Arcade/games/hive-protocol/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=hive-protocol) · [HTML](../games/hive-protocol/index.html) · [CSS](../games/hive-protocol/style.css) · [JavaScript](../games/hive-protocol/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/WX9dTJZldV6s/) · [Back to game index](../README.md#game-index)
 
 ### Numeria
 
-**Mathematical combat RPG · V0.1**
+**Mathematical combat RPG · Arithmancer’s Trials V0.2**
 
-Construct equations and exploit numerical properties to cast strategic spells.
+Construct equations and exploit numerical properties to cast strategic spells over three chapters and 18 campaign stages. The Endless mode keeps escalating; Practice is a safe ten-resonance challenge without retaliation. Three difficulty settings change combat pressure.
 
-**How to play:** Select two separate number runes, an operator and a spell. Match the resonance target and charge Infinity Break.
+**How to play:** Choose two separate number runes, an operator and a spell. Use positive integer results up to 256, exact division and exponents 1–3. Match the attainable resonance target, earn streak rewards, read enemy intent, exploit mathematical weaknesses, and charge Infinity Break. Hints display a valid equation. Refresh runes three times per stage. Five uses of an operator unlock its mastery bonus, and each battle victory offers a permanent run blessing before the next stage.
 
-**Engineering focus:** Integer arithmetic validation, primality and divisibility, achievable target enumeration, local best score.
+**Engineering focus:** Integer arithmetic validation, primality/divisibility, attainable-target enumeration, combat intent, weakness rules, progression, and local best score.
 
 [Play](https://tybent18.github.io/Obsidian-Arcade/games/numeria/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=numeria) · [HTML](../games/numeria/index.html) · [CSS](../games/numeria/style.css) · [JavaScript](../games/numeria/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/WfVL4ty67jrj/) · [Back to game index](../README.md#game-index)
 
 ### Paradox
 
-**Gravity puzzle · V0.1**
+**Gravity puzzle · Fractured Dimensions V0.2**
 
-Shift gravity, collect shards, traverse portals and escape nine realities.
+Shift gravity, collect shards, traverse portals and escape 21 campaign realities. Anchors stop a slide; one-way membranes only admit their marked direction; inverse gates open when regular gates close. Every fixed level is verified by the solver.
 
-**How to play:** Swipe or use arrow keys/buttons. Z rewinds, R resets; Hint suggests an optimal next shift.
+**How to play:** Swipe or use arrow keys/buttons. Z rewinds, R resets; Hint suggests an optimal next shift. Campaign medals are gold for an optimal clear without hints or rewinds, silver for a near-optimal clear without hints and at most one rewind, and bronze otherwise. Daily challenges use the UTC date as a seed; Seeded mode supports custom reproducible layouts. Recorded medals persist locally and can be cleared through arcade storage reset.
 
-**Engineering focus:** Deterministic state transitions, breadth-first search, bitmask collectibles, snapshot rewind and cycle detection.
+**Engineering focus:** Deterministic state transitions, breadth-first search, bitmask collectibles, snapshot rewind, cycle detection, bounded seeded puzzle generation and validated local medal records.
 
 [Play](https://tybent18.github.io/Obsidian-Arcade/games/paradox/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=paradox) · [HTML](../games/paradox/index.html) · [CSS](../games/paradox/style.css) · [JavaScript](../games/paradox/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/WEQoyMiKj12B/) · [Back to game index](../README.md#game-index)
 

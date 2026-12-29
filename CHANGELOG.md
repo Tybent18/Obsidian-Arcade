@@ -1,5 +1,12 @@
 # Changelog
 
+## Remaining game upgrades (V0.2 per title)
+
+- Hive Protocol: Living Colonies adds two layers, four species, three resources, research, colony evolution, specialized agents, territory, seven scenario choices and a five-mission campaign.
+- Numeria: Arithmancer’s Trials adds an 18-stage campaign, endless and practice modes, weaknesses, mastery, streaks, blessings and hints.
+- Paradox: Fractured Dimensions adds 12 realities (21 total), new movement mechanics, daily/seeded challenges and local medals.
+- Expand mechanics and browser regression tests; validate all new campaign puzzles and integrate Paradox medals with arcade storage. Existing demo recordings are retained pending refresh.
+
 ## v0.1.1 — Foundation Hardening
 
 - Add deterministic game-rule and service regression tests, plus five browser/device profiles.

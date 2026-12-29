@@ -28,9 +28,9 @@ Four themes, three catalog layouts, Player and Developer modes, search, category
 | --- | --- | --- | --- |
 | [Chainbound](#chainbound-demo) | Elemental puzzle RPG | Grid adjacency, chain validation, combo scoring, gravity refill and legal-move generation. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/chainbound/index.html) · [Source](games/chainbound/) · [Original](https://sololearn.com/compiler-playground/WYKF2q0cPd9c/) |
 | [Evolutia](#evolutia-demo) | Creature life simulation | Connected 2.5D habitats, non-combat ecology, cooking, companion lodge, breeding and adaptive metamorphosis. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/evolutia/index.html) · [Source](games/evolutia/) · [Original](https://sololearn.com/compiler-playground/Wsooo2d97mX5/) |
-| [Hive Protocol](#hive-protocol-demo) | Autonomous colony simulator | Rule-based agents, shared resource discovery, pheromone decay and adaptive opponent policy. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/hive-protocol/index.html) · [Source](games/hive-protocol/) · [Original](https://sololearn.com/compiler-playground/WX9dTJZldV6s/) |
-| [Numeria](#numeria-demo) | Mathematical combat RPG | Integer arithmetic, primality, divisibility and attainable-target enumeration. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/numeria/index.html) · [Source](games/numeria/) · [Original](https://sololearn.com/compiler-playground/WfVL4ty67jrj/) |
-| [Paradox](#paradox-demo) | Gravity puzzle | Breadth-first search, deterministic state transitions, bitmask state and reversible snapshots. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/paradox/index.html) · [Source](games/paradox/) · [Original](https://sololearn.com/compiler-playground/WEQoyMiKj12B/) |
+| [Hive Protocol](#hive-protocol-demo) | Autonomous colony simulator | Two-layer autonomous agents, three-resource economy, territorial influence, research, species traits and adaptive rivals. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/hive-protocol/index.html) · [Source](games/hive-protocol/) · [Original](https://sololearn.com/compiler-playground/WX9dTJZldV6s/) |
+| [Numeria](#numeria-demo) | Mathematical combat RPG | Integer arithmetic, attainable targets, mathematical weaknesses, operator mastery and campaign progression. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/numeria/index.html) · [Source](games/numeria/) · [Original](https://sololearn.com/compiler-playground/WfVL4ty67jrj/) |
+| [Paradox](#paradox-demo) | Gravity puzzle | Breadth-first search, seeded puzzle generation, deterministic state transitions, reversible snapshots and local medals. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/paradox/index.html) · [Source](games/paradox/) · [Original](https://sololearn.com/compiler-playground/WEQoyMiKj12B/) |
 | [Spinfinity](#spinfinity-demo) | Spinning-top battle simulator | Vector motion, inverse-mass collision impulses, exponential friction and Canvas rendering. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/spinfinity/index.html) · [Source](games/spinfinity/) · [Original](https://sololearn.com/compiler-playground/Wsk4FGwXqThV/) |
 
 ## Individual gameplay videos (A–Z)
@@ -55,25 +55,31 @@ Explore, care for and befriend wildlife; develop adaptations through environment
 
 ### Hive Protocol demo
 
+*Recorded preview is from the previous version; the linked playable game reflects the current upgrade.*
+
 [![Hive Protocol animated gameplay preview](demos/previews/hive-protocol.gif)](demos/hive-protocol.mp4)
 
-Guide autonomous agents using high-level directives instead of individual commands.
+Guide an autonomous insect colony through surface and underground layers, seven objectives, research, evolution, specialized roles and four species.
 
 [Full video](demos/hive-protocol.mp4) · [Play](https://tybent18.github.io/Obsidian-Arcade/games/hive-protocol/index.html) · [Controls & details](docs/GAMES.md#hive-protocol) · [Source](games/hive-protocol/)
 
 ### Numeria demo
 
+*Recorded preview is from the previous version; the linked playable game reflects the current upgrade.*
+
 [![Numeria animated gameplay preview](demos/previews/numeria.gif)](demos/numeria.mp4)
 
-Construct equations and exploit numerical properties to cast strategic spells.
+Battle through 18 campaign stages, endless trials or practice with mathematical weaknesses, blessings and operator mastery.
 
 [Full video](demos/numeria.mp4) · [Play](https://tybent18.github.io/Obsidian-Arcade/games/numeria/index.html) · [Controls & details](docs/GAMES.md#numeria) · [Source](games/numeria/)
 
 ### Paradox demo
 
+*Recorded preview is from the previous version; the linked playable game reflects the current upgrade.*
+
 [![Paradox animated gameplay preview](demos/previews/paradox.gif)](demos/paradox.mp4)
 
-Shift gravity, collect shards, traverse portals and escape nine realities.
+Restore 21 realities with anchors, one-way membranes, inverse gates and daily or seeded challenges.
 
 [Full video](demos/paradox.mp4) · [Play](https://tybent18.github.io/Obsidian-Arcade/games/paradox/index.html) · [Controls & details](docs/GAMES.md#paradox) · [Source](games/paradox/)
 
@@ -89,9 +95,9 @@ Battle spinning tops using directional dashes, collision physics and charged abi
 
 - **Chainbound:** Grid adjacency, chain validation, combo scoring, gravity refill and legal-move generation.
 - **Evolutia:** Persistent seeded ecology, eight expansive continuously connected habitats, scenic discovery, animated creature gaits, minimal field HUD, regional recipes, playable companion lodge, eggs and breeding integrated with seven adaptive traits and branching metamorphosis.
-- **Hive Protocol:** Rule-based agents, shared resource discovery, pheromone decay and adaptive opponent policy.
-- **Numeria:** Integer arithmetic, primality, divisibility and attainable-target enumeration.
-- **Paradox:** Breadth-first search, deterministic state transitions, bitmask state and reversible snapshots.
+- **Hive Protocol:** Two-layer autonomous agents, three-resource economy, territorial influence, research, species traits and adaptive rivals.
+- **Numeria:** Integer arithmetic, attainable targets, mathematical weaknesses, operator mastery and campaign progression.
+- **Paradox:** Breadth-first search, seeded puzzle generation, deterministic state transitions, reversible snapshots and local medals.
 - **Spinfinity:** Vector motion, inverse-mass collision impulses, exponential friction and Canvas rendering.
 
 Simulation opponents use rule-based behavior, not trained machine-learning models. Each title is a V0.1 prototype; balance, accessibility and additional content remain areas for development. Arcade milestones measure launches and favorites, not in-game wins.
