@@ -1,32 +1,56 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numeria | Obsidian Arcade</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="../../assets/game-shell.css"></head><body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.2</span></nav>
-<main id="game">
-  <header><small>THE ARITHMETIC OF POWER</small><h1>NUMERIA</h1><p>ARITHMANCER’S TRIALS</p></header>
-  <section class="panel setup"><h2>Choose a trial</h2><div class="trial-settings"><label>Mode <select id="mode"><option value="campaign">Campaign · 18 stages</option><option value="endless">Endless</option><option value="practice">Practice · 10 resonances</option></select></label><label>Difficulty <select id="difficulty"><option value="normal">Normal</option><option value="easy">Apprentice</option><option value="hard">Master</option></select></label></div><button id="startTrial">Begin new trial</button></section>
-  <div class="stats"><span>STAGE <b id="stage">1</b></span><span>SCORE <b id="score">0</b></span><span>BEST <b id="best">0</b></span></div>
-  <section class="arena">
-    <article class="fighter"><div class="portrait hero">Σ</div><strong>ARITHMANCER</strong><div class="meter"><i id="hpBar"></i></div><small id="hpText"></small><small id="shieldText"></small></article>
-    <span class="vs">VS</span>
-    <article class="fighter"><div class="portrait foe" id="enemyIcon">∅</div><strong id="enemyName"></strong><div class="meter"><i id="enemyBar"></i></div><small id="enemyText"></small><small id="enemyShield"></small></article>
-  </section>
-  <div class="chapter" id="chapter"></div><div class="intent" id="intent"></div><div class="trait" id="trait"></div>
-  <div class="target"><span>RESONANCE TARGET</span><b id="target">12</b><small>Match this result for damage, energy and a resonance streak.</small></div>
-  <section class="panel">
-    <div class="eyebrow">SELECT TWO NUMBER RUNES</div>
-    <div id="hand" class="hand"></div>
-    <div class="eyebrow">CHOOSE AN OPERATOR</div>
-    <div id="operators" class="operators"></div>
-    <div id="equation" aria-live="polite">? + ? = ?</div>
-    <div class="eyebrow">CHOOSE YOUR SPELL</div>
-    <div id="spells" class="spells"></div>
-    <div id="preview" aria-live="polite"></div>
-    <div class="actions"><button id="clear">CLEAR</button><button id="cast">CAST SPELL</button></div><div class="support-actions"><button id="hint">Show equation hint</button><button id="reroll">Refresh runes</button></div><div id="hintText" aria-live="polite"></div>
-  </section>
-  <section class="panel power"><div class="eyebrow">ULTIMATE ENERGY <b id="energyText"></b></div><div class="meter"><i id="energyBar"></i></div><button id="ultimate">∞ INFINITY BREAK</button></section>
-  <section class="panel" id="mastery"><h2>Mastery &amp; streak</h2><p id="streak"></p><div id="masteryList"></div><p id="relics"></p></section><section class="panel" id="reward" hidden><h2>Choose a blessing</h2><p>Pick one permanent upgrade for this run.</p><div id="blessings"></div></section>
-  <section class="panel log"><div class="eyebrow">COMBAT JOURNAL</div><div id="log" aria-live="polite"></div></section>
-  <details class="panel"><summary>Spellbook &amp; rules</summary><p>Select two separate rune tiles in order, then an operator and a spell. Only positive whole-number results from 1 to 256 are allowed; division must be exact and exponents are limited to 1–3. Used runes are replaced after casting.</p><p>Strike: prime bonus. Ward: even bonus. Mend: divisible-by-3 bonus. Charge: perfect-square bonus. Large results give diminishing returns. All spells gain resonance when their result equals the target.</p><p>Each cast uses a turn. Energy fills through casting and resonance. Infinity Break uses 12 energy and does not consume runes. Read the enemy’s intent and exploit its number-property weakness. Exact resonance builds a streak; operator usage earns mastery. After each victory, choose a blessing to strengthen your run. Refresh runes up to three times per stage without taking a turn; hints show one attainable equation. Campaign ends after 18 stages; Endless has no final stage; Practice ends after 10 exact resonances without enemy attacks. Your best score is stored locally when supported.</p></details>
-  <button id="restart">NEW RUN</button>
-  <footer>EVERY NUMBER IS A POSSIBILITY.</footer>
-</main>
-<script src="../../assets/storage.js" defer></script><script src="../../assets/game-launch.js" defer></script><script src="script.js" defer></script></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Numeria | Obsidian Arcade</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="../../assets/game-shell.css"></head>
+<body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.3</span></nav>
+<main id="game" data-region="0" data-color="original">
+<header><div><small>THE ARITHMETIC OF POWER</small><h1>NUMERIA</h1><p>DOMINION OF AXIOMS</p></div><button id="menuToggle" aria-expanded="false" aria-controls="settings">☰ Trial menu</button></header>
+<section class="panel setup" id="settings" hidden>
+<h2>Choose a trial</h2>
+<div class="trial-settings">
+<label>Mode<select id="mode"><option value="campaign">Campaign · 100 stages</option><option value="endless">Endless</option><option value="practice">Academy · 10 resonances</option><option value="daily">Daily trials</option><option value="bossrush">Boss rush · 10 guardians</option><option value="survival">Survival</option><option value="sandbox">Sandbox</option></select></label>
+<label>Difficulty<select id="difficulty"><option value="normal">Normal</option><option value="easy">Apprentice</option><option value="hard">Master</option></select></label>
+<label id="stageLabel">Campaign stage<select id="stageSelect"></select></label>
+<label id="topicLabel" hidden>Kingdom<select id="topicSelect"></select></label>
+<label id="dailyLabel" hidden>Daily puzzle<select id="dailySelect"></select></label>
+<label>Character class<select id="heroSelect"></select></label>
+<label>Outfit<select id="colorSelect"><option value="original">Original</option><option value="moon">Moonlight</option><option value="ember">Ember</option><option value="jade">Jade</option></select></label>
+<label>Ultimate<select id="ultSelect"></select></label>
+</div><p id="classInfo"></p><p id="modeInfo"></p><button id="startTrial" class="primary">Begin trial</button>
+</section>
+<div class="stats"><span>STAGE <b id="stage">1</b></span><span>SCORE <b id="score">0</b></span><span>CRYSTALS <b id="credits">0</b></span><span>BEST <b id="best">0</b></span></div>
+<div class="game-grid">
+<section class="battle">
+<div class="chapter" id="chapter"></div>
+<div class="arena" id="arena">
+<div class="landscape" aria-hidden="true"><i></i><i></i><i></i></div>
+<article class="fighter"><div class="portrait hero" id="heroArt" role="img" aria-label="Player character"></div><strong id="heroName">Arithmancer</strong><div class="meter"><i id="hpBar"></i></div><small id="hpText"></small><small id="shieldText"></small></article>
+<div class="arena-center"><span class="vs">VS</span><div id="combatFx" aria-hidden="true"></div></div>
+<article class="fighter"><div class="portrait foe" id="enemyIcon" role="img" aria-label="Enemy"></div><strong id="enemyName"></strong><div class="meter"><i id="enemyBar"></i></div><small id="enemyText"></small><small id="enemyShield"></small></article>
+</div>
+<div class="intent" id="intent" aria-live="polite"></div><div class="trait" id="trait"></div>
+<div class="power"><div class="eyebrow">ULTIMATE <b id="energyText"></b></div><div class="meter"><i id="energyBar"></i></div><button id="ultimate">∞ INFINITY BREAK</button></div>
+
+</section>
+<section class="craft">
+<div class="target"><div><span>RESONANCE TARGET</span><small id="targetNote">Match the result to empower your spell.</small></div><b id="target">12</b></div>
+<section class="panel forge">
+<div class="forge-title"><div class="eyebrow">SELECT RUNES IN ORDER</div><label id="chainLabel" hidden><input type="checkbox" id="chainToggle"> 3-rune chain</label></div>
+<div id="hand" class="hand"></div>
+<div class="eyebrow">CHOOSE AN OPERATOR <span id="opStep"></span></div><div id="operators" class="operators"></div>
+<div id="secondRow" hidden><div class="eyebrow">SECOND OPERATOR</div><div id="secondOperators" class="operators"></div></div>
+<div id="equation" aria-live="polite">? + ? = ?</div>
+<div class="eyebrow">CHOOSE YOUR SPELL</div><div id="spells" class="spells"></div>
+<div id="preview" aria-live="polite"></div>
+<div class="actions"><button id="clear">CLEAR</button><button class="primary" id="cast">CAST SPELL</button></div>
+<div class="support-actions"><button id="hint">Equation hint</button><button id="reroll">Refresh runes</button></div><div id="hintText" aria-live="polite"></div>
+<div class="items"><button id="potion">♥ Potion</button><button id="elixir">ϟ Elixir</button></div>
+</section>
+<section class="panel" id="reward" hidden><h2 id="rewardTitle">Choose a blessing</h2><p id="rewardText">Pick one upgrade for this run.</p><div id="blessings"></div></section>
+<details class="panel lesson"><summary>Kingdom lesson &amp; explanation</summary><p id="lesson"></p><p id="explain"></p></details>
+</section>
+</div>
+<details class="panel log"><summary>Combat journal</summary><div id="log" aria-live="polite"></div></details>
+<details class="panel" id="mastery"><summary>Mastery, streak &amp; blessings</summary><p id="streak"></p><div id="masteryList"></div><p id="relics"></p></details>
+<details class="panel" id="profilePanel"><summary>Character, equipment &amp; skill tree <span id="profileSummary"></span></summary><p>Spend earned crystals and mastery points. Loadout and skills apply when a new trial begins; consumables work immediately in a battle.</p><div class="profile-grid"><section><h3>Equipment</h3><div id="equipment"></div></section><section><h3>Skill tree</h3><div id="skills"></div></section><section><h3>Consumables</h3><div id="shop"></div></section></div><p id="shopStatus" aria-live="polite"></p></details>
+<details class="panel"><summary>Spellbook &amp; rules</summary><p>Choose distinct rune tiles, operators, and a spell. Match the attainable number at the top for bonus damage and energy. Read the enemy’s intent and weakness. All arithmetic uses exact fractions, with results bounded to ±256 (when allowed by the kingdom). Higher kingdoms unlock powers, roots, remainders, geometry, inverse equations and three-rune chains.</p><p>Campaign has 100 stages across ten kingdoms. Every tenth stage is a guardian. Clear stages to unlock the next; first clears reward crystals and every fifth stage awards one mastery point. Progress and purchased gear persist locally at stage checkpoints. Academy and Sandbox have no enemy retaliation or consumable cost; Academy ends after ten resonances. Daily offers three reproducible trials each local day. Boss Rush has ten guardians; Endless and Survival continue, but Survival gets no post-victory healing.</p><p>Combat gives three hints and three rune refreshes per encounter (one refresh in Survival). Campaign/daily hint allowances persist across retries; Focus crystals provide extra hints. Hints do not take a turn. Potion and elixir are consumed immediately. Casts and ultimates provoke enemy turns if the enemy survives. A gold clear uses no hints or consumables and earns at least one exact resonance. Blessings last for the current run.</p></details>
+<button id="restart">Restart trial</button><footer>EVERY NUMBER IS A POSSIBILITY.</footer>
+</main><script src="../../assets/storage.js" defer></script><script src="../../assets/game-launch.js" defer></script><script src="rules.js" defer></script><script src="progress.js" defer></script><script src="script.js" defer></script></body></html>
