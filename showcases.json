@@ -3,78 +3,92 @@
     "slug": "arcade-interface",
     "title": "Obsidian Arcade — Interface & Navigation",
     "kind": "Arcade walkthrough",
-    "description": "A guided tour of the themes, layouts, filters, favorites and game navigation.",
+    "description": "Explore the actual arcade: switch themes and layouts, filter games and browse current version information.",
     "cover": "assets/obsidian.svg",
     "video": "demos/arcade-interface.mp4",
-    "preview": "demos/previews/arcade-interface.gif"
+    "preview": "demos/previews/arcade-interface.gif",
+    "poster": "demos/posters/arcade-interface.jpg"
   },
   {
     "slug": "arcade-collection",
     "title": "Obsidian Arcade — Complete Game Collection",
     "kind": "Collection trailer",
-    "description": "Six games. Six computational ideas. One arcade.",
+    "description": "Six upgraded games in one silent gameplay montage, recorded from the current arcade.",
     "cover": "assets/obsidian.svg",
     "video": "demos/arcade-collection.mp4",
-    "preview": "demos/previews/arcade-collection.gif"
+    "preview": "demos/previews/arcade-collection.gif",
+    "poster": "demos/posters/arcade-collection.jpg"
   },
   {
     "slug": "chainbound",
     "title": "Chainbound",
-    "kind": "Elemental puzzle RPG",
-    "description": "Connect matching elements to cast attacks, shields, healing and ultimates.",
+    "kind": "Elemental puzzle RPG · V0.3",
+    "description": "Six illustrated realms, 72 combat stages, three heroes, elemental chains and charged ultimates.",
     "cover": "assets/covers/chainbound.svg",
     "details": "index.html?game=chainbound",
     "video": "demos/chainbound.mp4",
-    "preview": "demos/previews/chainbound.gif"
+    "preview": "demos/previews/chainbound.gif",
+    "poster": "demos/posters/chainbound.jpg",
+    "version": "0.3"
   },
   {
     "slug": "evolutia",
     "title": "Evolutia",
-    "kind": "Adaptive creature RPG",
-    "description": "Train, explore and battle to evolve a creature through behavioral imprints.",
+    "kind": "Creature life simulation · V0.6.1",
+    "description": "Eight connected fantasy habitats, animated companions, 24 scenic landmarks, wildlife friendships, cooking and breeding.",
     "cover": "assets/covers/evolutia.svg",
     "details": "index.html?game=evolutia",
     "video": "demos/evolutia.mp4",
-    "preview": "demos/previews/evolutia.gif"
+    "preview": "demos/previews/evolutia.gif",
+    "poster": "demos/posters/evolutia.jpg",
+    "version": "0.6.1"
   },
   {
     "slug": "hive-protocol",
     "title": "Hive Protocol",
-    "kind": "Autonomous colony simulator",
-    "description": "Guide autonomous agents using high-level directives instead of individual commands.",
+    "kind": "Autonomous colony simulator · V0.5",
+    "description": "Four fantasy species and biomes, autonomous colonies, surface and underground maps, research and seven objectives.",
     "cover": "assets/covers/hive-protocol.svg",
     "details": "index.html?game=hive-protocol",
     "video": "demos/hive-protocol.mp4",
-    "preview": "demos/previews/hive-protocol.gif"
+    "preview": "demos/previews/hive-protocol.gif",
+    "poster": "demos/posters/hive-protocol.jpg",
+    "version": "0.5"
   },
   {
     "slug": "numeria",
     "title": "Numeria",
-    "kind": "Mathematical combat RPG",
-    "description": "Construct equations and exploit numerical properties to cast strategic spells.",
+    "kind": "Mathematical combat RPG · V0.3",
+    "description": "100 stages across ten mathematical kingdoms, four mage classes, exact arithmetic, seven modes and daily trials.",
     "cover": "assets/covers/numeria.svg",
     "details": "index.html?game=numeria",
     "video": "demos/numeria.mp4",
-    "preview": "demos/previews/numeria.gif"
+    "preview": "demos/previews/numeria.gif",
+    "poster": "demos/posters/numeria.jpg",
+    "version": "0.3"
   },
   {
     "slug": "paradox",
     "title": "Paradox",
-    "kind": "Gravity puzzle",
-    "description": "Shift gravity, collect shards, traverse portals and escape nine realities.",
+    "kind": "Gravity puzzle · V0.3",
+    "description": "1,000 solver-verified gravity puzzles, 100 themed regions, animated traveler, Rift Sentinels and limited hints.",
     "cover": "assets/covers/paradox.svg",
     "details": "index.html?game=paradox",
     "video": "demos/paradox.mp4",
-    "preview": "demos/previews/paradox.gif"
+    "preview": "demos/previews/paradox.gif",
+    "poster": "demos/posters/paradox.jpg",
+    "version": "0.3"
   },
   {
     "slug": "spinfinity",
     "title": "Spinfinity",
-    "kind": "Spinning-top battle simulator",
-    "description": "Battle spinning tops using directional dashes, collision physics and charged abilities.",
+    "kind": "Spinning-top battle simulator · V0.9.0",
+    "description": "24 stadiums, 166 battles per expedition, customizable spinning tops, seven practice gyms and animated special moves.",
     "cover": "assets/covers/spinfinity.svg",
     "details": "index.html?game=spinfinity",
     "video": "demos/spinfinity.mp4",
-    "preview": "demos/previews/spinfinity.gif"
+    "preview": "demos/previews/spinfinity.gif",
+    "poster": "demos/posters/spinfinity.jpg",
+    "version": "0.9.0"
   }
 ]

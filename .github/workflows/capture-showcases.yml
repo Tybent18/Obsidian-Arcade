@@ -1,0 +1,56 @@
+name: Capture current showcases
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/portfolio-refresh]
+    paths:
+      - scripts/capture-showcases.cjs
+      - .github/workflows/capture-showcases.yml
+permissions:
+  contents: read
+concurrency:
+  group: capture-showcases-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Install recording tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          npx playwright install --with-deps chromium
+      - name: Record real gameplay and assemble showcase media
+        run: node scripts/capture-showcases.cjs
+      - name: Verify registry, media and gameplay
+        run: npm run validate && npm test
+      - name: Upload media for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcade-current-showcases
+          path: |
+            demos/*.mp4
+            demos/previews/*.gif
+            demos/posters/*.jpg
+            demos/recordings.json
+          retention-days: 14
+      # Never push to main. The explicitly named user-approved portfolio branch
+      # receives a generated-media commit; subsequent PR CI validates the exact head.
+      - name: Commit capture to portfolio review branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/portfolio-refresh' && github.repository == 'Tybent18/Obsidian-Arcade'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add demos/*.mp4 demos/previews/*.gif demos/posters/*.jpg demos/recordings.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Record current arcade gameplay and regenerate showcase media"
+          git push origin HEAD:refs/heads/feature/portfolio-refresh

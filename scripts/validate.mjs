@@ -20,6 +20,20 @@ for(const g of games){
 assert.equal(media.filter(v=>v.details).length,games.length);
 for(const slug of ['arcade-interface','arcade-collection'])assert(media.some(v=>v.slug===slug));
 for(const v of media){for(const p of [v.video,v.cover,v.preview])assert(typeof p==='string'&&exists(p),'Missing media '+p);assert(statSync(new URL(v.video,root)).size>0);const gif=readFileSync(new URL(v.preview,root));assert(/^GIF8[79]a$/.test(gif.subarray(0,6).toString()),'Invalid GIF '+v.preview);assert(gif.length<=3000000,'Oversized GIF '+v.preview);}
+const manifest=JSON.parse(read('demos/recordings.json'));
+assert.equal(manifest.method,'Playwright Chromium browser gameplay');
+assert.equal(manifest.audio,'none');
+assert.match(manifest.sourceCommit,/^[a-f0-9]{40}$/);
+assert.equal(manifest.recordings.length,media.length);
+for(const v of media){
+  const captured=manifest.recordings.find(r=>r.slug===v.slug);
+  assert(captured&&captured.seconds>4,'Missing/short recording '+v.slug);
+  assert.equal(captured.bytes,statSync(new URL(v.video,root)).size,'Video provenance mismatch '+v.slug);
+  assert.equal(captured.version,games.find(g=>g.slug===v.slug)?.version??null,'Stale recording '+v.slug);
+  assert(v.poster&&exists(v.poster),'Missing poster '+v.slug);
+  const image=readFileSync(new URL(v.poster,root));
+  assert(image[0]===0xff&&image[1]===0xd8,'Invalid JPEG poster '+v.slug);
+}
 for(const f of ['rules.js','progress.js'])checkJs('games/numeria/'+f);
 for(const name of ['characters','kingdoms']){const p='games/numeria/visuals/'+name+'.webp';assert(exists(p),'Missing Numeria artwork '+p);const bytes=readFileSync(new URL(p,root));assert(bytes.subarray(0,4).toString()==='RIFF'&&bytes.subarray(8,12).toString()==='WEBP','Invalid Numeria WebP '+p);assert(bytes.length<=300000,'Oversized Numeria artwork '+p);}
 checkJs('games/hive-protocol/art.js');checkJs('games/hive-protocol/camera.js');

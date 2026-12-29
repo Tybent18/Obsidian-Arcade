@@ -17,3 +17,9 @@ Use `npm run validate` for registry, link and Paradox solvability checks; `npm t
 4. Regenerate media via the workflow, download the artifact and submit media in a reviewed PR.
 
 See [shared service contracts](SERVICES.md).
+
+## Current compatibility and release process
+
+- Use separate HTML/CSS/JS editors for SoloLearn exports; keep all three from the same release, inline the required scripts and preserve their dependency order. Prefer local/hosted arcade for complete asset bundles. Test delayed markup and unavailable storage before sharing a split export.
+- Local mechanics gate: 67 tests at the Numeria merge; static validation checks 1,051 Paradox campaign/daily designs. The five browser profiles are Chromium, Firefox, WebKit, mobile Chromium and mobile WebKit. Emulation does not certify all real devices.
+- Work on a branch, open a PR, review the rendered media and pass the required validation gate before merging. Verify the Pages deployment after merge. See [media capture](MEDIA.md).
