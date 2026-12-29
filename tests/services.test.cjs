@@ -9,3 +9,11 @@ test('Chainbound v2 progression starts fresh without deleting v1 saves',()=>{con
 
 
 test('Evolutia saves participate in the arcade reset and tour protection',()=>{const key='evolutia-life-v2',raw=JSON.stringify({version:2,seed:'world'});const normal=storage({[key]:raw,'other-app':'retain'});assert.equal(normal.s.read(normal.s.keys.evolutiaLife,{}).version,2);assert.ok(normal.s.reset());assert.ok(!normal.values.has(key));assert.equal(normal.values.get('other-app'),'retain');const tour=storage({[key]:raw},'?tour=1');assert.equal(tour.s.read(tour.s.keys.evolutiaLife,null),null);assert.equal(tour.s.reset(),false);assert.equal(tour.values.get(key),raw);});
+
+test('Paradox medal records validate, reset and remain isolated in tour mode',()=>{
+ const key='paradox-medals-v2',data={'campaign:0':{medal:3,moves:2}},raw=JSON.stringify(data);
+ const normal=storage({[key]:raw,'other-app':'keep'});assert.equal(normal.s.read(normal.s.keys.paradoxMedals,{})['campaign:0'].medal,3);
+ assert.equal(normal.s.write(key,{'campaign:0':{medal:4,moves:2}}),false);
+ assert.equal(normal.s.reset(),true);assert.equal(normal.values.has(key),false);assert.equal(normal.values.get('other-app'),'keep');
+ const tour=storage({[key]:raw},'?tour=1');assert.equal(Object.keys(tour.s.read(key,{})).length,0);assert.equal(tour.s.write(key,data),false);assert.equal(tour.values.get(key),raw);
+});

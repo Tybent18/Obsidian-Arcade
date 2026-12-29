@@ -21,6 +21,8 @@ for(const g of games){
 assert.equal(media.filter(v=>v.details).length,games.length);
 for(const slug of ['arcade-interface','arcade-collection'])assert(media.some(v=>v.slug===slug));
 for(const v of media){for(const p of [v.video,v.cover,v.preview])assert(typeof p==='string'&&exists(p),'Missing media '+p);assert(statSync(new URL(v.video,root)).size>0);const gif=readFileSync(new URL(v.preview,root));assert(/^GIF8[79]a$/.test(gif.subarray(0,6).toString()),'Invalid GIF '+v.preview);assert(gif.length<=3000000,'Oversized GIF '+v.preview);}
+checkJs('games/hive-protocol/art.js');checkJs('games/hive-protocol/camera.js');
+for(const name of ['creatures','props','surface','underground']){const p='games/hive-protocol/visuals/'+name+'.webp';assert(exists(p),'Missing Hive artwork '+p);const bytes=readFileSync(new URL(p,root));assert(bytes.subarray(0,4).toString()==='RIFF'&&bytes.subarray(8,12).toString()==='WEBP','Invalid Hive WebP '+p);assert(bytes.length<=300000,'Oversized Hive artwork '+p);}
 for(const p of ['games/chainbound/rules.js','games/chainbound/art.js','games/chainbound/effects.js','games/chainbound/visuals.js'])checkJs(p);
 for(const [names,kinds] of [[['vanguard','mystic','architect'],['idle','action','ultimate']],[['ignis','aquaris','verdantia','tempest','abyssia','aether'],['arena','enemy','boss']]])for(const name of names)for(const kind of kinds){const p='games/chainbound/visuals/'+name+'-'+kind+'.webp';assert(exists(p),'Missing artwork '+p);const bytes=readFileSync(new URL(p,root));assert(bytes.subarray(0,4).toString()==='RIFF'&&bytes.subarray(8,12).toString()==='WEBP','Invalid WebP '+p);assert(bytes.length<=350000,'Oversized artwork '+p);}
 for(const p of ['ecosystem.js','homestead.js','expanse.js','rules.js','camera.js','world.js'])checkJs('games/evolutia/'+p);
@@ -34,9 +36,11 @@ for(const p of ['README.md','docs/GAMES.md','docs/DEVELOPMENT.md','docs/DEPLOYME
 const src=read('games/paradox/script.js');
 const levels=src.match(/const levels=(\[[^\n]*\]);/)[1];
 const dirs=src.match(/const dirs=(\[.*?\]), arrows=/)[1];
-const funcs=src.slice(src.indexOf('function parse('),src.indexOf('function load('));
-const result=vm.runInNewContext('const levels='+levels+';const dirs='+dirs+';'+funcs+';levels.map(rows=>{const l=parse(rows);const path=solve(l,{i:l.start,m:0,g:0});return path?.length??null;})');
-assert(result.every(n=>Number.isInteger(n)&&n>0),'Unsolvable Paradox level');console.log('Paradox optimal shifts:',Array.from(result).join(', '));
+const extras=src.match(/levels\.push\(\.\.\.(\[[^\n]*\])\);/)[1];
+const directional=src.match(/const directional=(\{[^\n]*\});/)[1];
+const funcs=src.slice(src.indexOf('function parse('),src.indexOf('function seeded('));
+const result=vm.runInNewContext('const levels='+levels+';levels.push(...'+extras+');const dirs='+dirs+';const directional='+directional+';'+funcs+';levels.map(rows=>{const l=parse(rows);const path=solve(l,{i:l.start,m:0,g:0});return path?.length??null;})');
+assert.equal(result.length,21);assert(result.every(n=>Number.isInteger(n)&&n>0),'Unsolvable Paradox level');console.log('Paradox optimal shifts:',Array.from(result).join(', '));
 console.log('Validated '+games.length+' games, '+media.length+' showcases, local documentation links and JavaScript syntax.');
 
 

@@ -1,5 +1,38 @@
 # Changelog
 
+## Hive Protocol V0.5 — Evolutia-style immersive world
+
+- Replace viewport-sized canvas reallocations with a fixed 960 × 720 map surface, CSS camera and always-immersive stage; default to Fill near the player hive.
+- Stop animation and simulation work during menus, manual pauses and hidden tabs; cap active drawing near 30 FPS. Keep native fullscreen optional and independent from map framing.
+- Preserve the illustrated atlases, autonomous colony logic, and all objectives. Test camera geometry, frozen rendering, rotation, and fullscreen denial.
+
+## Hive Protocol V0.4.1 — Fullscreen repair
+
+- Fullscreen now expands the canvas edge-to-edge with floating HUD controls and automatically activates Fill; exit restores the previous camera.
+- Use safe viewport immersion in embedded previews and when native fullscreen is unavailable or denied. Reconcile viewport changes after fullscreen and rotation transitions.
+- Cover native entry/exit, blocked native requests, embedded previews, and camera coverage in browser regression tests.
+
+## Hive Protocol V0.4 — Immersive battlefield
+
+- Make the illustrated battlefield the default full-viewport interface, with compact resource, timer, layer and camera controls.
+- Move settings, directives, research, colony statistics, map overlays and logs into a translucent pausing menu. Add keyboard dismissal, focus handling and optional native fullscreen.
+- Fit the entire map or fill the viewport with an undistorted, pannable view; resize for phone rotation and show the inspector only when a map object is selected.
+- Preserve autonomous gameplay rules and all V0.3 artwork; expand mobile/desktop regression coverage.
+
+## Hive Protocol V0.3 — Living Civilizations
+
+- Replace geometric markers with 24 original fantasy creature sprites, 16 illustrated props, four surface biomes and four underground biomes.
+- Add zoom, panning and read-only creature, resource and nest inspection; depict chamber growth and discovered underground connections.
+- Preserve seven objectives, five campaign missions and existing three evolution tiers; chambers are visual representations, not separately managed buildings.
+- Add cross-browser artwork and camera regression coverage. Existing demo recording remains from the earlier version.
+
+## Remaining game upgrades (V0.2 per title)
+
+- Hive Protocol: Living Colonies adds two layers, four species, three resources, research, colony evolution, specialized agents, territory, seven scenario choices and a five-mission campaign.
+- Numeria: Arithmancer’s Trials adds an 18-stage campaign, endless and practice modes, weaknesses, mastery, streaks, blessings and hints.
+- Paradox: Fractured Dimensions adds 12 realities (21 total), new movement mechanics, daily/seeded challenges and local medals.
+- Expand mechanics and browser regression tests; validate all new campaign puzzles and integrate Paradox medals with arcade storage. Existing demo recordings are retained pending refresh.
+
 ## v0.1.1 — Foundation Hardening
 
 - Add deterministic game-rule and service regression tests, plus five browser/device profiles.

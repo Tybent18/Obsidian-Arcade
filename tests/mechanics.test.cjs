@@ -470,3 +470,67 @@ test('Evolutia scenic discoveries award knowledge once, cannot be claimed from o
  let s=EV.fresh();const p=EXPANSE.scenery('meadow')[0];assert.equal(EV.discoverScenery(s,'forest-vista-0'),null);assert.ok(EV.discoverScenery(s,p.id));assert.equal(s.knowledge,1);assert.equal(EV.discoverScenery(s,p.id),null);assert.equal(s.scenery.length,1);
  s.positions.meadow={x:.5,y:.54};s.positions.forest={x:1e8,y:-1};s=EV.sanitize(JSON.parse(JSON.stringify(s)));assert.deepEqual(s.positions.meadow,{x:.5,y:.54});assert.equal(s.positions.forest,undefined);assert.deepEqual(s.scenery,[p.id]);assert.equal(EV.discoverScenery(s,p.id),null);
 });
+
+test('Hive Protocol living colonies: two layers, five roles, species abilities, research and evolution',()=>run('hive-protocol',' document.querySelectorAll("[data-mode]").forEach(b=>b.onclick',`
+ renderUI=()=>{};reset();const p=colonies[0];assert.equal(food.length,44);assert.equal(food.filter(f=>f.layer===1).length,22);assert.equal(new Set(ownAgents(p).map(a=>a.role)).size,5);
+ const scoutAgent=ownAgents(p).find(a=>a.role==='scout');scoutAgent.x=tunnels[0].x;scoutAgent.y=tunnels[0].y;scoutAgent.layer=0;travel(scoutAgent,{...tunnels[0],layer:1},63,.1);assert.equal(scoutAgent.layer,1);
+ p.resin=100;p.mineral=100;p.stock=100;for(const id of Object.keys(techs))assert.ok(research(p,id));assert.equal(research(p,'logistics'),false);assert.equal(p.tech.size,5);
+ assert.ok(activate(p));assert.equal(p.ability,12);assert.equal(activate(p),false);
+ for(let i=0;i<food.length;i++)p.known.add(i);for(let i=0;i<3;i++){p.build=0;p.stock=100;p.resin=100;assert.ok(expand(p));}evolve(p);assert.equal(p.tier,3);assert.equal(homes(p).length,4);assert.equal(p.max,140);
+ refreshTerritory();assert.ok(p.territory>0);assert.ok(territoryMaps.every(x=>x.length===COLS*ROWS));
+`));
+
+test('Hive Protocol objective modes and campaign transitions are distinct',()=>run('hive-protocol',' document.querySelectorAll("[data-mode]").forEach(b=>b.onclick',`
+ renderUI=()=>{};for(const mode of Object.keys(scenarios)){$('scenario').value=mode;reset();const p=colonies[0];assert.equal(colonies.length,1+scenarios[mode].rivals);
+ if(mode==='classic'){p.stock=GOAL;checkWin();assert.equal(outcome,'victory');}
+ else if(mode==='survival'){t=150;checkWin();assert.equal(outcome,'victory');}
+ else if(mode==='civilization'){p.tech=new Set(['logistics','senses','medicine']);p.nests=[0,1,2].map(i=>({x:i*30,y:20,layer:0,hp:65,max:65,c:p}));evolve(p);checkWin();assert.equal(outcome,'victory');}
+ else if(mode==='conquest'){colonies.slice(1).forEach(c=>c.hp=0);checkWin();assert.equal(outcome,'victory');}
+ else if(mode==='ecosystem'){for(let i=0;i<22;i++)p.known.add(i);p.stock=120;p.nests.push({c:p,x:100,y:100,layer:1,hp:65,max:65});checkWin();assert.equal(outcome,'victory');}
+ else{t=9999;checkWin();assert.equal(result,'');}}
+ $('scenario').value='campaign';reset();assert.equal(campaign.length,5);assert.equal(campaignActive,true);assert.equal(scenario,'classic');mission=1;reset(true);assert.equal(scenario,'ecosystem');assert.equal(biome,'forest');
+`));
+
+test('Hive Protocol simulates reproducibly bounded agents and resource transfers',()=>run('hive-protocol',' document.querySelectorAll("[data-mode]").forEach(b=>b.onclick',`
+ renderUI=()=>{};for(const kind of Object.keys(species)){$('species').value=kind;reset();const p=colonies[0];p.mode='gather';for(let i=0;i<400&&!result;i++)update(.05);assert.ok(agents.every(a=>Number.isFinite(a.x)&&Number.isFinite(a.y)&&a.x>=5&&a.x<=W-5&&a.y>=5&&a.y<=H-5&&a.hp>0));assert.ok(colonies.every(c=>c.stock>=0&&c.resin>=0&&c.mineral>=0&&c.nests.length<=5));assert.ok(food.every(f=>f.amount>=0&&f.amount<=f.max));assert.ok(ownAgents(p).length<=28+p.tier*12);}
+`));
+
+test('Numeria practice reaches ten resonances with attainable hints and mastery',()=>run('numeria','  buildButtons();',`
+ render=()=>{};addLog=()=>{};$('mode').value='practice';start();assert.equal(mode,'practice');
+ for(let i=0;i<10;i++){const x=targetEquation();assert.ok(x);picks=[x.a,x.b];op=x.o;assert.equal(current(),target);cast();}
+ assert.equal(exact,10);assert.equal(streak,10);assert.equal(maxStreak,10);assert.equal(hp,100);assert.ok(completed&&ended);assert.equal(Object.values(mastery).reduce((a,b)=>a+b,0),10);assert.equal(reroll(),false);
+`));
+
+test('Numeria campaign rewards, finite finale and three rune refreshes',()=>run('numeria','  buildButtons();',`
+ render=()=>{};addLog=()=>{};renderBlessings=()=>{};$('mode').value='campaign';start();for(let i=0;i<3;i++)assert.ok(reroll());assert.equal(reroll(),false);enemyHP=1;const x=targetEquation();picks=[x.a,x.b];op=x.o;cast();assert.equal(rewardPending,true);assert.ok(chooseBlessing('force'));assert.equal(stage,2);assert.equal(relics.force,1);assert.equal(rerolls,3);assert.equal(chooseBlessing('force'),false);stage=18;spawn();enemyHP=1;const y=targetEquation();picks=[y.a,y.b];op=y.o;cast();assert.equal(completed,true);assert.equal(ended,true);
+`));
+
+test('Paradox all 21 campaign realities and 50 seeded realities have legal solutions',()=>run('paradox',"document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener",`
+ assert.equal(levels.length,21);assert.equal(names.length,21);assert.equal(intros.length,21);
+ function verify(rows){assert.ok(rows.every(row=>row.length===rows[0].length));const l=parse(rows);let s={i:l.start,m:0,g:0};const path=solve(l,s);assert.ok(path&&path.length>0);for(const d of path){s=slide(l,s,d);assert.ok(s.result==='stop'||s.result==='win');}assert.equal(s.result,'win');assert.equal(s.m,l.all);}
+ levels.forEach(verify);for(let i=0;i<50;i++){const a=generate('seed-'+i,i%4,6),b=generate('seed-'+i,i%4,6);assert.deepEqual(a,b);verify(a.rows);}
+`));
+
+test('Paradox anchors, direction membranes, inverse gates and medal quality',()=>run('paradox',"document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener",`
+ const a=parse(['#######','#P.O.E#','#######']);const start={i:a.start,m:0,g:0};const x=slide(a,start,3);assert.equal(x.i,a.a.indexOf('O'));assert.equal(x.result,'stop');assert.equal(slide(a,x,3).result,'win');
+ const b=parse(['######','#Pl.E#','######']);assert.equal(slide(b,{i:b.start,m:0,g:0},3).i,b.start);
+ const c=parse(['#######','#P.T.E#','#######']);assert.equal(slide(c,{i:c.start,m:0,g:0},3).result,'win');assert.equal(slide(c,{i:c.start,m:0,g:1},3).result,'stop');
+ par=4;state={moves:4};hints=0;rewinds=0;assert.equal(medal(),3);state.moves=5;assert.equal(medal(),2);hints=1;assert.equal(medal(),1);
+`));
+
+test('Hive CSS world camera covers portrait and landscape without distortion or out-of-bounds panning',()=>{
+ const {layout,toWorld}=require('../games/hive-protocol/camera.js');
+ for(const [w,h] of [[390,844],[844,390],[1280,720],[400,300]]){
+  for(const position of [{x:52,y:180},{x:10000,y:-10000},{x:240,y:180}]){
+   const fill=layout(w,h,480,360,position,'fill'),fit=layout(w,h,480,360,position,'fit');
+   assert.ok(fill.x<=0.001&&fill.y<=0.001&&fill.width+fill.x>=w-.001&&fill.height+fill.y>=h-.001);
+   assert.ok(Math.abs(fill.width/fill.height-4/3)<1e-6);
+   assert.ok(fit.width<=w+.001&&fit.height<=h+.001&&fit.x>=-.001&&fit.y>=-.001);
+   assert.equal(fit.zoom,1);
+   const rect={left:fill.x,top:fill.y,width:fill.width,height:fill.height};
+   const p=toWorld(rect,rect.left+rect.width*.25,rect.top+rect.height*.75,480,360);
+   assert.ok(Math.abs(p.x-120)<1e-6&&Math.abs(p.y-270)<1e-6);
+   assert.ok(toWorld(rect,rect.left-5,rect.top,480,360).x<0);
+  }
+ }
+});

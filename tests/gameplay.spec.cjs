@@ -5,6 +5,7 @@ for(const g of games)test(g.title+' responsive controls and navigation',async({p
  await page.goto('/'+g.path);await expect(page.locator('main')).toBeVisible();
  const control=g.slug==='evolutia'?page.locator('[data-care="feed"]'):page.locator('main button:visible').first();
  await expect(control).toBeVisible();
+ if(g.slug==='hive-protocol')await page.locator('#menuToggle').click();
  await expect(page.getByRole('link',{name:'All games'})).toBeVisible();
  await page.getByRole('link',{name:'All games'}).click();await expect(page.locator('#games article')).toHaveCount(games.length);
  expect(errors).toEqual([]);
