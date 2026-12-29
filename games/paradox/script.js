@@ -9,7 +9,7 @@ function readProgress(){
  else try{saved=JSON.parse(localStorage.getItem(localKey));legacy=JSON.parse(localStorage.getItem('paradox-medals-v2'))||{};}catch{}
  return P.valid(saved)?saved:P.fresh(legacy);
 }
-let progress=readProgress(),level=progress.lastLevel,mode='campaign',L,state,history=[],rewinds=0,hints=0,assists=0,locked=false,token=0,pointer=null,par=0,challengeSeed='',dailyDate='',dailyIds=[],dailySlot=0,puzzle,boss=null,armed={anchor:false,ward:false},cells=[],player,step=0;
+let progress=readProgress(),level=progress.lastLevel,mode='campaign',L,state,history=[],rewinds=0,hints=0,assists=0,locked=false,token=0,pointer=null,par=0,challengeSeed='',dailyDate='',dailyIds=[],dailySlot=0,puzzle,boss=null,armed={anchor:false,ward:false},cells=[],player;
 const medalNames=['','Bronze','Silver','Gold'];
 function save(){if(shared){shared.write(shared.keys.paradoxProgressV3,progress);return;}try{localStorage.setItem(localKey,JSON.stringify(progress));}catch{}}
 function key(){return mode==='campaign'?'campaign:'+level:mode==='daily'?'daily:'+dailyDate+':'+dailyIds[dailySlot]:'seeded:'+challengeSeed;}
@@ -18,8 +18,12 @@ function buildBoard(){
  board.style.gridTemplateColumns='repeat('+L.w+',minmax(0,1fr))';board.dataset.layout=L.a;board.dataset.width=String(L.w);board.dataset.height=String(L.h);
  const frag=document.createDocumentFragment();cells=[];
  for(let i=0;i<L.a.length;i++){const el=document.createElement('div');el.className='cell';el.setAttribute('role','gridcell');const tile=document.createElement('span');tile.className='tile';el.appendChild(tile);frag.appendChild(el);cells.push({el,tile,signature:''});}
- player=document.createElement('div');player.className='player';player.setAttribute('aria-hidden','true');
- for(const cls of ['head','torso','arm left-arm','arm right-arm','leg left-leg','leg right-leg','scarf']){const part=document.createElement('i');part.className=cls;player.appendChild(part);}
+ player=document.createElement('div');player.className='player';player.setAttribute('aria-hidden','true');player.dataset.facing='right';
+ const shadow=document.createElement('div');shadow.className='runner-shadow';
+ const facing=document.createElement('div');facing.className='runner-facing';
+ const body=document.createElement('div');body.className='runner-body';
+ for(const cls of ['arm back-arm','leg back-leg','torso','head','scarf','arm front-arm','leg front-leg']){const part=document.createElement('i');part.className=cls;body.appendChild(part);}
+ facing.appendChild(body);player.append(shadow,facing);frag.appendChild(player);
  board.replaceChildren(frag);
 }
 function applyTheme(t){main.dataset.theme=String(t.index);main.dataset.family=String(t.family);document.body.style.setProperty('--hue',t.hue);document.body.style.setProperty('--accent',t.accent);$('themeName').textContent=t.name;}
@@ -28,7 +32,7 @@ function load(n=level){
  if(mode==='campaign'){level=Math.max(0,Math.min(C.COUNT-1,n));puzzle=C.level(level);progress.lastLevel=level;save();}
  else if(mode==='daily'){dailySlot=Math.max(0,Math.min(2,n));puzzle=C.daily(dailyIds[dailySlot]);$('dailySelect').value=String(dailySlot);}
  else puzzle=C.seededReality(challengeSeed);
- L=R.parse(puzzle.rows);state={...R.start(L),d:-1,moves:0,result:'stop'};history=[];rewinds=0;hints=0;assists=0;par=puzzle.par;armed={anchor:false,ward:false};step=0;
+ L=R.parse(puzzle.rows);state={...R.start(L),d:-1,moves:0,result:'stop'};history=[];rewinds=0;hints=0;assists=0;par=puzzle.par;armed={anchor:false,ward:false};
  boss=mode==='campaign'?P.sentinel(level+1,L.sh.length):null;
  $('select').value=String(level);$('name').textContent=puzzle.name;applyTheme(puzzle.theme);buildBoard();
  say((boss?'Rift Sentinel encounter. ': '')+puzzle.intro);render();
@@ -50,11 +54,35 @@ function visuals(i){
  else if(c==='V'){cls='rotor';symbol='↻';label='Clockwise gravity rotor';}
  return {cls,symbol,label};
 }
-function renderBoard(){
+// Keep the traveler in one board-level layer so moving does not restart its gait.
+function placePlayer(travel=false,duration=78){
+ if(!player||!state||!cells[state.i])return;
+ const cell=cells[state.i].el;
+ player.classList.toggle('travelling',locked&&travel);
+ player.style.setProperty('--runner-step',duration+'ms');
+ player.style.width=cell.offsetWidth+'px';player.style.height=cell.offsetHeight+'px';
+ player.style.transform='translate3d('+cell.offsetLeft+'px,'+cell.offsetTop+'px,0)';
+ player.dataset.tile=String(state.i);
+ if(state.d===1)player.dataset.facing='left';else if(state.d===3)player.dataset.facing='right';
+ player.classList.toggle('running',locked);
+}
+// Portal jumps and changes of direction inside a compressed trace snap rather
+// than interpolating through walls. Ordinary straight travel is continuous.
+function straightTravel(from,points){
+ let dx=0,dy=0,previous=from;
+ for(let j=0;j<points.length;j++){
+  const next=points[j].i;
+  const x=next%L.w-previous%L.w,y=Math.floor(next/L.w)-Math.floor(previous/L.w);
+  const a=L.a[previous],b=L.a[next];
+  if(Math.abs(x)+Math.abs(y)!==1||(a==='A'&&b==='B')||(a==='B'&&b==='A')||(j&&(x!==dx||y!==dy)))return false;
+  dx=x;dy=y;previous=next;
+ }
+ return points.length>0;
+}
+function renderBoard(travel=false,duration=78){
  board.className=state.result==='win'?'won':state.result==='dead'||state.result==='loop'?'dead':'';
  for(let i=0;i<cells.length;i++){const v=visuals(i),c=cells[i],label=(state.i===i?'Player, ':'')+v.label,sig=v.cls+'|'+v.symbol+'|'+label;if(sig!==c.signature){c.signature=sig;c.el.className='cell'+(v.cls?' '+v.cls:'');c.tile.textContent=v.symbol;c.el.setAttribute('aria-label',label);}}
- if(player.parentNode!==cells[state.i].el)cells[state.i].el.appendChild(player);
- player.dataset.step=String(step%2);player.dataset.facing=String(state.d);player.classList.toggle('walking',locked);
+ placePlayer(travel,duration);
 }
 function render(){
  renderBoard();
@@ -93,8 +121,13 @@ async function shift(d){
  if(!t.steps){say('Gravity '+words[d]+' is blocked. Try another direction.');return;}
  history.push({...state});if(armed.anchor)armed.anchor=false;locked=true;const run=++token;
  state={...state,d,moves:state.moves+1};render();
- const stride=Math.max(1,Math.ceil(t.path.length/18));
- for(let i=0;i<t.path.length;i+=stride){await new Promise(r=>setTimeout(r,42));if(run!==token)return;state={...state,...t.path[Math.min(i+stride-1,t.path.length-1)]};step++;renderBoard();}
+ const stride=Math.max(1,Math.ceil(t.path.length/24));
+ const duration=Math.min(78,Math.max(48,Math.floor(1500/Math.ceil(t.path.length/stride))));
+ for(let i=0;i<t.path.length;i+=stride){
+  const points=t.path.slice(i,i+stride),travel=straightTravel(state.i,points);
+  state={...state,...points[points.length-1]};renderBoard(travel,duration);
+  await new Promise(r=>setTimeout(r,duration));if(run!==token)return;
+ }
  state={...state,i:t.i,m:t.m,g:t.g,k:t.k,b:t.b,d:t.d,result:t.result};locked=false;
  if(t.wardUsed)armed.ward=false;
  const hit=P.encounterTurn(boss,state.m,armed.ward,progress);if(hit.wardUsed)armed.ward=false;
@@ -127,5 +160,8 @@ board.addEventListener('pointerup',e=>{if(!pointer||pointer.id!==e.pointerId)ret
 board.addEventListener('pointercancel',()=>{pointer=null;});board.addEventListener('lostpointercapture',()=>{pointer=null;});
 window.addEventListener('keydown',e=>{if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName))return;const d=['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].indexOf(e.key);if(d>=0){e.preventDefault();shift(d);}else if(e.key.toLowerCase()==='z')undo();else if(e.key.toLowerCase()==='r')load(mode==='daily'?dailySlot:level);});
 changeMode();
+ // Re-align the independently positioned traveler when the responsive grid changes size.
+ if(typeof ResizeObserver!=='undefined'){new ResizeObserver(()=>placePlayer(false)).observe(board);}
+ else window.addEventListener('resize',()=>placePlayer(false));
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

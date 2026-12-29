@@ -59,6 +59,32 @@ test('Paradox 1000 realities, limited hints, character, store, sentinel and dail
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);expect(errors).toEqual([]);
 });
 
+test('Paradox traveler runs between tiles, stops, resizes and resets without affecting gravity',async({page})=>{
+ test.setTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.setViewportSize({width:390,height:844});
+ await page.goto('/games/paradox/index.html');
+ const player=page.locator('.player');
+ await expect(player).toHaveCount(1);await expect(player).not.toHaveClass(/running/);
+ const start=await player.getAttribute('data-tile');
+ const active=await page.evaluate(()=>{
+  const p=document.querySelector('.player');window.__paradoxTraveler=p;
+  const first=p.style.transform;
+  document.querySelector('button[data-dir="2"]').click();
+  return {same:p===document.querySelector('.player'),layer:p.parentElement.id,running:p.classList.contains('running'),travel:p.classList.contains('travelling'),moved:first!==p.style.transform,gait:getComputedStyle(p.querySelector('.front-leg')).animationName,bob:getComputedStyle(p.querySelector('.runner-body')).animationName,transition:getComputedStyle(p).transitionProperty};
+ });
+ expect(active).toEqual({same:true,layer:'board',running:true,travel:true,moved:true,gait:'runner-leg',bob:'runner-bob',transition:'transform'});
+ await expect(page.locator('#undo')).toBeEnabled();await expect(player).not.toHaveClass(/running|travelling/);await expect(player).not.toHaveAttribute('data-tile',start);
+ expect(await player.evaluate(p=>p===window.__paradoxTraveler)).toBe(true);
+ const aligned=()=>player.evaluate(p=>{const cell=p.parentElement.querySelectorAll('.cell')[Number(p.dataset.tile)],a=p.getBoundingClientRect(),b=cell.getBoundingClientRect();return Math.abs(a.left-b.left)<2&&Math.abs(a.top-b.top)<2&&Math.abs(a.width-b.width)<2&&Math.abs(a.height-b.height)<2;});
+ await expect.poll(aligned).toBe(true);
+ await page.setViewportSize({width:844,height:390});await expect.poll(aligned).toBe(true);
+ await page.locator('#undo').click();await expect(player).toHaveAttribute('data-tile',start);await expect(page.locator('#moves')).toHaveText('0');await expect.poll(aligned).toBe(true);
+ await page.evaluate(()=>{document.querySelector('button[data-dir="2"]').click();document.querySelector('#restart').click();});
+ await page.waitForTimeout(350);await expect(player).toHaveAttribute('data-tile',start);await expect(player).not.toHaveClass(/running|travelling/);await expect(page.locator('#moves')).toHaveText('0');
+ await page.emulateMedia({reducedMotion:'reduce'});const reduced=await page.evaluate(()=>{document.querySelector('button[data-dir="2"]').click();const p=document.querySelector('.player');return {gait:getComputedStyle(p.querySelector('.front-leg')).animationName,transition:getComputedStyle(p).transitionProperty};});expect(reduced).toEqual({gait:'none',transition:'none'});
+ await expect(page.locator('#undo')).toBeEnabled();expect(errors).toEqual([]);
+});
+
 test('Paradox Sentinel battle: Ward blocks attack and tenth-level clear pays once',async({page})=>{
  test.setTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/games/paradox/index.html');await page.locator('#select').selectOption('9');
