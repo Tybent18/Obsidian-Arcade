@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#15251f"><title>Evolutia | Living Ecosystem</title><link rel="stylesheet" href="../../assets/game-shell.css"><link rel="stylesheet" href="style.css"></head>
-<body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.6</span></nav>
+<body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.6.1</span></nav>
 <main id="game">
 <header class="masthead"><div><small>EVOLUTION THROUGH EXPERIENCE</small><h1>EVOLUTIA<span>✦</span></h1><p>Living Ecosystem</p></div><div id="time" class="time"></div></header>
 <section class="overview" aria-label="Companion overview">
@@ -20,10 +20,12 @@
  <button id="genomeTab" role="tab" aria-controls="genomePanel" aria-selected="false" data-tab="genome">Genome</button>
  <button id="lineageTab" role="tab" aria-controls="lineagePanel" aria-selected="false" data-tab="lineage">Lineage</button>
  <button id="journalTab" role="tab" aria-controls="journalPanel" aria-selected="false" data-tab="journal">Journal</button>
+ <button id="guideTab" role="tab" aria-controls="guidePanel" aria-selected="false" data-tab="guide">Guide</button>
 </nav>
 <p class="status" id="status" role="status"></p>
 <section id="sanctuaryPanel" class="panel" role="tabpanel" aria-labelledby="sanctuaryTab">
  <div class="sanctuary-scene"><img src="visuals/habitat-sanctuary.webp" alt="A peaceful woodland sanctuary"><div><p class="kicker">HOME &amp; CARE</p><h2>Whisperleaf Sanctuary</h2><p id="shelterStatus"></p></div></div>
+ <div class="guide-welcome" id="guideWelcome"><div><b>New to Evolutia?</b><p>Learn how to explore, make friends, evolve and raise a family.</p></div><button class="quiet" id="sanctuaryGuide">Open guide</button></div>
  <div class="section-head"><h2>Care for your creature</h2><p>Healthy, rested companions can explore longer.</p></div>
  <div class="care-actions" id="careActions">
   <button data-care="feed"><span>🍐</span><b>Share a meal</b><small>1 food · restore nourishment</small></button>
@@ -88,7 +90,7 @@
   <div class="menu-region"><p class="kicker">Current habitat</p><h2 id="worldTitle">Sunpetal Meadow</h2><p id="worldClimate"></p><p id="worldWeatherBadge"></p><p id="worldScenicCount"></p></div>
   <div id="worldVitals" class="world-vitals" aria-label="Companion needs and resources"></div>
   <button id="worldResume" class="primary wide">Resume exploration</button>
-  <div class="world-nav-grid"><button id="worldHome"><span aria-hidden="true">⌂</span> Sanctuary</button><button id="worldActivities"><span aria-hidden="true">✧</span> Activities</button><button id="worldGenome"><span aria-hidden="true">❀</span> Genome</button><button id="worldLineage"><span aria-hidden="true">◇</span> Lineage</button><button id="worldJournal"><span aria-hidden="true">▤</span> Journal</button><button id="worldWait" title="Advance to the next time phase"><span aria-hidden="true">◷</span> Wait one phase</button><button id="worldFullscreen"><span aria-hidden="true">⛶</span> <span id="worldFullscreenLabel">Full screen</span></button></div>
+  <div class="world-nav-grid"><button id="worldHome"><span aria-hidden="true">⌂</span> Sanctuary</button><button id="worldActivities"><span aria-hidden="true">✧</span> Activities</button><button id="worldGenome"><span aria-hidden="true">❀</span> Genome</button><button id="worldLineage"><span aria-hidden="true">◇</span> Lineage</button><button id="worldJournal"><span aria-hidden="true">▤</span> Journal</button><button id="worldGuide"><span aria-hidden="true">?</span> Field guide</button><button id="worldWait" title="Advance to the next time phase"><span aria-hidden="true">◷</span> Wait one phase</button><button id="worldFullscreen"><span aria-hidden="true">⛶</span> <span id="worldFullscreenLabel">Full screen</span></button></div>
   <div class="world-menu-section"><div class="heading-line"><h3>Connected world</h3><span id="worldUnlockCount"></span></div><div id="worldAtlas" class="world-atlas" aria-label="Connected habitat atlas"></div><label class="world-select">Walk to a border <select id="worldHabitat" aria-label="Select neighboring habitat"></select></label><button class="quiet wide" id="worldViewToggle" aria-pressed="false">Show whole map</button><div id="worldMetrics" class="world-metrics"></div></div>
   <div class="world-menu-section"><div class="heading-line"><h3>Nearby life</h3><span id="worldCount"></span></div><p class="hint">Choose a resident, facility, resource or border to walk toward it. Discover scenic landmarks on foot.</p><div id="worldTargets" class="world-targets" aria-label="Habitat residents and locations"></div></div>
   <p class="world-menu-help">Tap / click terrain or use WASD, arrow keys or the joystick. M / Esc opens the menu. E interacts with nearby life.</p>
@@ -111,6 +113,51 @@
  <div class="section-head"><div><p class="kicker">FIELD JOURNAL</p><h2>Discoveries &amp; milestones</h2></div><span id="journalStats"></span></div>
  <div id="milestones" class="milestones"></div><h3>Species catalogue</h3><div id="codex" class="codex"></div><h3>Scenic discoveries</h3><div id="scenicJournal" class="wildlife-journal"></div><h3>Wildlife field guide</h3><div id="rareGuide" class="rare-guide"></div><h3>Relationships &amp; families</h3><div id="wildlifeJournal" class="wildlife-journal"></div><h3>Ecosystem news</h3><div id="ecosystemNews" class="log"></div><h3>Recent experiences</h3><div id="log" class="log" role="log" aria-live="polite"></div>
  <button id="reset" class="quiet danger">Start a new lineage</button>
+</section>
+<section id="guidePanel" class="panel guide-panel" role="tabpanel" aria-labelledby="guideTab" hidden>
+ <div class="section-head"><div><h2>Field guide</h2><p>Explore at your own pace. Grow through discovery, care and friendship.</p></div></div>
+ <div class="guide-next">
+  <div><p class="kicker">Suggested next step</p><h3 id="guideNextTitle"></h3><p id="guideNextText"></p></div>
+  <button id="guideNextButton" class="primary">Explore</button>
+ </div>
+ <div id="guideProgress" class="guide-progress" aria-label="Your progress"></div>
+ <div class="guide-actions"><button class="quiet" id="guideExplore">Return to world</button><button class="quiet" id="guideActivities">Open activities</button></div>
+ <details class="guide-topic" open>
+  <summary>1. Walk, discover and interact</summary>
+  <div class="guide-topic-body"><ol>
+   <li>In World, tap the ground or use the touch joystick. On a keyboard use WASD or arrow keys.</li>
+   <li>Tap a creature, resource or facility, or open <b>Menu → Nearby life</b> and choose one. Let your creature walk to it; manual movement cancels the selection.</li>
+   <li>When you reach it, an action panel appears near the bottom. Tap an action (on a keyboard, E uses the first available action). Disabled actions explain why they are unavailable.</li>
+   <li><b>Bridges, scenic trees and other vistas are discovered automatically</b> as you approach. No extra interaction is required. Scenic discoveries earn knowledge.</li>
+  </ol><p>Tap Map to view the whole habitat; tap Follow to return to the moving camera. M or Esc opens the menu on a keyboard.</p></div>
+ </details>
+ <details class="guide-topic">
+  <summary>2. Earn imprints and evolve</summary>
+  <div class="guide-topic-body"><p>Open <b>Menu → Activities</b> (or the Explore tab) and scroll to Activities. Complete three challenges: two correct earns 2 imprints; three correct earns 3. Successful wildlife and resource interactions can earn 1 imprint.</p>
+   <div class="guide-milestones"><span>0 · Hatchling</span><span>8 · Adapted</span><span>24 · Mature</span></div>
+   <p>Your leading traits determine your form. Inherited traits help unlock habitats but do not count toward the 8 or 24 earned imprints. Check Genome for your current traits.</p>
+   <ul class="guide-trait-list"><li><b>Aquatic:</b> Navigate currents (Tideglass Lagoon)</li><li><b>Aerial:</b> Ride the breeze (Sunpetal Meadow)</li><li><b>Terrestrial:</b> Traverse terrain or Gather nesting materials (Elderwood Forest)</li><li><b>Botanical:</b> Forage (Sunpetal Meadow)</li><li><b>Sensory:</b> Listen for echoes (Elderwood Forest)</li><li><b>Social:</b> Befriend wildlife (Sunpetal Meadow)</li><li><b>Cognitive:</b> Solve nature patterns (Sunpetal Meadow)</li></ul>
+  </div>
+ </details>
+ <details class="guide-topic">
+  <summary>3. Welcome a second companion</summary>
+  <div class="guide-topic-body"><ol><li>Choose a named wild resident in Nearby life and approach it.</li><li>Use <b>Greet gently</b> and <b>Share food</b> on that same resident until its trust reaches <b>4/10</b>. Each is available once per in-game day. Wait one phase or complete activities to advance time.</li><li>Open Nearby life, select <b>Companion Lodge</b>, walk there and choose Enter Companion Lodge. Under Bonded wildlife, tap <b>Welcome</b> beside your friend.</li><li>Use <b>Play as</b> in the lodge to switch between your companions. New companions begin adapted with 8 earned imprints.</li></ol>
+   <p>You can hold up to 40 companions and eggs combined. A lodge companion is linked to a wild friend; the resident stays in the wild. The Befriend wildlife minigame earns Social imprints, but does not raise an individual resident's trust.</p>
+   <div id="guideFriendProgress" class="guide-inline-progress"></div>
+  </div>
+ </details>
+ <details class="guide-topic">
+  <summary>4. Breed and hatch a family</summary>
+  <div class="guide-topic-body"><ol><li>Use Play as at the lodge to train two <b>unrelated</b> companions to maturity (24 earned imprints each).</li><li>Enter the <b>Breeding Grove</b>, choose both mature parents, name the hatchling and begin incubation for 3 food. Both parents stay playable.</li><li>Visit the <b>Hatchery</b>. Advance 8 in-game phases through activities, care or the Wait button, then press Hatch. Find the baby in the lodge.</li></ol><div id="guideBreedingProgress" class="guide-inline-progress"></div><p>Lineage is a separate single-parent option: one mature companion, three studied habitats and a level 1 shelter.</p></div>
+ </details>
+ <details class="guide-topic" id="guideHabitats" open>
+  <summary>5. Unlock the connected world</summary>
+  <div class="guide-topic-body"><p>Earn the listed traits on your active creature. Inherited traits count toward locks. Unlocked habitats stay open for every companion. In World, follow a trail to an open border or select a neighboring habitat in the menu; locked borders show what you need.</p><div id="guideUnlocks" class="guide-unlocks" aria-label="Habitat unlock progress"></div></div>
+ </details>
+ <details class="guide-topic">
+  <summary>6. Care, gather and cook</summary>
+  <div class="guide-topic-body"><p>Rest and share meals in Sanctuary or at the Companion Lodge. Gather food from wild food patches or Forage activities, and gather wood or nesting materials to improve your shelter.</p><p>Enter the <b>Wildwood Kitchen</b> in any habitat. Gather regional ingredients, cook a recipe, select a companion, then feed them the prepared meal. Food crafting boosts nourishment and other needs.</p></div>
+ </details>
 </section>
 <footer>Life is shaped by experience.</footer>
 </main>
