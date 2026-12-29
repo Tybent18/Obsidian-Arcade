@@ -188,7 +188,8 @@ test('Evolutia beginners can befriend a resident and welcome a second companion 
  await tap(page,page.locator('[data-world-action="help"]'),touch);
  await menu(page,touch);await tap(page,page.locator('#worldGuide'),touch);
  await expect(page.locator('#guideNextTitle')).toHaveText('Welcome your first friend');
- await tap(page,page.locator('#guideNextButton'),touch);await facility(page,'lodge',touch);
+ await tap(page,page.locator('#guideNextButton'),touch);await expect(page.locator('[data-world-id="lodge"]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('[data-world-action="open"]')).toBeEnabled({timeout:24000});await tap(page,page.locator('[data-world-action="open"]'),touch);await expect(page.locator('#worldFacility')).toBeVisible();
  await tap(page,page.locator('[data-facility-action="welcome"][data-value="meadow-0"]'),touch);
  await expect(page.locator('#facilityBody')).toContainText('Companions · 2 / 40');
  await tap(page,page.locator('#facilityClose'),touch);await menu(page,touch);await tap(page,page.locator('#worldGuide'),touch);

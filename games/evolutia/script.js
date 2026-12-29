@@ -3,7 +3,7 @@
  const asset=(kind,k)=>'visuals/'+kind+'-'+k+'.webp',esc=x=>String(x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
  const icons={aquatic:'≈',aerial:'➶',terrestrial:'◆',botanical:'❀',sensory:'◈',social:'♡',cognition:'✧'};
  const careNames={feed:'Meal shared.',rest:'Rest complete.',play:'Time spent together.',build:'Shelter improved.',gather:'Fruit collected.'};
- let guideDestination="world";
+ let guideDestination="world",guideTarget=null;
  let state=load(),tab='sanctuary',active=null,answers=[],round=0,locked=false,studied=false,sequence=[],timingStart=0,raf=0,pos=0;
  const field=globalThis.EvolutiaWorldUI.create({
   tab:setTab,
@@ -76,17 +76,17 @@
  const trust=Math.max(0,...E.keys.flatMap(h=>E.world(state).habitats[h].animals.map(a=>a.trust)));
  $('guideFriendProgress').textContent='Closest friendship: '+trust+'/10 trust · '+newFriends.length+' ready to welcome · '+roster.length+' companions.';
  $('guideBreedingProgress').textContent=mature.length+' mature companion'+(mature.length===1?'':'s')+' · '+state.food+' food · '+home.eggs.length+' incubating egg'+(home.eggs.length===1?'':'s')+'.';
- const next=home.eggs.length?['Visit the Hatchery',home.eggs.some(e=>H.remaining(state,e)===0)?'An egg is ready to hatch. Visit the Hatchery and welcome your new companion.':'Your egg is incubating. Advance time or complete activities, then visit the Hatchery.','world','Return to world']:
- newFriends.length&&roster.length<2?['Welcome your first friend','A resident has reached 4/10 trust. Visit the Companion Lodge and select Welcome.','world','Find the lodge']:
+ const next=home.eggs.length?['Visit the Hatchery',home.eggs.some(e=>H.remaining(state,e)===0)?'An egg is ready to hatch. Visit the Hatchery and welcome your new companion.':'Your egg is incubating. Advance time or complete activities, then visit the Hatchery.','world','Find the hatchery','hatchery']:
+ newFriends.length&&roster.length<2?['Welcome your first friend','A resident has reached 4/10 trust. Visit the Companion Lodge and select Welcome.','world','Find the lodge','lodge']:
  roster.length<2?['Make a friend in the wild','Choose a named resident from Menu → Nearby life. Greet gently and share food until you reach 4/10 trust.','world','Explore the world']:
  state.tier<2?['Grow '+state.name+' through activities',R.total(state)+' / 24 earned imprints. Complete activities or interact with nature to reach maturity.','explore','Open activities']:
- mature.length<2?['Train a second companion','Go to the Companion Lodge, select Play as for another creature, and earn 24 imprints with it.','world','Return to world']:
- mature.some((a,i)=>mature.slice(i+1).some(b=>!H.breedingReason(state,a.id,b.id)))?['Raise a family','Visit the Breeding Grove with two unrelated mature companions and begin incubation.','world','Return to world']:
+ mature.length<2?['Train a second companion','Go to the Companion Lodge, select Play as for another creature, and earn 24 imprints with it.','world','Find the lodge','lodge']:
+ mature.some((a,i)=>mature.slice(i+1).some(b=>!H.breedingReason(state,a.id,b.id)))?['Raise a family','Visit the Breeding Grove with two unrelated mature companions and begin incubation.','world','Find the breeding grove','grove']:
  mature.length>=2&&state.food<3?['Gather food for breeding','An egg costs 3 food. Gather ripe food or complete Forage activities.','explore','Open activities']:
  mature.length>=2&&!mature.some((a,i)=>mature.slice(i+1).some(b=>H.breedingReason(state,a.id,b.id)!=='Choose unrelated companions'))?['Welcome an unrelated companion','Parents must be unrelated. Befriend a different resident, welcome it and train it to maturity.','world','Return to world']:
  opens<8?['Discover new habitats','Look at the unlock tracker below and train the traits that open your next destination.','explore','Open activities']:
  ['Explore, care and discover','Visit a new landmark, welcome more companions, or raise a new generation.','world','Return to world'];
- $('guideNextTitle').textContent=next[0];$('guideNextText').textContent=next[1];guideDestination=next[2];$('guideNextButton').textContent=next[3];
+ $('guideNextTitle').textContent=next[0];$('guideNextText').textContent=next[1];guideDestination=next[2];guideTarget=next[4]||null;$('guideNextButton').textContent=next[3];
  $('guideUnlocks').innerHTML=Object.entries(R.habitats).map(([key,h])=>{
  const open=R.unlocked(state,key);const requirements=h.unlock.map(([k,n])=>{const current=R.effective(state,k);return R.traits[k].name+' '+Math.min(current,n)+'/'+n;}).join(' or ');
  return '<article class="guide-habitat '+(open?'open':'locked')+'"><img src="'+asset('habitat',key)+'" alt=""><div><b>'+esc(h.name)+'</b><small>'+esc(open?'Unlocked':requirements)+'</small></div><span>'+ (open?'Open':'Locked')+'</span></article>';
@@ -116,7 +116,7 @@
  function endActivity(){stopTiming();active=null;answers=[];delete $('game').dataset.challenge;$('exploreHub').hidden=false;$('challenge').hidden=true;document.querySelectorAll('[data-tab]').forEach(b=>b.disabled=false);render();}
  function finishRound(){if(!active||!locked)return;if(round<2){round++;renderRound();return;}const result=R.complete(state,active,answers);endActivity();status(result?(result.success?'Activity complete · +'+result.imprints+' imprints ('+result.hits+'/3).':'Activity incomplete · '+result.hits+'/3 correct. Rest and try again.'):'Activity was not valid.');}
  $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab);};$('careActions').onclick=e=>{const b=e.target.closest('[data-care]');if(b&&R.care(state,b.dataset.care)){render();status(careNames[b.dataset.care]);}};
- $('sanctuaryGuide').onclick=()=>{setTab('guide');$('guidePanel').scrollIntoView({block:'start'});};$('guideExplore').onclick=()=>setTab('world');$('guideActivities').onclick=()=>{setTab('explore');$('activityList').scrollIntoView({block:'start'});};$('guideNextButton').onclick=()=>{setTab(guideDestination);if(guideDestination==='explore')$('activityList').scrollIntoView({block:'start'});};
+ $('sanctuaryGuide').onclick=()=>{setTab('guide');$('guidePanel').scrollIntoView({block:'start'});};$('guideExplore').onclick=()=>setTab('world');$('guideActivities').onclick=()=>{setTab('explore');$('activityList').scrollIntoView({block:'start'});};$('guideNextButton').onclick=()=>{setTab(guideDestination);if(guideDestination==='explore')$('activityList').scrollIntoView({block:'start'});else if(guideTarget)field.navigate(guideTarget);};
  $('exploreNow').onclick=()=>setTab('world');$('habitatList').onclick=e=>{const b=e.target.closest('[data-habitat]');if(b&&R.travel(state,b.dataset.habitat)){render();status('Exploring '+R.habitats[state.habitat].name+'.');}};
  $('activityList').onclick=e=>{const b=e.target.closest('[data-activity]');if(b)beginActivity(b.dataset.activity);};$('followPreference').onclick=()=>{const a=R.preferred(state);if(a)beginActivity(a);};
  $('challengeBody').onclick=e=>{const b=e.target.closest('button');if(!b||!active||locked)return;if(b.hasAttribute('data-answer'))answer(Number(b.dataset.answer));else if(b.id==='catchWind')answer(pos);else if(b.id==='memoryReady'){studied=true;$('memorySequence').textContent='Listen carefully…';b.hidden=true;$('memoryInputs').hidden=false;}else if(studied&&b.hasAttribute('data-symbol')){sequence.push(Number(b.dataset.symbol));$('memoryEntry').textContent=sequence.map(i=>R.symbols[i]).join('  ');if(sequence.length===active.rounds[round].sequence.length)answer(sequence.slice());}};

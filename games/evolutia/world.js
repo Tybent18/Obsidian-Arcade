@@ -195,7 +195,7 @@ function create(api){
   $('ecosystemNews').innerHTML=w.events.length?w.events.slice(0,20).map(e=>'<div>'+esc(e)+'</div>').join(''):'<div>No field events yet.</div>';
  }
  function sync(state,visible){const entered=visible&&!active,leaving=active&&!visible;if(leaving&&s===state)checkpoint(true);if(s&&s!==state){storedPositions={};habitat='';selected=null;near=false;objects.clear();pendingArrival=null;cancelRoute();lastSavedPoint=null;}s=state;active=visible;document.body.classList.toggle('world-view',visible);if(visible){if(entered){viewWidth=viewHeight=0;lastTransform='';visibleRegionKey='';modal(null);panel.dataset.camera=cameraMode;}refreshWorld();if(entered&&$('worldAreaIntro').hidden)announceArea();}else{if(leaving){clearTimeout(areaTimer);$('worldAreaIntro').hidden=true;modal(null);if(document.fullscreenElement===panel)document.exitFullscreen?.().catch(()=>{});}stop();}home();journal();}
- return Object.freeze({sync,notify});
+ return Object.freeze({sync,notify,navigate:id=>{if(active&&objects.has(id))choose(id);}});
 }
 root.EvolutiaWorldUI={create};
 })(globalThis);
