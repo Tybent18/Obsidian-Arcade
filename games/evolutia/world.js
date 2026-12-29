@@ -116,6 +116,10 @@ function create(api){
    ...b.animals.map(a=>({kind:'wildlife',id:a.id,name:a.name,src:sprite(E.species[a.species].sprite),subtitle:E.behavior(s,habitat,a)+' · '+E.relationship(a),a,juvenile:a.parents.length>0&&s.day-a.born<3})),
    ...E.rareAvailable(s,habitat,R.weather).map(r=>({kind:'rare',id:r.id,name:r.name,src:sprite(r.sprite),subtitle:'Rare sighting · conditions aligned',rare:r}))];
  }
+ function renderTargets(){
+  $('worldTargets').innerHTML=Array.from(objects.values()).filter(o=>o.kind!=='vista'||s.scenery.includes(o.id)).sort((a,b)=>(a.kind==='rare'?0:a.kind==='wildlife'?1:2)-(b.kind==='rare'?0:b.kind==='wildlife'?1:2)).map(o=>'<button class="'+(o.kind==='rare'?'rare-target':'')+'" data-target="'+o.id+'" aria-pressed="false">'+imageTag(o.src)+'<div><b>'+esc(o.name)+'</b><small>'+esc(o.subtitle)+'</small></div></button>').join('');
+  markSelected();
+ }
  function refreshWorld(){if(!active)return;
   const h=s.habitat,b=E.world(s).habitats[h],change=h!==habitat;
   if(change){if(facility)modal(null);if(habitat){storedPositions[habitat]={x:player.x,y:player.y};checkpoint(true);}habitat=h;selected=null;near=false;objects.clear();const p=pendingArrival||storedPositions[h]||s.positions?.[h]||{x:.5,y:.72};pendingArrival=null;player={...p,tx:p.x,ty:p.y};cancelRoute();paintTerrain();announceArea();checkpoint(true);$('worldDestination').hidden=true;}
@@ -130,8 +134,8 @@ function create(api){
   const form=s.tier===0?'origin':s.form[0]||'origin';if($('worldPlayerArt').getAttribute('src')!==sprite(form))$('worldPlayerArt').src=sprite(form);
   $('worldPlayerArt').alt=R.formName(s);$('worldPlayerName').textContent=s.name;playerEl.dataset.tier=s.tier;playerEl.dataset.gait=T.gait(form);place(playerEl,player);camera();
   const next=new Map();for(const [i,item] of items().entries())next.set(item.id,createObject(item,i,objects.get(item.id)));objects=next;objectList.replaceChildren(...Array.from(objects.values()).map(o=>o.el));if(selected&&!objects.has(selected)){selected=null;near=false;}
-  $('worldTargets').innerHTML=Array.from(objects.values()).filter(o=>o.kind!=='vista'||s.scenery.includes(o.id)).sort((a,b)=>(a.kind==='rare'?0:a.kind==='wildlife'?1:2)-(b.kind==='rare'?0:b.kind==='wildlife'?1:2)).map(o=>'<button class="'+(o.kind==='rare'?'rare-target':'')+'" data-target="'+o.id+'" aria-pressed="false">'+imageTag(o.src)+'<div><b>'+esc(o.name)+'</b><small>'+esc(o.subtitle)+'</small></div></button>').join('');
-  $('worldCount').textContent=b.animals.length+' residents';markSelected();renderDetail();if(facility)renderFacility();begin();
+  renderTargets();
+  $('worldCount').textContent=b.animals.length+' residents';renderDetail();if(facility)renderFacility();begin();
  }
  function renderDetail(){const o=objects.get(selected),container=$('worldEncounter'); $('worldEncounterPanel').hidden=!o||o.kind==='vista';if(!o||o.kind==='vista'){container.replaceChildren();$('worldActions').replaceChildren();return;}
   const a=o.a,b=E.world(s).habitats[habitat];let extra=o.subtitle;
@@ -161,7 +165,7 @@ function create(api){
   if(!manual&&route.length){const q=route[0];player.tx=q.x;player.ty=q.y;if(distance(player,q)<.0018){route.shift();const next=route[0]||player;player.tx=next.x;player.ty=next.y;}}
   if(o&&['wildlife','rare'].includes(o.kind)&&distance(player,o)<T.STOP){cancelRoute();}
   const walking=move(player,player.tx,player.ty,dt,T.SPEED);playerEl.classList.toggle('walking',walking);playerEl.dataset.moving=String(walking);place(playerEl,player);camera();if(walking)checkpoint();
-  for(const v of objects.values()){const close=distance(player,v)<.074;v.el.classList.toggle('nearby',close);if(v.kind==='vista'&&close&&!s.scenery.includes(v.id)&&api.discover(v.id)){v.subtitle='Scenic landmark · Discovered';v.el.classList.add('discovered');updateSceneryCount();}}
+  for(const v of objects.values()){const close=distance(player,v)<.074;v.el.classList.toggle('nearby',close);if(v.kind==='vista'&&close&&!s.scenery.includes(v.id)&&api.discover(v.id)){v.subtitle='Scenic landmark · Discovered';v.el.classList.add('discovered');updateSceneryCount();renderTargets();}}
   if(o)setNear(distance(player,o)<T.REACH);else if(!walking&&!route.length)$('worldDestination').hidden=true;
   // Gates are crossed only by reaching their actual shared edge. Adjacent
   // terrain is already on screen, so the coordinate shift leaves the camera
