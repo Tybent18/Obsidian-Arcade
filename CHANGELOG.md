@@ -1,5 +1,12 @@
 # Changelog
 
+## Numeria V0.3 — Dominion of Axioms
+
+- Expand to 100 campaign stages, ten mathematical kingdoms and guardian fights; add Academy, daily trials, Boss Rush, Survival and Sandbox alongside Endless.
+- Add four illustrated mage classes, outfits, class ultimates, spells, persistent equipment, skill tree, consumables, crystals and campaign checkpoints.
+- Use exact rational arithmetic, negative numbers, powers, roots, modular arithmetic, geometry formulas and inverse equations; enumerate attainable two- or three-rune targets and explain the mathematical concepts.
+- Add browser and mechanics tests; preserve legacy best scores and arcade tour/reset isolation.
+
 ## Paradox V0.3 — Infinite Fractures
 
 - Preserve the original 21 puzzles and expand to 1,000 distinct solved campaign layouts, 100 themed regions, and 51 daily layouts (three per day in a shuffled 17-day cycle).

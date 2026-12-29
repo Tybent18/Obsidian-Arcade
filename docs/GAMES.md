@@ -46,13 +46,15 @@ Guide a self-organizing insect society without issuing individual movement comma
 
 ### Numeria
 
-**Mathematical combat RPG · Arithmancer’s Trials V0.2**
+**Mathematical combat RPG · Dominion of Axioms V0.3**
 
-Construct equations and exploit numerical properties to cast strategic spells over three chapters and 18 campaign stages. The Endless mode keeps escalating; Practice is a safe ten-resonance challenge without retaliation. Three difficulty settings change combat pressure.
+Play through 100 campaign stages in ten mathematical kingdoms: Foundations, Multiplicia, Inverse Realm, Fraction Isles, Prime Citadel, Exponentia, Modular Abyss, Geometria, Algebra Dominion and Infinity Realm. Every tenth stage is a guardian. Four illustrated mage classes have distinct passive abilities and ultimate spells; customize their outfit and persistent equipment. First clears earn crystals and every fifth stage earns a mastery point.
 
-**How to play:** Choose two separate number runes, an operator and a spell. Use positive integer results up to 256, exact division and exponents 1–3. Match the attainable resonance target, earn streak rewards, read enemy intent, exploit mathematical weaknesses, and charge Infinity Break. Hints display a valid equation. Refresh runes three times per stage. Five uses of an operator unlock its mastery bonus, and each battle victory offers a permanent run blessing before the next stage.
+**How to play:** Select distinct rune tiles in order and an operator, then choose a spell. Match the attainable resonance target for damage and energy. Read enemy intent and mathematical weakness; use Strike, Ward, Mend, Charge, Siphon (stage 11), and Nova (stage 21). Results are exact reduced fractions, bounded to ±256 with kingdom-specific restrictions; Infinity introduces optional three-rune, two-operation chains. Roots must be exact; remainder uses a positive divisor; solve-for-x operations use inverse arithmetic. Combat hints and refreshes are limited; Focus crystals buy extra hints. Academy and Sandbox offer unlimited explanations with no retaliation. Use potions and elixirs, spend crystals on equipment, and upgrade Force, Aegis and Insight. New ultimate ranks unlock after stage 50 and 90. Blessings carry within the current run; progress checkpoints, inventory, unlocked stages, medals and class selection persist locally (legacy best scores are retained). Gear and skill upgrades affect the next trial.
 
-**Engineering focus:** Integer arithmetic validation, primality/divisibility, attainable-target enumeration, combat intent, weakness rules, progression, and local best score.
+**Modes:** Campaign (100 stages), Academy (ten exact resonances), Endless, Daily (three distinct puzzles per local day from a 51-tile rotation), Boss Rush (ten guardians), Survival (no passive post-victory healing, one rune refresh) and Sandbox (unlimited practice in any kingdom). Campaign and daily first clears award currency once; other modes do not generate persistent currency.
+
+**Engineering focus:** Exact rational arithmetic and inverse equations, solver-enumerated attainable targets, deterministic daily schedule, bounded difficulty scaling, illustrated sprite atlases, class-specific combat, persistent economy and arcade reset/tour isolation.
 
 [Play](https://tybent18.github.io/Obsidian-Arcade/games/numeria/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=numeria) · [HTML](../games/numeria/index.html) · [CSS](../games/numeria/style.css) · [JavaScript](../games/numeria/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/WfVL4ty67jrj/) · [Back to game index](../README.md#game-index)
 

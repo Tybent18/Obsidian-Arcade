@@ -26,3 +26,10 @@ test('Paradox V3 progress persists economy, all campaign medals, and tour/reset 
  const tour=storage({[key]:raw},'?tour=1');assert.equal(tour.s.read(key,null),null);assert.equal(tour.s.write(key,p),false);assert.equal(tour.values.get(key),raw);
  assert.ok(normal.s.reset());assert.ok(!normal.values.has(key));assert.ok(!normal.values.has('paradox-medals-v2'));
 });
+
+test('Numeria V3 checkpoint profile validates, preserves legacy best, and honors tour/reset',()=>{
+ const P=require('../games/numeria/progress.js'),p=P.fresh(81);P.reward(p,'campaign:1',1,3,100);const key='numeria-progress-v3',raw=JSON.stringify(p),normal=storage({'numeria-best-v1':'81'});
+ assert.ok(normal.s.write(normal.s.keys.numeriaProgressV3,p));assert.equal(normal.s.read(key,null).unlocked,2);assert.equal(normal.s.write(key,{...p,credits:-10}),false);
+ const tour=storage({[key]:raw},'?tour=1');assert.equal(tour.s.read(key,null),null);assert.equal(tour.s.write(key,p),false);assert.equal(tour.values.get(key),raw);
+ assert.ok(normal.s.reset());assert.equal(normal.values.has(key),false);assert.equal(normal.values.has('numeria-best-v1'),false);
+});

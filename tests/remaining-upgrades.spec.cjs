@@ -21,7 +21,7 @@ test('Hive Protocol living colonies: settings, layers, directives and abilities'
 
 test('Numeria practice: ten exact resonances, hints, mastery and rune refresh',async({page})=>{
  test.setTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/games/numeria/index.html');await page.locator('#mode').selectOption('practice');await page.locator('#startTrial').click();
+ await page.goto('/games/numeria/index.html');await page.locator('#menuToggle').click();await page.locator('#mode').selectOption('practice');await page.locator('#startTrial').click();
  for(let i=0;i<10;i++){
   await page.locator('#hint').click();const txt=await page.locator('#hintText').textContent(),m=txt.match(/rune (\d) \(\d+\) (.) rune (\d) \(\d+\)/);
   expect(m,txt).not.toBeNull();
@@ -30,8 +30,48 @@ test('Numeria practice: ten exact resonances, hints, mastery and rune refresh',a
   await expect(page.locator('#preview')).toContainText('EXACT RESONANCE');await page.locator('#cast').click();
  }
  await expect(page.locator('#intent')).toContainText('TRIAL COMPLETE');await expect(page.locator('#streak')).toContainText('Exact resonances: 10');
- await page.locator('#mode').selectOption('campaign');await page.locator('#startTrial').click();await page.locator('#reroll').click();await expect(page.locator('#reroll')).toContainText('(2)');
+ await page.locator('#menuToggle').click();await page.locator('#mode').selectOption('campaign');await page.locator('#startTrial').click();await page.locator('#reroll').click();await expect(page.locator('#reroll')).toContainText('(2)');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);expect(errors).toEqual([]);
+});
+
+test('Numeria boots when JavaScript precedes the separately pasted HTML',async({page})=>{
+ test.setTimeout(60000);const fs=require('node:fs'),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const bundle=['games/numeria/rules.js','games/numeria/progress.js','games/numeria/script.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n');
+ const html=fs.readFileSync('games/numeria/index.html','utf8').split('<body>')[1].split('<script src=')[0];
+ const css=fs.readFileSync('games/numeria/style.css','utf8');
+ // Editor-like conditions: code in head, a CommonJS shim, HTML appended later, and opaque-origin storage.
+ await page.goto('about:blank');await page.setContent('<!doctype html><html><head><style>'+css+'</style><script>window.module={exports:{}};'+bundle+'</script></head><body></body></html>');
+ await page.evaluate(markup=>document.body.insertAdjacentHTML('beforeend',markup),html);
+ await expect(page.locator('#game')).toHaveAttribute('data-numeria-ready','true');await expect(page.locator('#startupStatus')).toBeHidden();await expect(page.locator('.quickstart')).toBeVisible();
+ await expect(page.locator('#hand button')).toHaveCount(6);await page.locator('#menuToggle').click();await expect(page.locator('#settings')).toBeVisible();
+ await page.locator('#mode').selectOption('practice');await page.locator('#startTrial').click();await expect(page.locator('#intent')).toContainText('no retaliation');await page.locator('#hand button').nth(0).click();await page.locator('#hand button').nth(1).click();await expect(page.locator('#cast')).toBeEnabled();await page.locator('#cast').click();await expect(page.locator('#score')).not.toHaveText('0');expect(errors).toEqual([]);
+});
+
+test('Numeria illustrated classes, 100 levels, checkpoint reward, hints and equipment',async({page})=>{
+ test.setTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/games/numeria/index.html');
+ await expect(page.locator('#heroArt')).toHaveAttribute('data-tile','0');await expect(page.locator('#enemyIcon')).toHaveAttribute('data-tile','4');
+ const art=await page.evaluate(async()=>{const url=getComputedStyle(document.querySelector('#heroArt')).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)[1];const img=new Image();img.src=url;await img.decode();return img.naturalWidth===img.naturalHeight&&img.naturalWidth>=400;});expect(art).toBe(true);
+ await page.locator('#menuToggle').click();await expect(page.locator('#stageSelect option')).toHaveCount(100);await expect(page.locator('#stageSelect option').nth(1)).toHaveJSProperty('disabled',true);await page.locator('#heroSelect').selectOption('geometer');await page.locator('#colorSelect').selectOption('moon');await page.locator('#difficulty').selectOption('easy');await page.locator('#startTrial').click();await expect(page.locator('#heroArt')).toHaveAttribute('data-tile','1');await expect(page.locator('#game')).toHaveAttribute('data-color','moon');
+ for(let n=0;n<8;n++){if(await page.locator('#reward').isVisible())break;
+  const sol=await page.evaluate(()=>{const R=NumeriaRules,h=[...document.querySelectorAll('#hand button')].map(b=>R.rat(Number(b.textContent))),t=R.rat(Number(document.querySelector('#target').textContent));return R.solve(h,R.kingdoms[0],t,false);});
+  expect(sol).not.toBeNull();for(const i of sol.picks)await page.locator('#hand button').nth(i).click();await page.locator('#operators').getByRole('button',{name:sol.ops[0],exact:true}).click();await page.locator('#cast').click();
+ }
+ await expect(page.locator('#reward')).toBeVisible();await expect(page.locator('#credits')).toHaveText('28');await page.locator('[data-blessing="force"]').click();await expect(page.locator('#stage')).toHaveText('2/100');
+ for(let i=0;i<3;i++)await page.locator('#hint').click();await expect(page.locator('#hint')).toContainText('Focus hint');await page.reload();await expect(page.locator('#stage')).toHaveText('2/100');await expect(page.locator('#hint')).toContainText('Focus hint');await page.locator('#hint').click();await expect(page.locator('#hint')).toBeDisabled();
+ await page.locator('#profilePanel summary').click();await page.getByLabel('Equip staff').selectOption('1');await expect(page.locator('#credits')).toHaveText('10');await expect(page.locator('#shopStatus')).toContainText('Prime staff');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);expect(errors).toEqual([]);
+});
+
+test('Numeria daily rotation, advanced Academy equations and seven playable modes',async({page})=>{
+ test.setTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/games/numeria/index.html');
+ await page.locator('#menuToggle').click();await expect(page.locator('#mode option')).toHaveCount(7);await page.locator('#mode').selectOption('practice');await page.locator('#topicSelect').selectOption('8');await page.locator('#startTrial').click();await expect(page.locator('#operators [data-op="x×"]')).toBeVisible();
+ await page.locator('#hint').click();await expect(page.locator('#hintText')).toContainText('Hint:');await expect(page.locator('#intent')).toContainText('no retaliation');
+ await page.locator('#menuToggle').click();await page.locator('#mode').selectOption('sandbox');await page.locator('#topicSelect').selectOption('9');await page.locator('#startTrial').click();await expect(page.locator('#chainToggle')).toBeChecked();await expect(page.locator('#secondOperators')).toBeVisible();
+ const sol=await page.evaluate(()=>{const R=NumeriaRules,parse=s=>{const a=s.split('/').map(Number);return R.rat(a[0],a[1]||1);};return R.solve([...document.querySelectorAll('#hand button')].map(b=>parse(b.textContent)),R.kingdoms[9],parse(document.querySelector('#target').textContent),true);});
+ expect(sol).not.toBeNull();for(const i of sol.picks)await page.locator('#hand button').nth(i).click();await page.locator('#operators').getByRole('button',{name:sol.ops[0],exact:true}).click();await page.locator('#secondOperators').getByRole('button',{name:sol.ops[1],exact:true}).click();await expect(page.locator('#preview')).toContainText('EXACT RESONANCE');await page.locator('#cast').click();await expect(page.locator('#hpText')).toContainText('100 / 100');
+ await page.locator('#menuToggle').click();await page.locator('#mode').selectOption('daily');await expect(page.locator('#dailySelect option')).toHaveCount(3);await page.locator('#startTrial').click();const original=await page.locator('#hand').innerText();await page.locator('#restart').click();expect(await page.locator('#hand').innerText()).toBe(original);
+ for(const [mode,expected] of [['bossrush','1/10'],['endless','1'],['survival','1']]){await page.locator('#menuToggle').click();await page.locator('#mode').selectOption(mode);await page.locator('#startTrial').click();await expect(page.locator('#stage')).toHaveText(expected);}
+ await expect(page.locator('#reroll')).toContainText('(1)');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);expect(errors).toEqual([]);
 });
 
 test('Paradox 1000 realities, limited hints, character, store, sentinel and daily rotation',async({page})=>{

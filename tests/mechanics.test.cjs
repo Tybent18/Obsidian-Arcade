@@ -91,11 +91,42 @@ test('Hive Protocol resource transfer, role preference, trail decay and victory'
  renderUI=()=>{};reset();const c=colonies[0],a=agents.find(a=>a.c===c&&a.role==='worker');a.x=c.x;a.y=c.y;a.carry=5;const stock=c.stock;worker(a,.05);assert.equal(c.stock,stock+5);assert.equal(a.carry,0);c.mode='scout';assert.equal(roleToBirth(c),'scout');
  c.trail[0]=10;update(.05);assert.ok(c.trail[0]<10&&c.trail[0]>0);assert.ok(colonies.every(c=>c.stock>=0));colonies[1].hp=-1;update(.05);assert.match(result,/VICTORY/);
 `));
-test('Numeria arithmetic, primes, divisibility bonuses and attainable targets',()=>run('numeria','  buildButtons();',`
- assert.equal(calculate(8,2,'÷'),4);assert.equal(calculate(7,2,'÷'),null);assert.equal(calculate(2,8,'−'),null);assert.equal(calculate(9,3,'^'),null);assert.equal(calculate(2,3,'^'),8);assert.equal(prime(1),false);assert.equal(prime(97),true);assert.equal(prime(91),false);
- target=999;spell='ward';assert.match(effect(6).bonus,/Even/);spell='mend';assert.match(effect(9).bonus,/Triple/);
- for(let t=0;t<100;t++){hand=Array.from({length:6},random);const n=newTarget();assert.ok(hand.some((a,i)=>hand.some((b,j)=>i!==j&&ops.some(o=>calculate(a,b,o)===n))));}
-`));
+const NR=require('../games/numeria/rules.js'),NP=require('../games/numeria/progress.js');
+test('Numeria exact arithmetic across ten mathematical kingdoms',()=>{
+ const {rat,calc,kingdoms:k,evaluate,prime,square}=NR;
+ assert.deepEqual(calc(rat(8),rat(2),'÷',k[1]),rat(4));assert.equal(calc(rat(7),rat(2),'÷',k[1]),null);
+ assert.equal(calc(rat(2),rat(8),'−',k[0]),null);assert.deepEqual(calc(rat(2),rat(8),'−',k[2]),rat(-6));
+ assert.deepEqual(calc(rat(-4),rat(-3),'×',k[2]),rat(12));
+ assert.deepEqual(calc(rat(1,3),rat(1,6),'+',k[3]),rat(1,2));assert.deepEqual(calc(rat(3,4),rat(2,5),'÷',k[3]),rat(15,8));assert.equal(calc(rat(1),rat(0),'÷',k[3]),null);
+ assert.equal(prime(1),false);assert.equal(prime(97),true);assert.equal(prime(91),false);assert.ok(square(49));
+ assert.deepEqual(calc(rat(2),rat(3),'^',k[5]),rat(8));assert.equal(calc(rat(9),rat(3),'^',k[5]),null);
+ assert.deepEqual(calc(rat(27),rat(3),'√',k[5]),rat(3));assert.equal(calc(rat(7),rat(2),'√',k[5]),null);
+ assert.deepEqual(calc(rat(-7),rat(3),'mod',k[6]),rat(2));assert.equal(calc(rat(7),rat(0),'mod',k[6]),null);
+ assert.deepEqual(calc(rat(5),rat(3),'Triangle',k[7]),rat(15,2));assert.deepEqual(calc(rat(4),rat(7),'Perim',k[7]),rat(22));
+ assert.deepEqual(calc(rat(7),rat(2),'x+',k[8]),rat(-5));assert.deepEqual(calc(rat(3),rat(7),'x×',k[8]),rat(7,3));
+ assert.deepEqual(calc(rat(5),rat(3),'x÷',k[8]),rat(15));assert.equal(calc(rat(0),rat(4),'x÷',k[8]),null);
+ assert.deepEqual(evaluate([rat(2),rat(3),rat(4)],[0,1,2],['+','×'],k[9]).result,rat(20));assert.equal(evaluate([rat(2),rat(3)],[0,0],['+'],k[9]),null);
+});
+test('Numeria campaign, boss schedule, all 1,000 generated hands and 51 daily trials are attainable',()=>{
+ const seen=new Set();
+ for(let stage=1;stage<=100;stage++){const c=NR.config('campaign',stage),rng=NR.rng('stage-'+stage);assert.equal(c.region,Math.floor((stage-1)/10));assert.equal(c.boss,stage%10===0);seen.add(c.k.name);
+  for(let j=0;j<10;j++){const h=NR.hand(c.k,rng),s=NR.target(h,c.k,rng,c.chain),sol=NR.solve(h,c.k,s.result,c.chain);assert.ok(sol);assert.ok(NR.equal(NR.evaluate(h,sol.picks,sol.ops,c.k).result,s.result));}}
+ assert.equal(seen.size,10);
+ const epoch=17*Math.floor(Date.parse('2026-12-29T00:00:00Z')/86400000/17),ids=[];
+ for(let d=0;d<17;d++){const day=new Date((epoch+d)*86400000).toISOString().slice(0,10),schedule=NR.dailySchedule(day);assert.equal(new Set(schedule).size,3);assert.deepEqual(schedule,NR.dailySchedule(day));ids.push(...schedule);
+  for(let slot=0;slot<3;slot++){const c=NR.config('daily',1,0,day,slot),a=NR.hand(c.k,NR.rng(day+slot)),b=NR.hand(c.k,NR.rng(day+slot));assert.deepEqual(a,b);assert.ok(NR.target(a,c.k,NR.rng(day),c.chain));}}
+ assert.equal(new Set(ids).size,51);
+});
+test('Numeria four class bonuses, spell costs, weaknesses and different ultimate abilities',()=>{
+ const x={r:NR.rat(7),ops:['+'],match:true,spell:'strike',cls:'arithmancer',streak:2,weak:true,region:0};
+ const base=NR.effect({...x,cls:'geometer'}),a=NR.effect(x);assert.equal(a.damage-base.damage,5);assert.ok(a.bonus.includes('Prime power'));assert.ok(a.bonus.includes('Weakness exposed'));
+ assert.ok(NR.effect({...x,r:NR.rat(6),spell:'ward',cls:'geometer'}).shield>NR.effect({...x,r:NR.rat(6),spell:'ward',cls:'arithmancer'}).shield);
+ assert.ok(NR.effect({...x,r:NR.rat(-3,2),cls:'algebrist',match:false}).damage>NR.effect({...x,r:NR.rat(-3,2),cls:'geometer',match:false}).damage);
+ assert.equal(NR.effect({...x,cls:'probabilist',turn:3}).damage-NR.effect({...x,cls:'probabilist',turn:2}).damage,12);
+ assert.equal(NR.effect({...x,spell:'nova'}).cost,3);assert.ok(NR.effect({...x,spell:'siphon'}).heal>0);
+ assert.equal(NR.ultimate('geometer').shield,24);assert.ok(NR.ultimate('algebrist').pierce);assert.equal(NR.ultimate('probabilist').heal,18);assert.equal(NR.ultimate('arithmancer',2).damage,60);
+ assert.ok(NR.config('practice',1,8).training);assert.ok(NR.config('sandbox',1,9).chain);assert.ok(NR.config('bossrush',10).boss);assert.equal(NR.config('survival',50).training,false);
+});
 const PRules=require('../games/paradox/rules.js'),PCatalog=require('../games/paradox/catalog.js'),PProgress=require('../games/paradox/progress.js');
 test('Paradox gravity, shards, portals and immutable snapshots',()=>{
  const l=PRules.parse(['#####','#P*E#','#####']),start=PRules.start(l),t=PRules.slide(l,start,3,true);assert.equal(t.result,'win');assert.equal(t.m,1);assert.equal(start.m,0);assert.equal(PRules.solve(l,start).length,1);
@@ -495,15 +526,27 @@ test('Hive Protocol simulates reproducibly bounded agents and resource transfers
  renderUI=()=>{};for(const kind of Object.keys(species)){$('species').value=kind;reset();const p=colonies[0];p.mode='gather';for(let i=0;i<400&&!result;i++)update(.05);assert.ok(agents.every(a=>Number.isFinite(a.x)&&Number.isFinite(a.y)&&a.x>=5&&a.x<=W-5&&a.y>=5&&a.y<=H-5&&a.hp>0));assert.ok(colonies.every(c=>c.stock>=0&&c.resin>=0&&c.mineral>=0&&c.nests.length<=5));assert.ok(food.every(f=>f.amount>=0&&f.amount<=f.max));assert.ok(ownAgents(p).length<=28+p.tier*12);}
 `));
 
-test('Numeria practice reaches ten resonances with attainable hints and mastery',()=>run('numeria','  buildButtons();',`
- render=()=>{};addLog=()=>{};$('mode').value='practice';start();assert.equal(mode,'practice');
- for(let i=0;i<10;i++){const x=targetEquation();assert.ok(x);picks=[x.a,x.b];op=x.o;assert.equal(current(),target);cast();}
- assert.equal(exact,10);assert.equal(streak,10);assert.equal(maxStreak,10);assert.equal(hp,100);assert.ok(completed&&ended);assert.equal(Object.values(mastery).reduce((a,b)=>a+b,0),10);assert.equal(reroll(),false);
-`));
+test('Numeria checkpoint progression, hint limits, shop, skill tree and anti-farming',()=>{
+ const p=NP.fresh(50);assert.ok(NP.valid(p));assert.equal(p.best,50);assert.equal(p.unlocked,1);
+ const reward=NP.reward(p,'campaign:1',1,3,100);assert.ok(reward.first);assert.equal(p.unlocked,2);assert.equal(p.credits,28);
+ assert.equal(NP.reward(p,'campaign:1',1,3,100).credits,0);const credit=p.credits;
+ for(let i=0;i<3;i++)assert.ok(NP.takeHint(p,'campaign:2'));assert.equal(NP.hintLeft(p,'campaign:2'),0);assert.ok(NP.takeHint(p,'campaign:2'));assert.equal(p.inventory.focus,0);assert.equal(NP.takeHint(p,'campaign:2'),false);
+ assert.ok(NP.buy(p,'focus'));assert.equal(p.credits,credit-5);assert.ok(NP.equip(p,'staff',1));assert.equal(NP.gear(p).staff,3);assert.ok(NP.equip(p,'staff',0));assert.equal(NP.gear(p).staff,0);assert.ok(NP.equip(p,'staff',1));assert.equal(p.credits,credit-23);
+ for(let n=2;n<=100;n++){const x=NP.reward(p,'campaign:'+n,n,2,n*100);assert.equal(x.points,n%5===0?1:0);assert.equal(p.unlocked,Math.min(100,n+1));}
+ assert.equal(NP.ultimateRank(p),2);assert.ok(NP.upgrade(p,'force'));assert.equal(p.skills.force,1);assert.ok(NP.valid(JSON.parse(JSON.stringify(p))));
+ const before=p.credits;assert.ok(NP.reward(p,'daily:2026-12-29:21',1,3,300).first);assert.equal(NP.reward(p,'daily:2026-12-29:21',1,3,300).credits,0);assert.equal(p.credits,before+10);assert.equal(NP.valid({...p,credits:-1}),false);
+});
+test('Numeria exact resonance strategy can win every campaign guardian on normal without purchases',()=>{
+ for(let stage=10;stage<=100;stage+=10){const c=NR.config('campaign',stage),rng=NR.rng('boss-test-'+stage);let h=NR.hand(c.k,rng),hp=100,shield=0,enemy=c.maxHP,armor=0,energy=0;
+  for(let turn=0;turn<60&&hp>0&&enemy>0;turn++){
+   if(energy===12){const u=NR.ultimate('arithmancer');const blocked=Math.min(armor,u.damage);armor-=blocked;enemy-=u.damage-blocked;shield=Math.min(60,shield+u.shield);energy=0;}
+   else{const t=NR.target(h,c.k,rng,c.chain),weak=NR.weakness(c.k,t.result,t.ops,true),kind=hp<=40?'mend':shield<10?'ward':'strike',x=NR.effect({r:t.result,ops:t.ops,match:true,spell:kind,cls:'arithmancer',streak:turn,turn,weak,region:c.region});const blocked=Math.min(armor,x.damage);armor-=blocked;enemy-=x.damage-blocked;hp=Math.min(100,hp+x.heal);shield=Math.min(60,shield+x.shield);energy=Math.min(12,energy+x.charge);for(const i of t.picks)h[i]=NR.rune(c.k,rng);}
+   if(enemy<=0)break;const move=NR.intent(c,turn);if(move.kind==='heal')enemy=Math.min(c.maxHP,enemy+move.amount);else if(move.kind==='guard')armor=Math.min(60,armor+move.amount);else{const blocked=Math.min(shield,move.amount);shield-=blocked;hp-=move.amount-blocked;}
+  }
+  assert.ok(enemy<=0&&hp>0,'Guardian failed: '+stage);
+ }
+});
 
-test('Numeria campaign rewards, finite finale and three rune refreshes',()=>run('numeria','  buildButtons();',`
- render=()=>{};addLog=()=>{};renderBlessings=()=>{};$('mode').value='campaign';start();for(let i=0;i<3;i++)assert.ok(reroll());assert.equal(reroll(),false);enemyHP=1;const x=targetEquation();picks=[x.a,x.b];op=x.o;cast();assert.equal(rewardPending,true);assert.ok(chooseBlessing('force'));assert.equal(stage,2);assert.equal(relics.force,1);assert.equal(rerolls,3);assert.equal(chooseBlessing('force'),false);stage=18;spawn();enemyHP=1;const y=targetEquation();picks=[y.a,y.b];op=y.o;cast();assert.equal(completed,true);assert.equal(ended,true);
-`));
 
 test('Paradox 1,000 distinct campaign levels and 51 daily boards have verified optimal solutions',()=>{
  const unique=new Set();
