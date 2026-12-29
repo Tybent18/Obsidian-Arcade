@@ -1,0 +1,56 @@
+{
+  "sourceCommit": "b447fcd63493664b5d8fcbfa24e27cd742fddddc",
+  "capturedAt": "2026-12-29T23:41:33.322Z",
+  "audio": "none",
+  "method": "Playwright Chromium browser gameplay",
+  "recordings": [
+    {
+      "slug": "arcade-interface",
+      "version": null,
+      "seconds": 11.5,
+      "bytes": 546920
+    },
+    {
+      "slug": "arcade-collection",
+      "version": null,
+      "seconds": 35,
+      "bytes": 2238464
+    },
+    {
+      "slug": "chainbound",
+      "version": "0.3",
+      "seconds": 13.35,
+      "bytes": 1759347
+    },
+    {
+      "slug": "evolutia",
+      "version": "0.6.1",
+      "seconds": 14.3,
+      "bytes": 1580430
+    },
+    {
+      "slug": "hive-protocol",
+      "version": "0.5",
+      "seconds": 17.1,
+      "bytes": 2362490
+    },
+    {
+      "slug": "numeria",
+      "version": "0.3",
+      "seconds": 10,
+      "bytes": 583290
+    },
+    {
+      "slug": "paradox",
+      "version": "0.3",
+      "seconds": 11.95,
+      "bytes": 347248
+    },
+    {
+      "slug": "spinfinity",
+      "version": "0.9.0",
+      "seconds": 13.8,
+      "bytes": 1051487
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-# Spinfinity: Dark Frontier (V0.8)
+# Spinfinity: World Circuit (V0.9.0)
 
 An original spinning-top combat game. Real mechanical toys inform the *functions* of parts, not the appearance, names, branded designs or exact product assemblies. The pilots, chassis, arena designs, names and fantasy move families are original; no Koma story names or characters are used.
 
@@ -75,7 +75,7 @@ Rivals in Duel and Exhibition accumulate their own charge and use the same stami
 - Dark wheels rotate counterclockwise, while other wheels rotate clockwise, irrespective of combat side. Only Dark wheels have the Dark Move slot. Dark Move retains its own charge and stamina costs and once-per-bout limit.
 - Dark replaces normal Spirit with a chargeable, manually activated Dark meter. Normal Dark absorption restores 12% of incoming attack damage (up to 5 stamina per hit) and temporarily boosts attack up to 15%. An eight-second Dark Awakening adds 25% attack and increases absorption to 30% (up to 8 stamina per hit). Combined absorption and Spin Recovery cannot recover more than 80% of the incoming damage. Natural stamina drain is not recoverable. Dark rivals use the same mechanics and can activate their meter; the training rival remains passive. The arena gains a sinister violet atmosphere during either fighter's awakening. Normal wheels keep automatic Spirit.
 - Journey is a dedicated, visible progression route. V0.9 expands the original four regions to 24 across five circuits (5, 6, 7, 8, and 9 battles per area). The first 20 battles are unchanged. After 166 victories a new expedition begins; existing absolute stage numbers are retained and mapped to the new route. Gates unlock optional single-reward trials. Current and cleared tiles are selectable; later tiles remain locked. The Duel stadium follows the route. Exhibition and Training remain freely configurable, with no route or economy progression. Existing saves retain stage and inventory. Preview queries only apply to write-disabled tour mode.
-- These initial balance values and the five-battle region length are playtest defaults. No story, tournament or online competitive mode has been added.
+- These initial balance values and variable region lengths are playtest defaults. No story, tournament or online competitive mode has been added.
 
 
 ## Continuous Journey and replay (V0.8)

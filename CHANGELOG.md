@@ -1,11 +1,23 @@
 # Changelog
 
+## Portfolio refresh
+
+- Align README, game guide, showcase registry, developer and media documentation with the six current game versions.
+- Add reproducible browser-driven showcase capture, silent MP4 montage, optimized GIFs, recording metadata and stills.
+
+## Completed major upgrade cycle
+
+- Spinfinity V0.9.0 — World Circuit: 24 arenas and regions, 166-battle expeditions, seven practice gyms with 70 mastery drills per faceplate, modular workshop, Dark/Spirit progression and continuous Journey/replay.
+- Evolutia V0.6.1 — Living Expanse: eight connected expanded habitats, immersive following camera, 24 landmarks, food preparation, companion roster, breeding and hatchery; in-game Field Guide explains progression.
+- Chainbound V0.3 — Elemental Awakening: 72 floors across six illustrated realms, three heroes, beasts and guardians, seeded combat and responsive viewport-anchored results.
+
 ## Numeria V0.3 — Dominion of Axioms
 
 - Expand to 100 campaign stages, ten mathematical kingdoms and guardian fights; add Academy, daily trials, Boss Rush, Survival and Sandbox alongside Endless.
 - Add four illustrated mage classes, outfits, class ultimates, spells, persistent equipment, skill tree, consumables, crystals and campaign checkpoints.
 - Use exact rational arithmetic, negative numbers, powers, roots, modular arithmetic, geometry formulas and inverse equations; enumerate attainable two- or three-rune targets and explain the mathematical concepts.
 - Add browser and mechanics tests; preserve legacy best scores and arcade tour/reset isolation.
+- Harden startup for separate-editor DOM timing and blocked storage, keep quick-start instructions visible, and diagnose initialization failures. Corrected SoloLearn build user-playtested.
 
 ## Paradox V0.3 — Infinite Fractures
 
