@@ -140,3 +140,60 @@ test('Evolutia expanded terrain scrolls, creatures animate, and scenic discoveri
  await tap(page,page.locator('#worldJournal'),touch);await expect(page.locator('#scenicJournal')).toContainText('Dawnblossom Tree');
  await page.reload();await tap(page,page.locator('#worldTab'),touch);await menu(page,touch);await expect(page.locator('#worldScenicCount')).toContainText('1 / 3');expect(errors).toEqual([]);
 });
+
+test('Evolutia field guide explains fresh progression and reflects unlocked habitats',async({page},info)=>{
+ test.setTimeout(90000);const touch=Boolean(info.project.use.hasTouch),s=R.fresh(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(url);
+ await tap(page,page.locator('#sanctuaryGuide'),touch);
+ await expect(page.locator('#guidePanel')).toBeVisible();
+ await expect(page.locator('#guideNextTitle')).toHaveText('Make a friend in the wild');
+ await expect(page.locator('#guideProgress')).toContainText('3 / 8');
+ await expect(page.locator('#guideUnlocks .guide-habitat').filter({hasText:'Amber Dunes'})).toContainText('Terrestrial 0/4');
+ await tap(page,page.getByText('3. Welcome a second companion',{exact:true}),touch);
+ await expect(page.locator('#guideFriendProgress')).toContainText('0/10 trust');
+ await tap(page,page.locator('#guideNextButton'),touch);await expect(page.locator('#guidePanel')).toBeHidden();
+ await menu(page,touch);await tap(page,page.locator('#worldGuide'),touch);await expect(page.locator('#guidePanel')).toBeVisible();
+ await tap(page,page.locator('#guideActivities'),touch);await tap(page,page.locator('[data-habitat="forest"]'),touch);R.travel(s,'forest');
+ await play(page,s,'climb',touch);await play(page,s,'climb',touch);
+ await tap(page,page.locator('#guideTab'),touch);
+ await expect(page.locator('#guideUnlocks .guide-habitat').filter({hasText:'Amber Dunes'})).toContainText('Unlocked');
+ await expect(page.locator('#guideUnlocks .guide-habitat').filter({hasText:'Frostsong Peaks'})).toContainText('Unlocked');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ expect(errors).toEqual([]);
+});
+
+test('Evolutia bridge vistas discover automatically without a misleading interaction panel',async({page},info)=>{
+ test.setTimeout(90000);const touch=Boolean(info.project.use.hasTouch),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(url);await tap(page,page.locator('#exploreTab'),touch);await tap(page,page.locator('[data-habitat="forest"]'),touch);
+ await tap(page,page.locator('#worldTab'),touch);await tap(page,page.locator('#worldMapToggle'),touch);
+ await tap(page,page.locator('[data-world-id="forest-vista-1"]'),touch);
+ await expect(page.locator('#worldToast')).toContainText('Discovered Rootbridge Crossing',{timeout:24000});
+ await expect(page.locator('#worldEncounterPanel')).toBeHidden();
+ await expect(page.locator('#worldActions button')).toHaveCount(0);
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('evolutia-life-v2')).scenery.includes('forest-vista-1'))).toBe(true);
+ await approach(page,'forest-vista-1',touch);await expect(page.locator('#worldEncounterPanel')).toBeHidden();
+ await approach(page,'branches',touch);await expect(page.locator('[data-world-action="gather"]')).toBeEnabled({timeout:24000});
+ await expect(page.locator('#worldEncounterPanel')).toBeVisible();
+ await tap(page,page.locator('[data-world-action="gather"]'),touch);
+ await expect(page.locator('#worldProximity')).toContainText('No action available right now');
+ expect(errors).toEqual([]);
+});
+
+test('Evolutia beginners can befriend a resident and welcome a second companion from a fresh save',async({page},info)=>{
+ test.setTimeout(90000);const touch=Boolean(info.project.use.hasTouch),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(url);await tap(page,page.locator('#worldTab'),touch);
+ await approach(page,'meadow-0',touch);await expect(page.locator('[data-world-action="greet"]')).toBeEnabled({timeout:24000});
+ await tap(page,page.locator('[data-world-action="greet"]'),touch);
+ await expect(page.locator('[data-world-action="help"]')).toBeEnabled({timeout:24000});
+ await tap(page,page.locator('[data-world-action="help"]'),touch);
+ await menu(page,touch);await tap(page,page.locator('#worldGuide'),touch);
+ await expect(page.locator('#guideNextTitle')).toHaveText('Welcome your first friend');
+ await tap(page,page.locator('#guideNextButton'),touch);await expect(page.locator('[data-world-id="lodge"]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('[data-world-action="open"]')).toBeEnabled({timeout:24000});await tap(page,page.locator('[data-world-action="open"]'),touch);await expect(page.locator('#worldFacility')).toBeVisible();
+ await tap(page,page.locator('[data-facility-action="welcome"][data-value="meadow-0"]'),touch);
+ await expect(page.locator('#facilityBody')).toContainText('Companions · 2 / 40');
+ await tap(page,page.locator('#facilityClose'),touch);await menu(page,touch);await tap(page,page.locator('#worldGuide'),touch);
+ await expect(page.locator('#guideProgress')).toContainText('2 / 40');
+ await expect(page.locator('#guideNextTitle')).toContainText('through activities');
+ expect(errors).toEqual([]);
+});

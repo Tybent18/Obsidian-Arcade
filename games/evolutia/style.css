@@ -324,3 +324,23 @@ body.world-view .arcade-nav,#game[data-world="active"]>.masthead,#game[data-worl
 #worldPanel #worldLight[data-phase="Dusk"]{background:rgba(140,76,42,.12)}
 #worldPanel #worldLight[data-phase="Night"]{background:rgba(38,46,98,.38)}
 #worldPanel .world-surface{will-change:auto}
+
+/* Field guide: optional, progress-aware instructions; never shown over free roam. */
+.tabs{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media(max-width:560px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.tabs button{font-size:12px;min-height:38px}}
+.guide-welcome{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border:1px solid #87ad7c80;background:#304939;border-radius:12px}
+.guide-welcome b{color:#e6efcc}.guide-welcome p{font-size:12px;color:var(--muted);margin-top:3px}
+.guide-panel{scroll-margin-top:108px;display:grid;gap:12px}.guide-panel>.section-head{margin:0}
+.guide-next{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px;border:1px solid #83b98b;background:linear-gradient(130deg,#355b3c,#243c2d);border-radius:13px}
+.guide-next h3{margin:6px 0}.guide-next p:not(.kicker){color:#d2e3d0;font-size:13px}.guide-next button{flex-shrink:0}
+.guide-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.guide-progress>div{display:grid;gap:5px;background:#172c22;border:1px solid #42634b;border-radius:10px;padding:10px 12px}.guide-progress span{color:var(--muted);font-size:11px}.guide-progress b{font-size:19px;color:var(--gold)}
+.guide-actions{display:flex;gap:8px;flex-wrap:wrap}.guide-actions button{flex:1}
+.guide-topic{border:1px solid #4c6c53;background:#1a3126;border-radius:11px;overflow:hidden}.guide-topic summary{padding:14px;font-weight:750;cursor:pointer;color:#e7efdc}.guide-topic summary:hover{background:#294437}
+.guide-topic-body{padding:0 14px 14px;color:#d7e5d2;line-height:1.55;font-size:13px}.guide-topic-body ol,.guide-topic-body ul{padding-left:24px;margin:6px 0 12px}.guide-topic-body li+li{margin-top:6px}.guide-topic-body p+p{margin-top:8px}
+.guide-milestones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}.guide-milestones span{padding:8px 6px;border-radius:7px;background:#36583e;color:#e9efd5;text-align:center;font-weight:750;font-size:12px}
+.guide-inline-progress{padding:10px 12px;margin:8px 0;background:#294837;border:1px solid #61946e;border-radius:8px;color:#d2ecc8;font-weight:650}
+.guide-trait-list{columns:2;column-gap:24px}.guide-trait-list li{break-inside:avoid}
+.guide-unlocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+.guide-habitat{display:flex;align-items:center;gap:9px;min-width:0;background:#253f32;border:1px solid #4b7157;border-radius:8px;overflow:hidden;padding:7px}
+.guide-habitat img{width:52px;height:48px;object-fit:cover;border-radius:6px;flex:none}.guide-habitat div{min-width:0;flex:1;display:grid;gap:3px}.guide-habitat b{font-size:12px}.guide-habitat small{color:#c6d6bb;font-size:11px}.guide-habitat>span{font-size:11px;font-weight:800;color:#a5e7aa}.guide-habitat.locked>span{color:var(--gold)}
+@media(max-width:560px){.guide-panel{scroll-margin-top:100px}.guide-next{flex-direction:column;align-items:stretch;padding:12px}.guide-unlocks{grid-template-columns:1fr}.guide-trait-list{columns:1}.guide-progress>div{padding:8px}.guide-progress b{font-size:17px}.guide-welcome{padding:10px}.guide-welcome p{font-size:11px}}
