@@ -20,6 +20,7 @@ jobs:
       - run: npm test
   browser:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -41,7 +42,20 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Install Playwright dependencies and browser (bounded retries)
+        timeout-minutes: 10
+        env:
+          BROWSER: ${{ matrix.browser }}
+        shell: bash
+        run: |
+          for attempt in 1 2; do
+            if timeout --kill-after=15s 240s npx playwright install --with-deps "$BROWSER"; then
+              exit 0
+            fi
+            echo "Browser installation attempt $attempt failed or timed out."
+            if [ "$attempt" = 1 ]; then sleep 10; fi
+          done
+          exit 1
       - run: npm run test:browser -- --project=${{ matrix.project }}
       - uses: actions/upload-artifact@v4
         if: failure()
