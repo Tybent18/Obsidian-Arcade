@@ -34,24 +34,44 @@ test('Numeria practice: ten exact resonances, hints, mastery and rune refresh',a
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);expect(errors).toEqual([]);
 });
 
-test('Paradox campaign, earned medals, new mechanics and reproducible seed',async({page})=>{
+test('Paradox 1000 realities, limited hints, character, store, sentinel and daily rotation',async({page})=>{
  test.setTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/games/paradox/index.html');await expect(page.locator('#select option')).toHaveCount(21);
- await expect(page.locator('#levelMeta')).toContainText('Optimal shifts:');
- for(let i=0;i<10;i++){
+ await page.goto('/games/paradox/index.html');await expect(page.locator('#select option')).toHaveCount(1000);await expect(page.locator('#levelMeta')).toContainText('Optimal shifts:');await expect(page.locator('.player .head')).toBeVisible();
+ for(let i=0;i<2;i++){
   if(await page.locator('#next').isVisible())break;await page.locator('#hint').click();
   const txt=await page.locator('#status').textContent(),d=['UP','LEFT','DOWN','RIGHT'].findIndex(x=>txt.includes(x));expect(d,txt).toBeGreaterThanOrEqual(0);
-  await page.locator('[data-dir="'+d+'"]').click();await page.waitForFunction(()=>!document.querySelector('#hint').disabled||!document.querySelector('#next').hidden);
+  await page.locator('[data-dir="'+d+'"]').click();await page.waitForFunction(()=>!document.querySelector('[data-dir="0"]').disabled||!document.querySelector('#next').hidden);
  }
- await expect(page.locator('#status')).toContainText('REALITY RESTORED');await expect(page.locator('#progress')).toContainText('1/21');
- await page.reload();await expect(page.locator('#progress')).toContainText('1/21');
- await page.locator('#select').selectOption('9');await expect(page.locator('.anchor').first()).toBeVisible();
- await page.locator('#select').selectOption('12');await expect(page.locator('.membrane').first()).toBeVisible();
- await page.locator('#select').selectOption('15');await expect(page.locator('.inverse').first()).toBeVisible();
- await page.locator('#mode').selectOption('seeded');await page.locator('#seed').fill('test-seed');await page.locator('#generate').click();
- const grid=await page.locator('#board').innerHTML();await page.locator('#generate').click();expect(await page.locator('#board').innerHTML()).toBe(grid);
- await page.locator('#mode').selectOption('daily');await expect(page.locator('#progress')).toContainText('Daily seed:');
+ await expect(page.locator('#status')).toContainText('REALITY RESTORED');await expect(page.locator('#progress')).toContainText('1/1000');
+ await page.reload();await expect(page.locator('#progress')).toContainText('1/1000');await expect(page.locator('#hintsLeft')).toHaveText('1');
+ await page.locator('#hint').click();await expect(page.locator('#hintsLeft')).toHaveText('0');await page.locator('#restart').click();await expect(page.locator('#hintsLeft')).toHaveText('0');
+ await page.locator('#hint').click();await expect(page.locator('#qtyCompass')).toHaveText('×0');await expect(page.locator('#hint')).toBeDisabled();
+ await page.locator('#shopToggle').click();await page.locator('[data-buy="ward"]').click();await expect(page.locator('#qtyWard')).toHaveText('×3');
+ await page.locator('#select').selectOption('9');await expect(page.locator('.anchor').first()).toBeVisible();await expect(page.locator('#bossPanel')).toBeVisible();await page.locator('[data-power="pulse"]').click();await expect(page.locator('#qtyPulse')).toHaveText('×0');await expect(page.locator('#bossNext')).toContainText('Stunned');
+ await page.locator('#select').selectOption('10');await expect(page.locator('#paradox')).toHaveAttribute('data-theme','1');await expect(page.locator('#bossPanel')).toBeHidden();
+ await page.locator('#select').selectOption('12');await expect(page.locator('.membrane').first()).toBeVisible();await page.locator('#select').selectOption('15');await expect(page.locator('.inverse').first()).toBeVisible();
+ await page.locator('#select').selectOption('30');await expect(page.locator('.door').first()).toBeVisible();
+ await page.locator('#select').selectOption('70');await expect(page.locator('.crumb').first()).toBeVisible();
+ await page.locator('#select').selectOption('120');await expect(page.locator('.rotor').first()).toBeVisible();
+ await page.locator('#select').selectOption('999');await expect(page.locator('#level')).toHaveText('1000/1000');await expect(page.locator('#paradox')).toHaveAttribute('data-theme','99');await expect(page.locator('#bossPanel')).toBeVisible();
+ await page.locator('#mode').selectOption('seeded');await page.locator('#seed').fill('test-seed');await page.locator('#generate').click();const grid=await page.locator('#board').getAttribute('data-layout');await page.locator('#generate').click();expect(await page.locator('#board').getAttribute('data-layout')).toBe(grid);
+ await page.locator('#mode').selectOption('daily');await expect(page.locator('#dailySelect option')).toHaveCount(3);const first=await page.locator('#board').getAttribute('data-layout');await page.locator('#dailySelect').selectOption('1');expect(await page.locator('#board').getAttribute('data-layout')).not.toBe(first);await page.locator('#dailySelect').selectOption('0');expect(await page.locator('#board').getAttribute('data-layout')).toBe(first);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);expect(errors).toEqual([]);
+});
+
+test('Paradox Sentinel battle: Ward blocks attack and tenth-level clear pays once',async({page})=>{
+ test.setTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/games/paradox/index.html');await page.locator('#select').selectOption('9');
+ const path=await page.evaluate(()=>{const p=ParadoxCatalog.level(9),l=ParadoxRules.parse(p.rows);return ParadoxRules.solve(l,ParadoxRules.start(l));});
+ const before=+(await page.locator('#credits').textContent());
+ await page.locator('[data-power="ward"]').click();await expect(page.locator('#qtyWard')).toHaveText('ARMED');
+ for(let i=0;i<path.length;i++){
+  await page.locator('[data-dir="'+path[i]+'"]').click();
+  await page.waitForFunction(()=>!document.querySelector('[data-dir="0"]').disabled||!document.querySelector('#next').hidden);
+  if(i===2){await expect(page.locator('#status')).toContainText('Ward blocked');await expect(page.locator('#credits')).toHaveText(String(before));}
+ }
+ await expect(page.locator('#status')).toContainText('REALITY RESTORED');await expect(page.locator('#status')).toContainText('Sentinel bonus');await expect(page.locator('#credits')).toHaveText(String(before+20));
+ await expect(page.locator('#bossNext')).toContainText('Defeated');await page.reload();await expect(page.locator('#credits')).toHaveText(String(before+20));await expect(page.locator('#progress')).toContainText('1/1000');expect(errors).toEqual([]);
 });
 
 test('Hive illustrated habitat decodes every atlas and supports inspection and camera controls',async({page})=>{

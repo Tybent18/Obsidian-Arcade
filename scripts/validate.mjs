@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
 const root=new URL('../',import.meta.url);
 const read=p=>readFileSync(new URL(p,root),'utf8');
 const exists=p=>existsSync(new URL(p,root));
@@ -33,14 +32,14 @@ for(const p of ['assets/arcade.js','assets/showcase.js','assets/game-launch.js',
 for(const p of ['README.md','docs/GAMES.md','docs/DEVELOPMENT.md','docs/DEPLOYMENT.md','docs/MEDIA.md','demos/README.md']){
   for(const match of read(p).matchAll(/\]\(([^)\s]+)\)/g)){const target=match[1];if(/^(https?:|#|mailto:)/.test(target))continue;const url=new URL(target,new URL(p,root));url.hash='';assert(existsSync(url),'Broken link '+p+' -> '+target);}
 }
-const src=read('games/paradox/script.js');
-const levels=src.match(/const levels=(\[[^\n]*\]);/)[1];
-const dirs=src.match(/const dirs=(\[.*?\]), arrows=/)[1];
-const extras=src.match(/levels\.push\(\.\.\.(\[[^\n]*\])\);/)[1];
-const directional=src.match(/const directional=(\{[^\n]*\});/)[1];
-const funcs=src.slice(src.indexOf('function parse('),src.indexOf('function seeded('));
-const result=vm.runInNewContext('const levels='+levels+';levels.push(...'+extras+');const dirs='+dirs+';const directional='+directional+';'+funcs+';levels.map(rows=>{const l=parse(rows);const path=solve(l,{i:l.start,m:0,g:0});return path?.length??null;})');
-assert.equal(result.length,21);assert(result.every(n=>Number.isInteger(n)&&n>0),'Unsolvable Paradox level');console.log('Paradox optimal shifts:',Array.from(result).join(', '));
+for(const file of ['rules.js','catalog-data.js','catalog.js','progress.js'])checkJs('games/paradox/'+file);
+const {default:ParadoxRules}=await import('../games/paradox/rules.js'),{default:ParadoxCatalog}=await import('../games/paradox/catalog.js');
+const uniqueParadox=new Set();
+for(const p of [...Array.from({length:ParadoxCatalog.COUNT},(_,i)=>ParadoxCatalog.level(i)),...Array.from({length:ParadoxCatalog.DAILIES},(_,i)=>ParadoxCatalog.daily(i))]){
+ assert(ParadoxRules.validRows(p.rows),'Invalid Paradox board');const id=p.rows.join('');assert(!uniqueParadox.has(id),'Duplicate Paradox board');uniqueParadox.add(id);
+ const l=ParadoxRules.parse(p.rows),path=ParadoxRules.solve(l,ParadoxRules.start(l));assert(path&&path.length===p.par,'Unsolvable or invalid par: '+p.name);
+}
+assert.equal(uniqueParadox.size,1051);console.log('Paradox: verified 1,000 campaign and 51 distinct daily levels.');
 console.log('Validated '+games.length+' games, '+media.length+' showcases, local documentation links and JavaScript syntax.');
 
 

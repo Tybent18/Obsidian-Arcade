@@ -58,13 +58,15 @@ Construct equations and exploit numerical properties to cast strategic spells ov
 
 ### Paradox
 
-**Gravity puzzle · Fractured Dimensions V0.2**
+**Gravity puzzle · Infinite Fractures V0.3**
 
-Shift gravity, collect shards, traverse portals and escape 21 campaign realities. Anchors stop a slide; one-way membranes only admit their marked direction; inverse gates open when regular gates close. Every fixed level is verified by the solver.
+Shift gravity across 1,000 unique campaign realities, including the original 21. Every ten levels unlock a new visual theme (100 total) and the tenth level features a Rift Sentinel. Collect shards to damage it, and clear the stage to earn milestone rewards and a Sentinel bonus. Its attacks on successful shifts cost crystals or reduce the encounter bonus; it cannot make a puzzle impossible.
 
-**How to play:** Swipe or use arrow keys/buttons. Z rewinds, R resets; Hint suggests an optimal next shift. Campaign medals are gold for an optimal clear without hints or rewinds, silver for a near-optimal clear without hints and at most one rewind, and bronze otherwise. Daily challenges use the UTC date as a seed; Seeded mode supports custom reproducible layouts. Recorded medals persist locally and can be cleared through arcade storage reset.
+**How to play:** Swipe or use arrows. Z rewinds; R resets. Collect every shard and reach the exit. All levels remain selectable. Anchors, portals, directional membranes, paired gates, keys/locked doors, collapsing bridges and clockwise gravity rotors appear progressively. Solve near the optimal shift count without hints, rewinds or power-ups to earn a gold medal. Three free hints per reality persist across resets and reloads. Earn crystals on first-time campaign and daily clears, buy Anchor (stop a slide after one step), Ward (block a hazard or Sentinel attack), Pulse (damage/stun a Sentinel), and Compass (additional hint). Spent power-ups, hints and stolen crystals are not refunded by rewind or reset.
 
-**Engineering focus:** Deterministic state transitions, breadth-first search, bitmask collectibles, snapshot rewind, cycle detection, bounded seeded puzzle generation and validated local medal records.
+**Daily:** A deterministic 17-day shuffle of 51 unique puzzles supplies three distinct challenges per local calendar day. Seeded mode generates reproducible practice puzzles without currency rewards. Original campaign medals migrate from V0.2; older daily/seeded records remain stored in the previous save rather than being attributed to different layouts.
+
+**Engineering focus:** 1,051 distinct solver-checked puzzles reconstructed from compact deterministic recipes, BFS with bitmask state and cycle detection, animated traveler, 100 themed regions, turn-based encounters, persistent versioned economy, and replay-safe rewards.
 
 [Play](https://tybent18.github.io/Obsidian-Arcade/games/paradox/index.html) · [Details](https://tybent18.github.io/Obsidian-Arcade/?game=paradox) · [HTML](../games/paradox/index.html) · [CSS](../games/paradox/style.css) · [JavaScript](../games/paradox/script.js) · [Original SoloLearn project](https://sololearn.com/compiler-playground/WEQoyMiKj12B/) · [Back to game index](../README.md#game-index)
 
