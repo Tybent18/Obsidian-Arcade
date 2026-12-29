@@ -1,7 +1,7 @@
 const {test,expect}=require('@playwright/test');
 
 test('Hive Protocol living colonies: settings, layers, directives and abilities',async({page})=>{
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ test.setTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/games/hive-protocol/index.html');await expect(page.locator('#stats .colony')).toHaveCount(2);
  await page.locator('#pause').click();await expect(page.locator('#status')).toContainText('PAUSED');
  await page.locator('#underground').click();await expect(page.locator('#status')).toContainText('Underground');
@@ -71,7 +71,7 @@ test('Hive illustrated habitat decodes every atlas and supports inspection and c
  await page.locator('#pause').click();
  await page.locator('#underground').click();
  await expect.poll(async()=>+(await world.getAttribute('data-chambers'))).toBeGreaterThanOrEqual(4);
- await page.locator('#zoomIn').click();await expect(page.locator('#zoomValue')).toHaveText('1.4×');
+ await page.locator('#resetView').click();await page.locator('#zoomIn').click();await expect(page.locator('#zoomValue')).toHaveText('1.4×');
  await page.locator('#resetView').click();await expect(page.locator('#zoomValue')).toHaveText('1×');
  const box=await world.boundingBox();
  const fitScale=Math.min(box.width/480,box.height/360);
@@ -87,80 +87,75 @@ test('Hive illustrated habitat decodes every atlas and supports inspection and c
 });
 
 
-test('Hive immersive viewport: menu pause, fitted and filled map, panning, and rotation',async({page})=>{
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
+// The world stage always occupies the viewport, and Fill must cover it with a stable 4:3 buffer.
+async function coverage(world,mode='fill'){
+ return world.evaluate((canvas,mode)=>{
+  const c=canvas.getBoundingClientRect(),s=canvas.closest('#worldFrame').getBoundingClientRect(),g=canvas.closest('#game').getBoundingClientRect();
+  const stage=Math.abs(s.left-g.left)<2&&Math.abs(s.top-g.top)<2&&Math.abs(s.width-g.width)<2&&Math.abs(s.height-g.height)<2&&g.width>=innerWidth-3&&g.height>=innerHeight-3;
+  const geometry=mode==='fill'?c.left<=s.left+2&&c.top<=s.top+2&&c.right>=s.right-2&&c.bottom>=s.bottom-2:c.width<=s.width+2&&c.height<=s.height+2;
+  return stage&&geometry&&canvas.width===960&&canvas.height===720&&Math.abs(c.width/c.height-4/3)<.01&&canvas.dataset.view===mode;
+ },mode);
+}
+test('Hive immersive world: fixed buffer, menu halts drawing, pan, fit and rotation',async({page})=>{
+ test.setTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.setViewportSize({width:390,height:844});
  await page.goto('/games/hive-protocol/index.html');
  const world=page.locator('#world'),menu=page.locator('#gameMenu');
  await expect(world).toHaveAttribute('data-art-status','4/4',{timeout:15000});
+ await expect.poll(()=>coverage(world)).toBe(true);
  await expect(menu).toBeHidden();await expect(page.locator('#menuToggle')).toHaveAttribute('aria-expanded','false');
- const fits=()=>page.evaluate(()=>{const c=document.querySelector('#world').getBoundingClientRect(),g=document.querySelector('#game').getBoundingClientRect();return c.width>=innerWidth-2&&c.height>innerHeight*.59&&g.height>=innerHeight-3&&document.documentElement.scrollHeight<=innerHeight+2&&document.documentElement.scrollWidth<=innerWidth+2;});
- expect(await fits()).toBe(true);
  await page.locator('#menuToggle').click();await expect(menu).toBeVisible();await expect(page.locator('#status')).toContainText('PAUSED');
- const stopped=await page.locator('#status').textContent();await page.waitForTimeout(1100);await expect(page.locator('#status')).toHaveText(stopped);
+ const stopped=await page.locator('#status').textContent(),count=await world.getAttribute('data-render-count');
+ await page.waitForTimeout(1100);await expect(page.locator('#status')).toHaveText(stopped);await expect(world).toHaveAttribute('data-render-count',count);
  await page.locator('[data-mode="gather"]').click();await page.locator('#menuResume').click();await expect(menu).toBeHidden();await expect(page.locator('#hudDirective')).toHaveText('Gather');await expect(page.locator('#status')).toContainText('ACTIVE');
+ await expect.poll(async()=>+(await world.getAttribute('data-render-count'))).toBeGreaterThan(+count);
  await page.locator('#pause').click();await page.locator('#menuToggle').click();await page.keyboard.press('Escape');await expect(menu).toBeHidden();await expect(page.locator('#pause')).toHaveText('Resume');await expect(page.locator('#status')).toContainText('PAUSED');
- await page.locator('#fillView').click();await expect(world).toHaveAttribute('data-view','fill');await expect(page.locator('#fillView')).toHaveAttribute('aria-pressed','true');
- const start=+(await world.getAttribute('data-camera-x')),b=await world.boundingBox();
+ const start=+(await world.getAttribute('data-camera-x')),b=await page.locator('#worldFrame').boundingBox(),pausedCount=await world.getAttribute('data-render-count');
  await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2-65,b.y+b.height/2,{steps:5});await page.mouse.up();
  await expect.poll(async()=>+(await world.getAttribute('data-camera-x'))).toBeGreaterThan(start+1);
- await page.locator('#resetView').click();await expect(world).toHaveAttribute('data-view','fit');await expect(page.locator('#zoomValue')).toHaveText('1×');
- await page.setViewportSize({width:844,height:390});await expect.poll(fits).toBe(true);await expect(world).toHaveAttribute('data-view','fit');
- await expect(page.locator('#fullscreen')).toBeVisible();await expect(page.locator('#menuToggle')).toBeVisible();expect(errors).toEqual([]);
+ await expect(world).toHaveAttribute('data-render-count',pausedCount);
+ await page.locator('#resetView').click();await expect(world).toHaveAttribute('data-view','fit');await expect(page.locator('#zoomValue')).toHaveText('1×');await expect.poll(()=>coverage(world,'fit')).toBe(true);
+ await page.setViewportSize({width:844,height:390});await expect.poll(()=>coverage(world,'fit')).toBe(true);
+ await page.locator('#fillView').click();await expect.poll(()=>coverage(world)).toBe(true);
+ await expect(page.locator('#menuToggle')).toBeVisible();expect(errors).toEqual([]);
 });
 
-// Fullscreen previously appeared to work while leaving the fitted map letterboxed.
-// Verify actual canvas bounds and rendered world coverage, not just the button label.
-async function immersiveCoverage(world){
- return world.evaluate(canvas=>{
-  const c=canvas.getBoundingClientRect(),g=canvas.closest('#game').getBoundingClientRect();
-  const scale=Math.min(canvas.width/480,canvas.height/360)*Number(canvas.dataset.cameraZoom);
-  return Math.abs(c.left-g.left)<2&&Math.abs(c.top-g.top)<2&&Math.abs(c.width-g.width)<2&&Math.abs(c.height-g.height)<2&&
-   scale*480>=canvas.width-2&&scale*360>=canvas.height-2&&canvas.dataset.view==='fill';
- });
-}
-
-test('Hive fullscreen actually covers the viewport and restores prior camera on exit',async({page})=>{
+test('Hive optional device fullscreen never changes framing or backing resolution',async({page})=>{
  test.setTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/games/hive-protocol/index.html');
  const world=page.locator('#world'),game=page.locator('#game');
  await expect(world).toHaveAttribute('data-art-status','4/4',{timeout:15000});
- await page.locator('#pause').click();await page.locator('#zoomIn').click();await expect(page.locator('#zoomValue')).toHaveText('1.4×');
- await page.locator('#fullscreen').click();await expect(game).toHaveAttribute('data-fullscreen-mode',/^(native|viewport)$/);
- await expect.poll(()=>immersiveCoverage(world),{timeout:15000}).toBe(true);
- await expect(page.locator('#fullscreenLabel')).toHaveText('Exit full screen');
- await page.locator('#menuToggle').click();await expect(page.locator('#gameMenu')).toBeVisible();await page.locator('#menuClose').click();
- await page.locator('#fullscreen').click();await expect(game).toHaveAttribute('data-fullscreen-mode','normal',{timeout:15000});
+ await page.locator('#pause').click();await page.locator('#resetView').click();await page.locator('#zoomIn').click();
+ await page.locator('#menuToggle').click();await page.locator('#fullscreen').click();
+ await expect(page.locator('#gameMenu')).toBeHidden();await expect(game).toHaveAttribute('data-fullscreen-mode',/^(native|viewport)$/);
+ await expect(world).toHaveAttribute('data-view','manual');await expect(page.locator('#zoomValue')).toHaveText('1.4×');
+ if(await game.getAttribute('data-fullscreen-mode')==='native'){
+  await page.locator('#menuToggle').click();await page.locator('#fullscreen').click();await expect(game).toHaveAttribute('data-fullscreen-mode','viewport',{timeout:15000});
+ }
  await expect(world).toHaveAttribute('data-view','manual');await expect(page.locator('#zoomValue')).toHaveText('1.4×');await expect(page.locator('#pause')).toHaveText('Resume');
- expect(errors).toEqual([]);
+ expect(await world.evaluate(c=>[c.width,c.height])).toEqual([960,720]);expect(errors).toEqual([]);
 });
 
-test('Hive embedded preview fills its own viewport even when native fullscreen is unavailable',async({page})=>{
+test('Hive embedded preview is immersive from the first frame with no native fullscreen dependency',async({page})=>{
  test.setTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.setViewportSize({width:390,height:844});
- await page.goto('/');
+ await page.setViewportSize({width:390,height:844});await page.goto('/');
  await page.evaluate(()=>{const frame=document.createElement('iframe');frame.id='hivePreview';frame.src='/games/hive-protocol/index.html';frame.setAttribute('sandbox','allow-scripts allow-same-origin');frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999';document.body.appendChild(frame);});
  const preview=page.frameLocator('#hivePreview'),world=preview.locator('#world'),game=preview.locator('#game');
  await expect(world).toHaveAttribute('data-art-status','4/4',{timeout:15000});
- await preview.locator('#fullscreen').click();await expect(game).toHaveAttribute('data-fullscreen-mode','viewport');
- await expect.poll(()=>immersiveCoverage(world)).toBe(true);
+ await expect.poll(()=>coverage(world)).toBe(true);
+ await preview.locator('#menuToggle').click();await preview.locator('#fullscreen').click();await expect(game).toHaveAttribute('data-fullscreen-mode','viewport');await expect(preview.locator('#fullscreenNotice')).toContainText('already fills this preview');
  expect(await world.evaluate(()=>!document.fullscreenElement&&!document.webkitFullscreenElement)).toBe(true);
- await page.setViewportSize({width:844,height:390});
- await expect.poll(()=>immersiveCoverage(world)).toBe(true);
+ await page.setViewportSize({width:844,height:390});await expect.poll(()=>coverage(world)).toBe(true);
  await preview.locator('#underground').click();await expect(preview.locator('#status')).toContainText('Underground');
- await preview.locator('#fullscreen').click();await expect(game).toHaveAttribute('data-fullscreen-mode','normal');await expect(world).toHaveAttribute('data-view','fit');
- await preview.locator('#fullscreen').click();await expect.poll(()=>immersiveCoverage(world)).toBe(true);
- await preview.locator('#fullscreen').click();await expect(game).toHaveAttribute('data-fullscreen-mode','normal');
+ await preview.locator('#resetView').click();await expect.poll(()=>coverage(world,'fit')).toBe(true);
  expect(errors).toEqual([]);
 });
 
-test('Hive rejected native fullscreen keeps the expanded interactive viewport',async({page})=>{
+test('Hive rejected native fullscreen keeps the immersive world intact',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{Object.defineProperty(Element.prototype,'requestFullscreen',{configurable:true,value:()=>Promise.reject(new Error('Fullscreen not permitted'))});Object.defineProperty(document,'fullscreenEnabled',{configurable:true,value:true});});
  await page.goto('/games/hive-protocol/index.html');const world=page.locator('#world');
  await expect(world).toHaveAttribute('data-art-status','4/4',{timeout:15000});
- await page.locator('#fullscreen').click();await expect(page.locator('#game')).toHaveAttribute('data-fullscreen-mode','viewport');
- await expect.poll(()=>immersiveCoverage(world)).toBe(true);
- await expect(page.locator('#fullscreenNotice')).toContainText('expanded viewport remains active');
- await page.locator('#fullscreen').click();await expect(page.locator('#game')).toHaveAttribute('data-fullscreen-mode','normal');expect(errors).toEqual([]);
+ await page.locator('#menuToggle').click();await page.locator('#fullscreen').click();await expect(page.locator('#game')).toHaveAttribute('data-fullscreen-mode','viewport');
+ await expect.poll(()=>coverage(world)).toBe(true);await expect(page.locator('#fullscreenNotice')).toContainText('immersive viewport remains active');expect(errors).toEqual([]);
 });

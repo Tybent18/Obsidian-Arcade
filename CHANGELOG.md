@@ -1,5 +1,11 @@
 # Changelog
 
+## Hive Protocol V0.5 — Evolutia-style immersive world
+
+- Replace viewport-sized canvas reallocations with a fixed 960 × 720 map surface, CSS camera and always-immersive stage; default to Fill near the player hive.
+- Stop animation and simulation work during menus, manual pauses and hidden tabs; cap active drawing near 30 FPS. Keep native fullscreen optional and independent from map framing.
+- Preserve the illustrated atlases, autonomous colony logic, and all objectives. Test camera geometry, frozen rendering, rotation, and fullscreen denial.
+
 ## Hive Protocol V0.4.1 — Fullscreen repair
 
 - Fullscreen now expands the canvas edge-to-edge with floating HUD controls and automatically activates Fill; exit restores the previous camera.

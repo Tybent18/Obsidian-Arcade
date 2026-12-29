@@ -517,3 +517,20 @@ test('Paradox anchors, direction membranes, inverse gates and medal quality',()=
  const c=parse(['#######','#P.T.E#','#######']);assert.equal(slide(c,{i:c.start,m:0,g:0},3).result,'win');assert.equal(slide(c,{i:c.start,m:0,g:1},3).result,'stop');
  par=4;state={moves:4};hints=0;rewinds=0;assert.equal(medal(),3);state.moves=5;assert.equal(medal(),2);hints=1;assert.equal(medal(),1);
 `));
+
+test('Hive CSS world camera covers portrait and landscape without distortion or out-of-bounds panning',()=>{
+ const {layout,toWorld}=require('../games/hive-protocol/camera.js');
+ for(const [w,h] of [[390,844],[844,390],[1280,720],[400,300]]){
+  for(const position of [{x:52,y:180},{x:10000,y:-10000},{x:240,y:180}]){
+   const fill=layout(w,h,480,360,position,'fill'),fit=layout(w,h,480,360,position,'fit');
+   assert.ok(fill.x<=0.001&&fill.y<=0.001&&fill.width+fill.x>=w-.001&&fill.height+fill.y>=h-.001);
+   assert.ok(Math.abs(fill.width/fill.height-4/3)<1e-6);
+   assert.ok(fit.width<=w+.001&&fit.height<=h+.001&&fit.x>=-.001&&fit.y>=-.001);
+   assert.equal(fit.zoom,1);
+   const rect={left:fill.x,top:fill.y,width:fill.width,height:fill.height};
+   const p=toWorld(rect,rect.left+rect.width*.25,rect.top+rect.height*.75,480,360);
+   assert.ok(Math.abs(p.x-120)<1e-6&&Math.abs(p.y-270)<1e-6);
+   assert.ok(toWorld(rect,rect.left-5,rect.top,480,360).x<0);
+  }
+ }
+});

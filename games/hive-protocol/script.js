@@ -27,7 +27,7 @@ function init(){
   if(campaignActive){[biome,scenario]=campaign[mission];}
   difficulty=["easy","normal","hard"].includes($("difficulty").value)?$("difficulty").value:"normal";
   const kind=species[$("species").value]?$("species").value:"ant";
-  fit();if(immersive){savedCamera={...camera};camera.framing="fill";camera.zoom=fillZoom();clampCamera();}selected=null;dug=new Uint8Array(COLS*ROWS);t=0;paused=false;speed=1;result="";outcome="";uiClock=0;territoryClock=0;layer=0;logs=[];agents=[];colonies=[colony(0,52,180,"#71f5d9",kind),colony(1,428,scenarios[scenario].rivals===2?87:180,"#ff719f",kind==="wasp"?"ant":"wasp")];
+  resetCamera();selected=null;dug=new Uint8Array(COLS*ROWS);t=0;paused=false;speed=1;result="";outcome="";uiClock=0;territoryClock=0;layer=0;logs=[];agents=[];colonies=[colony(0,52,180,"#71f5d9",kind),colony(1,428,scenarios[scenario].rivals===2?87:180,"#ff719f",kind==="wasp"?"ant":"wasp")];
   if(scenarios[scenario].rivals===2)colonies.push(colony(2,428,273,"#f2bd70","termite"));
   food=[];hazards=[];territoryMaps=[new Int8Array(COLS*ROWS).fill(-1),new Int8Array(COLS*ROWS).fill(-1)];
   for(let z=0;z<2;z++){
@@ -88,34 +88,34 @@ function init(){
   agents=agents.filter(a=>a.hp>0&&alive(a.c));for(const c of colonies)c.nests=c.nests.filter(n=>n.hp>0);territoryClock+=dt;if(territoryClock>=1){refreshTerritory();territoryClock=0;}checkWin();
  }
  // Camera and illustrated world: presentation only, never issues agent commands.
- const camera={x:W/2,y:H/2,zoom:1,framing:"fit"};
+ const camera={x:52,y:180,zoom:1,framing:"fill"};
  let selected=null,dug=new Uint8Array(COLS*ROWS),drag=null,menuOpen=false,menuOpener=null;
- let immersive=false,savedCamera=null,nativeWasActive=false,nativeSerial=0,resizeFrame=0,resizeTimers=[],noticeTimer=0;
+ let view=null,viewW=0,viewH=0,noticeTimer=0,raf=0,lastDraw=0,renderCount=0;
  const roleNames={queen:"Queen",worker:"Worker",scout:"Scout",guard:"Soldier",builder:"Builder",medic:"Medic"};
  const roleDetails={queen:"Produces new inhabitants and anchors the colony.",worker:"Gathers resources and follows pheromone trails.",scout:"Discovers resources across both layers.",guard:"Defends the colony or raids rivals.",builder:"Repairs nests and supports expansion.",medic:"Heals injured colony members."};
  const propNames={food:"Food cache",resin:"Amber resin",mineral:"Crystal minerals",royal:"Royal chamber",nursery:"Egg nursery",storage:"Food storage",engineering:"Engineering chamber",gate:"Fortified gate",tunnel:"Tunnel entrance",thorns:"Thorn hazard",pond:"Spore pool"};
  const sizes={queen:61,worker:35,scout:32,guard:40,builder:36,medic:36};
- function fit(){camera.zoom=1;camera.x=W/2;camera.y=H/2;camera.framing="fit";}
- function viewScale(){return Math.max(.001,Math.min(canvas.width/W,canvas.height/H));}
- function fillZoom(){return Math.max(canvas.width/W,canvas.height/H)/viewScale();}
- function clampCamera(){const scale=viewScale()*camera.zoom,halfW=Math.min(W/2,canvas.width/(2*scale)),halfH=Math.min(H/2,canvas.height/(2*scale));camera.x=clamp(camera.x,halfW,W-halfW);camera.y=clamp(camera.y,halfH,H-halfH);}
- function cameraUI(){$("zoomValue").textContent=Number(camera.zoom.toFixed(1))+"×";$("fillView").setAttribute("aria-pressed",String(camera.framing==="fill"));canvas.dataset.view=camera.framing;}
- function zoom(value,framing="manual"){camera.zoom=clamp(value,1,Math.max(2.8,fillZoom()));camera.framing=framing;clampCamera();cameraUI();draw();}
- function resizeCanvas(){
-  // Measure the parent independently of canvas intrinsic size to avoid resize loops.
-  const rect=$("worldFrame").getBoundingClientRect();if(rect.width<1||rect.height<1)return;
-  const dpr=Math.min(window.devicePixelRatio||1,2,2200/Math.max(rect.width,rect.height)),w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
-  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;drag=null;}
-  if(camera.framing==="fill")camera.zoom=fillZoom();else if(camera.framing==="fit")camera.zoom=1;else camera.zoom=clamp(camera.zoom,1,Math.max(2.8,fillZoom()));
-  clampCamera();cameraUI();
-  const style=$("game").style;style.setProperty("--hud-height",$("hud").getBoundingClientRect().height+"px");style.setProperty("--toolbar-height",$("toolbar").getBoundingClientRect().height+"px");
+ function resetCamera(){Object.assign(camera,{x:52,y:180,zoom:1,framing:"fill"});}
+ function fit(){Object.assign(camera,{x:W/2,y:H/2,zoom:1,framing:"fit"});layoutCamera();}
+ function layoutCamera(){
+  const stage=$("worldFrame"),surface=$("worldSurface"),w=stage.clientWidth,h=stage.clientHeight;
+  if(w<1||h<1)return;
+  if(w!==viewW||h!==viewH){drag=null;viewW=w;viewH=h;}
+  const next=globalThis.HiveCamera.layout(w,h,W,H,camera,camera.framing,camera.zoom);
+  if(!view||next.width!==view.width||next.height!==view.height){
+   surface.style.width=next.width+"px";surface.style.height=next.height+"px";
+  }
+  if(!view||next.x!==view.x||next.y!==view.y)surface.style.transform="translate("+next.x+"px,"+next.y+"px)";
+  view=next;camera.x=view.centerX;camera.y=view.centerY;camera.zoom=view.zoom;cameraUI();
  }
- function queueResize(){if(resizeFrame)return;resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;resizeCanvas();});}
- function settleResize(){
-  queueResize();for(const timer of resizeTimers)clearTimeout(timer);
-  // Mobile browsers may report old dimensions until after their fullscreen/orientation animation.
-  resizeTimers=[60,180,420].map(delay=>setTimeout(queueResize,delay));
+ function cameraUI(){
+  $("zoomValue").textContent=Number(camera.zoom.toFixed(1))+"×";
+  $("fillView").setAttribute("aria-pressed",String(camera.framing==="fill"));
+  $("resetView").setAttribute("aria-pressed",String(camera.framing==="fit"));
+  canvas.dataset.view=camera.framing;
+  canvas.dataset.cameraX=camera.x.toFixed(2);canvas.dataset.cameraY=camera.y.toFixed(2);canvas.dataset.cameraZoom=camera.zoom.toFixed(6);
  }
+ function zoom(value,framing="manual"){camera.zoom=value;camera.framing=framing;layoutCamera();}
  function chambers(c){
   if(!alive(c))return [];
   const side=c.x<W/2?1:-1;
@@ -160,14 +160,11 @@ function init(){
  }
  function fallback(x,y,size,key,color){oval(x,y,size*.32,size*.26,"#172920dd");ctx.fillStyle=color||"#e9cc8c";ctx.font="bold "+Math.max(10,size*.38)+"px Arial";ctx.textAlign="center";ctx.fillText(key[0].toUpperCase(),x,y+3);}
  function draw(){
-  const art=globalThis.HiveArt,profile=biomes[biome],scale=viewScale()*camera.zoom;
-  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.save();
-  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
-  // Darkened habitat art fills otherwise empty space, while the actual map preserves its 4:3 geometry.
-  ctx.fillStyle=layer?profile.under:profile.bg;ctx.fillRect(0,0,canvas.width,canvas.height);
-  if(art.terrain(ctx,biome,layer,canvas.width,canvas.height)){ctx.fillStyle="#07170edc";ctx.fillRect(0,0,canvas.width,canvas.height);}
-  ctx.translate(canvas.width/2,canvas.height/2);ctx.scale(scale,scale);ctx.translate(-camera.x,-camera.y);
-  ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+  const art=globalThis.HiveArt,profile=biomes[biome];
+  // Fixed 960 × 720 backing surface; only its CSS position and size ever change.
+  ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+  ctx.clearRect(0,0,W,H);ctx.save();
+  ctx.imageSmoothingEnabled=true;
   if(!art.terrain(ctx,biome,layer,W,H)){ctx.fillStyle=layer?profile.under:profile.bg;ctx.fillRect(0,0,W,H);}
   if(layer)corridors();
   if($("territory").checked)for(const c of colonies.filter(alive))for(const n of homes(c).filter(n=>n.layer===layer)){
@@ -204,7 +201,7 @@ function init(){
   canvas.dataset.artStatus=st.loaded+"/"+st.total;
   canvas.dataset.renderedSprites=String(rendered);
   canvas.dataset.chambers=String(chamberCount);
-  canvas.dataset.cameraX=camera.x.toFixed(2);canvas.dataset.cameraY=camera.y.toFixed(2);canvas.dataset.cameraZoom=camera.zoom.toFixed(6);
+  canvas.dataset.renderCount=String(++renderCount);
   $("artStatus").hidden=st.loaded===st.total&&!st.failed;
   $("artStatus").textContent=st.failed?"Artwork unavailable ("+st.loaded+"/"+st.total+"); letter markers are temporary.":st.loaded===st.total?"Illustrated habitat · "+rendered+" creatures":"Loading illustrations… "+st.loaded+"/"+st.total;
  }
@@ -215,9 +212,10 @@ function init(){
  }
  function inspect(){
   const portrait=$("portrait"),pctx=portrait.getContext("2d"),art=globalThis.HiveArt;
+  if(!selected&&$("inspector").hidden)return;
   pctx.clearRect(0,0,128,128);
   const n=mapItems().find(n=>selected&&n.ref===selected.ref&&n.type===selected.type&&n.key===selected.key);
-  if(!n){selected=null;$("inspector").hidden=true;$("inspectTitle").textContent="Meet your colony";$("inspectInfo").textContent="Tap a creature, nest or resource to inspect it. Zoom in for a closer look; drag to explore the map.";art.sprite(pctx,colonies[0].species,"queen",64,64,124);return;}
+  if(!n){selected=null;$("inspector").hidden=true;$("inspectTitle").textContent="Meet your colony";$("inspectInfo").textContent="Tap a creature, nest or resource to inspect it. Zoom in for a closer look; drag to explore the map.";return;}
   $("inspector").hidden=false;const a=n.ref;let title="",info="";
   if(n.type==="creature"){title=species[n.c.species].name+" "+roleNames[n.key];info=n.c.name+" · Health "+Math.ceil(a.hp)+"/"+a.max+" · "+roleDetails[n.key]+(a.carry?" Carrying "+Math.ceil(a.carry)+" "+a.resource+".":"");art.sprite(pctx,n.c.species,n.key,64,64,124);}
   else{art.prop(pctx,n.key,64,64,124);title=propNames[n.key]||species[n.c.species].name+" nest";
@@ -229,7 +227,7 @@ function init(){
   }
   $("inspectTitle").textContent=title;$("inspectInfo").textContent=info;
  }
- function coordinates(e){const r=canvas.getBoundingClientRect(),scale=viewScale();return {x:((e.clientX-r.left)*canvas.width/r.width-canvas.width/2)/scale,y:((e.clientY-r.top)*canvas.height/r.height-canvas.height/2)/scale};}
+ function coordinates(e){return globalThis.HiveCamera.toWorld(canvas.getBoundingClientRect(),e.clientX,e.clientY,W,H);}
  function renderUI(){const p=colonies[0],s=scenarios[scenario];$("objective").innerHTML="<strong>"+(campaignActive?"Campaign "+(mission+1)+"/"+campaign.length+" · ":"")+s.name+"</strong><span>"+s.task+"</span>";
   $("stats").innerHTML=colonies.map(c=>{const own=ownAgents(c),count=r=>own.filter(a=>a.role===r).length;return '<div class="colony"><b style="color:'+c.color+'">'+c.name+' · '+species[c.species].name+'</b>Queen '+Math.max(0,Math.ceil(c.hp))+'/'+c.max+'<div class="meter"><i style="width:'+clamp(c.hp/c.max*100,0,100)+'%;background:'+c.color+'"></i></div><strong>Food '+Math.floor(c.stock)+'</strong> · Resin '+Math.floor(c.resin)+' · Mineral '+Math.floor(c.mineral)+'<div class="meter"><i style="width:'+clamp(c.stock/GOAL*100,0,100)+'%;background:#79d975"></i></div>Workers '+count("worker")+' · Scouts '+count("scout")+' · Soldiers '+count("guard")+' · Builders '+count("builder")+' · Medics '+count("medic")+'<br>Tier '+["","I","II","III"][c.tier]+' · Nests '+homes(c).length+' · Sites '+c.known.size+'/'+food.length+'<br>Territory '+Math.round(c.territory/(COLS*ROWS*2)*100)+'% · Tech '+c.tech.size+'</div>';}).join("");
   $("hudRes").textContent="Food "+Math.floor(p.stock)+" · Resin "+Math.floor(p.resin)+" · Mineral "+Math.floor(p.mineral);
@@ -242,15 +240,31 @@ function init(){
   for(const b of $("techs").children){const id=b.dataset.tech,tech=techs[id],done=p.tech.has(id);b.disabled=done||!alive(p)||!!result||p.resin<tech.resin||p.mineral<tech.mineral;b.textContent=tech.name+(done?" ✓":" · "+tech.resin+"R / "+tech.mineral+"M");}
   $("ability").textContent=species[p.species].skill+(p.ability>0?" · ACTIVE "+Math.ceil(p.ability)+"s":p.cooldown>0?" · "+Math.ceil(p.cooldown)+"s":" · 12 food");$("ability").disabled=!!result||!alive(p)||p.cooldown>0||p.stock<12;$("abilityInfo").textContent=species[p.species].detail;$("pause").textContent=paused?"Resume":"Pause";$("pause").disabled=!!result;$("speed").textContent="Speed ×"+speed;$("nextMission").hidden=!campaignActive||outcome!=="victory"||mission>=campaign.length-1;$("log").textContent=logs.join("\n");if(campaignActive&&mission===campaign.length-1&&outcome==="victory")$("status").textContent="CAMPAIGN COMPLETE — All five colonies established!";
  }
- function frame(now){const dt=Math.min(.05,(now-(last||now))/1000);last=now;if(!paused&&!menuOpen&&!result)for(let i=0;i<speed;i++)update(dt);draw();uiClock+=dt;if(uiClock>.2){renderUI();inspect();uiClock=0;}requestAnimationFrame(frame);}
+ function running(){return !paused&&!menuOpen&&!result&&!document.hidden;}
+ function stopLoop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;lastDraw=0;}
+ function beginLoop(){if(!running()||raf)return;last=0;lastDraw=0;raf=requestAnimationFrame(frame);}
+ function frame(now){
+  raf=0;if(!running())return;
+  const dt=Math.min(.05,(now-(last||now))/1000);last=now;
+  for(let i=0;i<speed&&!result;i++)update(dt);
+  if(!lastDraw||now-lastDraw>=1000/30-1||result){draw();lastDraw=now;}
+  uiClock+=dt;if(uiClock>.4||result){renderUI();inspect();uiClock=0;}
+  if(running())raf=requestAnimationFrame(frame);
+ }
  document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(!result&&alive(colonies[0])){colonies[0].mode=b.dataset.mode;note("Directive: "+b.dataset.mode.toUpperCase());renderUI();}});
  document.querySelectorAll("[data-layer]").forEach(b=>b.onclick=()=>{layer=+b.dataset.layer;selected=null;renderUI();inspect();draw();});
- Object.entries(techs).forEach(([id,tech])=>{const b=document.createElement("button");b.dataset.tech=id;b.title=tech.description;b.onclick=()=>{research(colonies[0],id);evolve(colonies[0]);renderUI();};$("techs").appendChild(b);});
- $("ability").onclick=()=>{activate(colonies[0]);renderUI();};$("pause").onclick=()=>{if(!result){paused=!paused;renderUI();}};$("speed").onclick=()=>{speed=speed===1?2:speed===2?4:1;renderUI();};$("reset").onclick=()=>{reset();cameraUI();setMenu(false);inspect();draw();};$("nextMission").onclick=()=>{if(campaignActive&&outcome==="victory"&&mission<campaign.length-1){mission++;reset(true);cameraUI();inspect();draw();}};
- $("zoomIn").onclick=()=>zoom(camera.zoom+.4);$("zoomOut").onclick=()=>zoom(camera.zoom-.4);$("resetView").onclick=()=>{fit();zoom(1,"fit");};$("fillView").onclick=()=>zoom(fillZoom(),"fill");
- canvas.addEventListener("pointerdown",e=>{if(menuOpen||drag||e.button>0)return;const p=coordinates(e);drag={id:e.pointerId,start:p,x:camera.x,y:camera.y,moved:false};canvas.setPointerCapture(e.pointerId);});
- canvas.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const p=coordinates(e),dx=p.x-drag.start.x,dy=p.y-drag.start.y;if(Math.hypot(dx,dy)>5)drag.moved=true;if(drag.moved){camera.x=drag.x-dx/camera.zoom;camera.y=drag.y-dy/camera.zoom;clampCamera();draw();}});
- canvas.addEventListener("pointerup",e=>{if(!drag||drag.id!==e.pointerId)return;const p=coordinates(e);if(!drag.moved)selectAt(camera.x+p.x/camera.zoom,camera.y+p.y/camera.zoom);drag=null;});
+ Object.entries(techs).forEach(([id,tech])=>{const b=document.createElement("button");b.dataset.tech=id;b.title=tech.description;b.onclick=()=>{research(colonies[0],id);evolve(colonies[0]);renderUI();draw();};$("techs").appendChild(b);});
+ $("ability").onclick=()=>{activate(colonies[0]);renderUI();draw();};
+ $("pause").onclick=()=>{if(!result){paused=!paused;renderUI();if(paused)stopLoop();else beginLoop();}};
+ $("speed").onclick=()=>{speed=speed===1?2:speed===2?4:1;renderUI();};
+ $("reset").onclick=()=>{stopLoop();reset();layoutCamera();setMenu(false);inspect();draw();beginLoop();};
+ $("nextMission").onclick=()=>{if(campaignActive&&outcome==="victory"&&mission<campaign.length-1){stopLoop();mission++;reset(true);layoutCamera();inspect();draw();beginLoop();}};
+ $("trails").onchange=$("territory").onchange=draw;
+ $("zoomIn").onclick=()=>zoom(camera.zoom+.4);$("zoomOut").onclick=()=>zoom(camera.zoom-.4);
+ $("resetView").onclick=fit;$("fillView").onclick=()=>zoom(camera.zoom,"fill");
+ canvas.addEventListener("pointerdown",e=>{if(menuOpen||drag||e.button>0||!view)return;drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,x:camera.x,y:camera.y,scale:view.scale,moved:false};try{canvas.setPointerCapture(e.pointerId);}catch{}});
+ canvas.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;if(Math.hypot(dx,dy)>5)drag.moved=true;if(drag.moved&&camera.framing!=="fit"){camera.x=drag.x-dx/drag.scale;camera.y=drag.y-dy/drag.scale;layoutCamera();}});
+ canvas.addEventListener("pointerup",e=>{if(!drag||drag.id!==e.pointerId)return;const was=drag;drag=null;if(!was.moved){const p=coordinates(e);if(p.x>=0&&p.x<=W&&p.y>=0&&p.y<=H)selectAt(p.x,p.y);}});
  canvas.addEventListener("pointercancel",()=>{drag=null;});
  canvas.addEventListener("lostpointercapture",()=>{drag=null;});
  $("inspectClose").onclick=()=>{selected=null;inspect();draw();};
@@ -259,13 +273,13 @@ function init(){
   menuOpen=open;drag=null;$("gameMenu").hidden=!open;$("menuShade").hidden=!open;
   $("menuToggle").setAttribute("aria-expanded",String(open));$("menuToggle").setAttribute("aria-label",open?"Close game menu":"Open game menu");
   for(const id of ["hud","toolbar","worldFrame"])$(id).inert=open;
-  if(open){menuOpener=opener;$("menuClose").focus();}else{(menuOpener||$("menuToggle")).focus();menuOpener=null;}
+  if(open){stopLoop();menuOpener=opener;$("menuClose").focus({preventScroll:true});}else{(menuOpener||$("menuToggle")).focus({preventScroll:true});menuOpener=null;beginLoop();}
   renderUI();
  }
  $("menuToggle").onclick=()=>setMenu(!menuOpen);$("menuClose").onclick=()=>setMenu(false);$("menuResume").onclick=()=>setMenu(false);$("menuShade").onclick=()=>setMenu(false);
  $("hudDirective").onclick=()=>{setMenu(true,$("hudDirective"));$("directives").scrollIntoView({block:"nearest"});};
  document.addEventListener("keydown",e=>{
-  if(e.key==="Escape"){e.preventDefault();if(menuOpen)setMenu(false);else if(immersive)exitImmersive();else setMenu(true);return;}
+  if(e.key==="Escape"){e.preventDefault();if(menuOpen)setMenu(false);else if(!fullElement())setMenu(true);return;}
   if(e.key.toLowerCase()==="m"&&!["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)){e.preventDefault();setMenu(!menuOpen);return;}
   if(menuOpen&&e.key==="Tab"){
    const nodes=[...$("gameMenu").querySelectorAll("button:not([disabled]),select,input,summary,a[href]")].filter(n=>n.getClientRects().length);
@@ -282,50 +296,33 @@ function init(){
  }
  function fullscreenUI(){
   const native=fullElement()===$("game");
-  $("game").dataset.fullscreenMode=immersive?(native?"native":"viewport"):"normal";
-  $("fullscreenLabel").textContent=immersive?"Exit full screen":"Full screen";
-  $("fullscreen").setAttribute("aria-label",immersive?"Exit full screen":"Enter full screen");
-  $("fullscreen").setAttribute("aria-pressed",String(immersive));
-  $("fullscreen").title=immersive?"Restore previous view":canNativeFullscreen()?"Expand to device fullscreen":"Expand within the available game viewport";
+  $("game").dataset.fullscreenMode=native?"native":"viewport";
+  $("fullscreenLabel").textContent=native?"Exit full screen":"Device full screen";
+  $("fullscreen").setAttribute("aria-label",native?"Exit full screen":"Enter device full screen");
+  $("fullscreen").setAttribute("aria-pressed",String(native));
  }
  function announceFullscreen(message){
-  clearTimeout(noticeTimer);const n=$("fullscreenNotice");n.textContent=message;n.hidden=false;noticeTimer=setTimeout(()=>{n.hidden=true;},4000);
+  clearTimeout(noticeTimer);const n=$("fullscreenNotice");n.textContent=message;n.hidden=false;noticeTimer=setTimeout(()=>{n.hidden=true;},5000);
  }
- function leaveNative(){const exit=document.exitFullscreen||document.webkitExitFullscreen;try{if(exit)return Promise.resolve(exit.call(document));}catch(err){return Promise.reject(err);}return Promise.resolve();}
- function restoreViewport(){
-  if(!immersive)return;immersive=false;nativeWasActive=false;++nativeSerial;drag=null;
-  $("game").classList.remove("immersive");if(savedCamera)Object.assign(camera,savedCamera);savedCamera=null;
-  clearTimeout(noticeTimer);$("fullscreenNotice").hidden=true;cameraUI();fullscreenUI();settleResize();
- }
- function nativeChanged(){
-  const native=fullElement()===$("game");
-  if(native){if(!immersive){leaveNative().catch(()=>{});return;}nativeWasActive=true;}
-  else if(nativeWasActive){restoreViewport();}
-  fullscreenUI();settleResize();
- }
- function enterImmersive(){
-  const game=$("game"),serial=++nativeSerial;immersive=true;savedCamera={...camera};drag=null;
-  game.classList.add("immersive");camera.framing="fill";camera.zoom=fillZoom();clampCamera();cameraUI();fullscreenUI();settleResize();
-  // Embedded compilers can block, mis-size, or abruptly dismiss native fullscreen.
-  // CSS immersion is always available; never ask an iframe to take over its parent.
-  if(!canNativeFullscreen()){
-   announceFullscreen(embeddedPreview()?"Game preview expanded. Open the standalone game for device fullscreen.":"Battlefield expanded to the available browser viewport.");return;
+ async function toggleFullscreen(){
+  const game=$("game"),native=fullElement()===game;setMenu(false);
+  if(!native&&!canNativeFullscreen()){
+   announceFullscreen(embeddedPreview()?"Game already fills this preview. Open the standalone game for device fullscreen.":"Game already fills the available browser viewport.");return;
   }
-  const enter=game.requestFullscreen||game.webkitRequestFullscreen;
-  try{Promise.resolve(enter.call(game)).then(()=>{if(serial===nativeSerial&&immersive)nativeChanged();}).catch(()=>{if(serial===nativeSerial&&immersive){announceFullscreen("Browser fullscreen unavailable; expanded viewport remains active.");settleResize();}});}
-  catch(err){if(serial===nativeSerial&&immersive)announceFullscreen("Browser fullscreen unavailable; expanded viewport remains active.");}
+  try{
+   if(native){const exit=document.exitFullscreen||document.webkitExitFullscreen;await exit.call(document);}
+   else {const enter=game.requestFullscreen||game.webkitRequestFullscreen;await enter.call(game);}
+  }catch{announceFullscreen("Browser fullscreen unavailable; the immersive viewport remains active.");}
+  fullscreenUI();layoutCamera();
  }
- function exitImmersive(){
-  if(fullElement()===$("game")){
-   leaveNative().then(()=>{if(fullElement()!==$("game"))restoreViewport();}).catch(()=>{announceFullscreen("Use the browser's fullscreen exit control.");});
-  }else restoreViewport();
- }
- $("fullscreen").onclick=()=>{if(immersive)exitImmersive();else enterImmersive();};
+ function nativeChanged(){drag=null;fullscreenUI();layoutCamera();}
+ $("fullscreen").onclick=toggleFullscreen;
  document.addEventListener("fullscreenchange",nativeChanged);document.addEventListener("webkitfullscreenchange",nativeChanged);
- document.addEventListener("fullscreenerror",()=>{if(immersive){announceFullscreen("Browser fullscreen unavailable; expanded viewport remains active.");settleResize();}});
- reset();inspect();cameraUI();fullscreenUI();resizeCanvas();
- if(typeof ResizeObserver!=="undefined"){const observer=new ResizeObserver(queueResize);for(const id of ["worldFrame","hud","toolbar"])observer.observe($(id));}
- window.addEventListener("resize",settleResize);window.addEventListener("orientationchange",settleResize);window.visualViewport?.addEventListener("resize",settleResize);
- requestAnimationFrame(frame);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)stopLoop();else beginLoop();});
+ reset();layoutCamera();fullscreenUI();inspect();draw();
+ globalThis.HiveArt.onChange(()=>{if(!running()){draw();inspect();}});
+ if(typeof ResizeObserver!=="undefined"){new ResizeObserver(layoutCamera).observe($("worldFrame"));}
+ window.addEventListener("resize",layoutCamera);
+ beginLoop();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
