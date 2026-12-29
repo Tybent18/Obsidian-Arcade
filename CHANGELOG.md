@@ -1,5 +1,12 @@
 # Changelog
 
+## Hive Protocol V0.3 — Living Civilizations
+
+- Replace geometric markers with 24 original fantasy creature sprites, 16 illustrated props, four surface biomes and four underground biomes.
+- Add zoom, panning and read-only creature, resource and nest inspection; depict chamber growth and discovered underground connections.
+- Preserve seven objectives, five campaign missions and existing three evolution tiers; chambers are visual representations, not separately managed buildings.
+- Add cross-browser artwork and camera regression coverage. Existing demo recording remains from the earlier version.
+
 ## Remaining game upgrades (V0.2 per title)
 
 - Hive Protocol: Living Colonies adds two layers, four species, three resources, research, colony evolution, specialized agents, territory, seven scenario choices and a five-mission campaign.

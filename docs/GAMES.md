@@ -30,11 +30,13 @@ Raise an original companion through its experiences and explore a persistent, no
 
 ### Hive Protocol
 
-**Autonomous colony strategy · Living Colonies V0.2**
+**Autonomous colony strategy · Living Civilizations V0.3**
 
 Guide a self-organizing insect society without issuing individual movement commands. Ants carry more, bees move rapidly and restore food, termites build efficiently, and wasps specialize in combat. Each species has a temporary biological ability.
 
 **How to play:** Choose a species, biome, scenario and difficulty, then establish a new colony. Watch both the surface and underground layers, connected by tunnels. Workers gather food, resin and minerals; scouts reveal sites; soldiers defend and raid; builders repair nests; medics heal. Directives change role-birth priorities and autonomous behavior. Expand near discovered deposits, spend resources on five technologies and evolve through three colony tiers. Colored territory displays the influence of living nests.
+
+**Illustrated world:** 24 original fantasy creature sprites, eight painted habitat layers, 16 illustrated structures, resources and environmental props, with species-specific nests and tier-dependent underground chambers. Zoom, drag and tap to inspect; no individual orders. Chamber and corridor artwork represents existing progress and exploration, not separately managed buildings or new movement restrictions. The earlier demo is retained until it can be rerecorded.
 
 **Objectives:** Classic duel (360 food, defeat the rival queen or lead in food after 120 seconds); Survival (keep your queen alive for 150 seconds); Civilization (four nests, three technologies, Tier III); Conquest (eliminate two rival queens); Ecosystem (22 discovered sites, 120 food and an underground nest); untimed Sandbox; and a five-mission Campaign.
 

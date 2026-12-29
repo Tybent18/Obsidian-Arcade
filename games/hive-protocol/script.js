@@ -27,7 +27,7 @@ function init(){
   if(campaignActive){[biome,scenario]=campaign[mission];}
   difficulty=["easy","normal","hard"].includes($("difficulty").value)?$("difficulty").value:"normal";
   const kind=species[$("species").value]?$("species").value:"ant";
-  t=0;paused=false;speed=1;result="";outcome="";uiClock=0;territoryClock=0;layer=0;logs=[];agents=[];colonies=[colony(0,52,180,"#71f5d9",kind),colony(1,428,scenarios[scenario].rivals===2?87:180,"#ff719f",kind==="wasp"?"ant":"wasp")];
+  fit();selected=null;dug=new Uint8Array(COLS*ROWS);t=0;paused=false;speed=1;result="";outcome="";uiClock=0;territoryClock=0;layer=0;logs=[];agents=[];colonies=[colony(0,52,180,"#71f5d9",kind),colony(1,428,scenarios[scenario].rivals===2?87:180,"#ff719f",kind==="wasp"?"ant":"wasp")];
   if(scenarios[scenario].rivals===2)colonies.push(colony(2,428,273,"#f2bd70","termite"));
   food=[];hazards=[];territoryMaps=[new Int8Array(COLS*ROWS).fill(-1),new Int8Array(COLS*ROWS).fill(-1)];
   for(let z=0;z<2;z++){
@@ -84,34 +84,145 @@ function init(){
    if(c.birth<=0&&own.length<28+c.tier*12&&c.stock>=9){c.stock-=9;c.birth=4.7/(c.id?(difficulty==="hard"?1.3:difficulty==="easy"?.75:1):1);const role=roleToBirth(c);spawn(c,role);if(!c.id)note("Queen hatched a "+(role==="guard"?"soldier":role)+".");}
    if(c.mode==="expand"||scenario==="sandbox"&&c.mode==="balanced")expand(c);evolve(c);for(let i=0;i<c.trail.length;i++)c.trail[i]*=Math.exp(-dt*.16);
   }
-  for(const a of agents){if(a.hp<=0||!alive(a.c))continue;a.think-=dt;a.hit-=dt;a.portal-=dt;discover(a);if(a.role==="worker")worker(a,dt);else if(a.role==="scout")scout(a,dt);else if(a.role==="guard")guard(a,dt);else support(a,dt);a.x=clamp(a.x,5,W-5);a.y=clamp(a.y,5,H-5);for(const h of hazards)if(h.layer===a.layer&&dist(a,h)<h.r)a.hp-=dt*2.4*profile.hazard*(scenario==="survival"?1.65:1);if(homes(a.c).some(n=>a.layer===n.layer&&dist(a,n)<18)&&a.c.stock>5)a.hp=Math.min(a.max,a.hp+dt*1.5);}
+  for(const a of agents){if(a.hp<=0||!alive(a.c))continue;const oldX=a.x;a.think-=dt;a.hit-=dt;a.portal-=dt;discover(a);if(a.role==="worker")worker(a,dt);else if(a.role==="scout")scout(a,dt);else if(a.role==="guard")guard(a,dt);else support(a,dt);a.x=clamp(a.x,5,W-5);a.y=clamp(a.y,5,H-5);if(Math.abs(a.x-oldX)>.03)a.facing=a.x<oldX?-1:1;if(a.layer===1)dug[cell(a)]=1;for(const h of hazards)if(h.layer===a.layer&&dist(a,h)<h.r)a.hp-=dt*2.4*profile.hazard*(scenario==="survival"?1.65:1);if(homes(a.c).some(n=>a.layer===n.layer&&dist(a,n)<18)&&a.c.stock>5)a.hp=Math.min(a.max,a.hp+dt*1.5);}
   agents=agents.filter(a=>a.hp>0&&alive(a.c));for(const c of colonies)c.nests=c.nests.filter(n=>n.hp>0);territoryClock+=dt;if(territoryClock>=1){refreshTerritory();territoryClock=0;}checkWin();
  }
- function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
- function polygon(x,y,r,color,stroke){ctx.fillStyle=color;ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3;i?ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a)):ctx.moveTo(x+r*Math.cos(a),y+r*Math.sin(a));}ctx.closePath();ctx.fill();ctx.stroke();}
- function draw(){const profile=biomes[biome];ctx.fillStyle=layer?profile.under:profile.bg;ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle="#ffffff12";ctx.lineWidth=.5;ctx.beginPath();for(let x=0;x<W;x+=24){ctx.moveTo(x,0);ctx.lineTo(x,H);}for(let y=0;y<H;y+=24){ctx.moveTo(0,y);ctx.lineTo(W,y);}ctx.stroke();
-  if($("territory").checked)for(let i=0;i<COLS*ROWS;i++){const id=territoryMaps[layer][i];if(id>=0){ctx.globalAlpha=.11;ctx.fillStyle=colonies[id].color;ctx.fillRect(i%COLS*CELL,Math.floor(i/COLS)*CELL,CELL,CELL);}}ctx.globalAlpha=1;
-  if($("trails").checked)for(const c of colonies){ctx.fillStyle=c.color;for(let i=0;i<COLS*ROWS;i++){const value=c.trail[layer*COLS*ROWS+i];if(value>.25){ctx.globalAlpha=Math.min(.33,value/65);ctx.fillRect(i%COLS*CELL,Math.floor(i/COLS)*CELL,CELL,CELL);}}ctx.globalAlpha=1;}
-  for(const n of tunnels){circle(n.x,n.y,10,"#111a21");ctx.strokeStyle="#d9bd85";ctx.lineWidth=2;ctx.beginPath();ctx.arc(n.x,n.y,7,0,Math.PI*2);ctx.stroke();circle(n.x,n.y,3,"#caba97");}
-  for(const h of hazards.filter(h=>h.layer===layer)){circle(h.x,h.y,h.r,"#8b592e66");ctx.strokeStyle="#f2a34d";ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(h.x,h.y,h.r,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#efb86c";ctx.font="12px Arial";ctx.textAlign="center";ctx.fillText("!",h.x,h.y+4);}
-  const colors={food:["#276a46","#87d968"],resin:["#735326","#ffd174"],mineral:["#285b7a","#87d8ff"]};for(const f of food.filter(f=>f.layer===layer)){const col=colors[f.resource];circle(f.x,f.y,4+Math.sqrt(f.amount),col[0]);circle(f.x,f.y,2+Math.sqrt(f.amount)*.65,col[1]);if(!colonies[0].known.has(f.id)){circle(f.x,f.y,3,"#15222c");}}
-  for(const c of colonies)if(alive(c))for(const n of homes(c).filter(n=>n.layer===layer)){const r=n===c?17:10;polygon(n.x,n.y,r,"#153239",c.color);if(n===c){circle(n.x,n.y,6,c.color);ctx.fillStyle=c.color;ctx.font="10px Arial";ctx.textAlign="center";ctx.fillText(c.name,n.x,n.y-22);}ctx.fillStyle=c.color;ctx.fillRect(n.x-r,n.y+r+3,2*r*n.hp/n.max,2);}
-  for(const a of agents.filter(a=>a.layer===layer)){ctx.fillStyle=a.c.color;ctx.strokeStyle=a.c.color;ctx.lineWidth=1.4;const {x,y}=a;if(a.role==="worker")circle(x,y,3,a.c.color);else if(a.role==="builder")ctx.fillRect(x-3,y-3,6,6);else if(a.role==="medic"){ctx.fillRect(x-4,y-1,8,2);ctx.fillRect(x-1,y-4,2,8);}else{ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+4,y+3);if(a.role==="scout")ctx.lineTo(x,y+5);ctx.lineTo(x-4,y+3);ctx.closePath();a.role==="guard"?ctx.fill():ctx.stroke();}if(a.carry)circle(x+4,y-4,2.4,colors[a.resource][1]);if(a.hp<a.max*.55){ctx.fillStyle="#ffb66d";ctx.fillRect(x-3,y+6,6*a.hp/a.max,1.5);}}
+ // Camera and illustrated world: presentation only, never issues agent commands.
+ const camera={x:W/2,y:H/2,zoom:1};
+ let selected=null,dug=new Uint8Array(COLS*ROWS),drag=null;
+ const roleNames={queen:"Queen",worker:"Worker",scout:"Scout",guard:"Soldier",builder:"Builder",medic:"Medic"};
+ const roleDetails={queen:"Produces new inhabitants and anchors the colony.",worker:"Gathers resources and follows pheromone trails.",scout:"Discovers resources across both layers.",guard:"Defends the colony or raids rivals.",builder:"Repairs nests and supports expansion.",medic:"Heals injured colony members."};
+ const propNames={food:"Food cache",resin:"Amber resin",mineral:"Crystal minerals",royal:"Royal chamber",nursery:"Egg nursery",storage:"Food storage",engineering:"Engineering chamber",gate:"Fortified gate",tunnel:"Tunnel entrance",thorns:"Thorn hazard",pond:"Spore pool"};
+ const sizes={queen:61,worker:35,scout:32,guard:40,builder:36,medic:36};
+ function fit(){camera.zoom=1;camera.x=W/2;camera.y=H/2;}
+ function clampCamera(){camera.x=clamp(camera.x,W/(2*camera.zoom),W-W/(2*camera.zoom));camera.y=clamp(camera.y,H/(2*camera.zoom),H-H/(2*camera.zoom));}
+ function zoom(value){camera.zoom=clamp(value,1,2.8);clampCamera();$("zoomValue").textContent=Number(camera.zoom.toFixed(1))+"×";draw();}
+ function chambers(c){
+  if(!alive(c))return [];
+  const side=c.x<W/2?1:-1;
+  const types=[["royal",0,0],["nursery",side*32,25]];
+  if(c.tier>=2)types.push(["storage",side*38,-27]);
+  if(c.tier>=3)types.push(["engineering",side*69,4],["gate",side*17,-49]);
+  return types.map(([key,dx,dy])=>({key,c,x:clamp(c.x+dx,24,W-24),y:clamp(c.y+dy,25,H-25),layer:1}));
  }
+ function mapItems(){
+  const items=[];
+  for(const n of tunnels)items.push({x:n.x,y:n.y,size:36,key:"tunnel",type:"prop",ref:n});
+  for(const h of hazards.filter(h=>h.layer===layer))items.push({x:h.x,y:h.y,size:43,key:layer||biome==="marsh"?"pond":"thorns",type:"hazard",ref:h});
+  for(const f of food.filter(f=>f.layer===layer))items.push({x:f.x,y:f.y,size:17+15*Math.sqrt(f.amount/f.max),key:f.resource,type:"resource",ref:f});
+  for(const c of colonies.filter(alive)){
+   if(layer)for(const n of chambers(c))items.push({...n,size:n.key==="royal"?51:39,type:"chamber",ref:c});
+   for(const n of homes(c).filter(n=>n.layer===layer)){
+    items.push({x:n.x,y:n.y,size:n===c?68:49,key:layer?"royal":c.species,c,type:"nest",ref:n});
+    if(n===c)items.push({x:n.x,y:n.y+8,size:sizes.queen,key:"queen",c,type:"creature",ref:c});
+   }
+  }
+  for(const a of agents.filter(a=>a.layer===layer))items.push({x:a.x,y:a.y,size:sizes[a.role],key:a.role,c:a.c,type:"creature",ref:a});
+  return items;
+ }
+ function oval(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();}
+ function line(a,b,width,color){ctx.lineWidth=width;ctx.strokeStyle=color;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(a.x,a.y);const bend=Math.min(11,dist(a,b)*.13);ctx.quadraticCurveTo((a.x+b.x)/2+bend,(a.y+b.y)/2-bend,b.x,b.y);ctx.stroke();}
+ function corridors(){
+  const network=[...tunnels],edges=[[tunnels[0],tunnels[1]],[tunnels[0],tunnels[2]],[tunnels[1],tunnels[3]],[tunnels[2],tunnels[3]]];
+  function link(node){const near=network.reduce((best,n)=>!best||dist(node,n)<dist(node,best)?n:best,null);if(near&&dist(node,near)>1)edges.push([near,node]);network.push(node);}
+  for(const c of colonies.filter(alive)){for(const n of chambers(c))link(n);for(const n of c.nests.filter(n=>n.layer===1))link(n);}
+  for(const f of food.filter(f=>f.layer===1&&colonies.some(c=>c.known.has(f.id))))link(f);
+  const palette={meadow:["#4e302a","#aa7751"],forest:["#30233d","#806380"],desert:["#694727","#c29154"],marsh:["#183f40","#54877b"]}[biome];
+  ctx.globalAlpha=.62;
+  for(let i=0;i<dug.length;i++)if(dug[i])oval(i%COLS*CELL+6,Math.floor(i/COLS)*CELL+6,8,8,palette[1]);
+  ctx.globalAlpha=.88;
+  for(const [a,b] of edges)line(a,b,17,palette[0]);
+  for(const [a,b] of edges)line(a,b,12,palette[1]);
+  ctx.globalAlpha=1;
+ }
+ function health(x,y,w,fraction,color){ctx.fillStyle="#17211cdd";ctx.fillRect(x-w/2,y,w,3);ctx.fillStyle=color;ctx.fillRect(x-w/2,y,w*clamp(fraction,0,1),3);}
+ function label(text,x,y,color){
+  ctx.font="bold 9px Arial";ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="#19271ce8";ctx.strokeText(text,x,y);ctx.fillStyle=color;ctx.fillText(text,x,y);
+ }
+ function fallback(x,y,size,key,color){oval(x,y,size*.32,size*.26,"#172920dd");ctx.fillStyle=color||"#e9cc8c";ctx.font="bold "+Math.max(10,size*.38)+"px Arial";ctx.textAlign="center";ctx.fillText(key[0].toUpperCase(),x,y+3);}
+ function draw(){
+  const art=globalThis.HiveArt,profile=biomes[biome],sx=canvas.width/W,sy=canvas.height/H;
+  ctx.setTransform(sx,0,0,sy,0,0);ctx.clearRect(0,0,W,H);ctx.save();
+  ctx.translate(W/2,H/2);ctx.scale(camera.zoom,camera.zoom);ctx.translate(-camera.x,-camera.y);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+  if(!art.terrain(ctx,biome,layer,W,H)){ctx.fillStyle=layer?profile.under:profile.bg;ctx.fillRect(0,0,W,H);}
+  if(layer)corridors();
+  if($("territory").checked)for(const c of colonies.filter(alive))for(const n of homes(c).filter(n=>n.layer===layer)){
+   const radius=c.tech.has("engineering")?87:70,g=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,radius);
+   g.addColorStop(0,c.color+"34");g.addColorStop(.85,c.color+"13");g.addColorStop(1,c.color+"00");oval(n.x,n.y,radius,radius,g);
+  }
+  if($("trails").checked)for(const c of colonies){for(let i=0;i<COLS*ROWS;i++){const v=c.trail[layer*COLS*ROWS+i];if(v>.25){ctx.globalAlpha=Math.min(.42,v/55);oval(i%COLS*CELL+6,Math.floor(i/COLS)*CELL+6,4+Math.min(v/10,3),3,c.color);}}}
+  ctx.globalAlpha=1;
+  const items=mapItems();let rendered=0,chamberCount=0;
+  // Terrain objects first, then inhabitants in depth order.
+  const objects=items.filter(n=>n.type!=="creature").sort((a,b)=>a.y-b.y);
+  for(const n of objects){
+   if(n.type==="hazard"){ctx.strokeStyle="#ffca7a99";ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.arc(n.x,n.y,n.ref.r,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
+   if(n.type==="resource")ctx.globalAlpha=colonies[0].known.has(n.ref.id)?1:.67;
+   if(n.c)oval(n.x,n.y+n.size*.20,n.size*.34,n.size*.12,n.c.color+"83");
+   if(!art.prop(ctx,n.key,n.x,n.y,n.size))fallback(n.x,n.y,n.size,n.key,n.c?.color);
+   ctx.globalAlpha=1;
+   if(n.type==="nest"){health(n.x,n.y+n.size*.35,n.size*.54,n.ref.hp/n.ref.max,n.c.color);if(n.ref===n.c)label(n.c.name,n.x,n.y-n.size*.43,n.c.color);}
+   if(n.type==="chamber")chamberCount++;
+  }
+  for(const n of items.filter(n=>n.type==="creature").sort((a,b)=>a.y-b.y)){
+   const a=n.ref,bob=n.key==="queen"?Math.sin(t*1.8)*.8:Math.sin(t*8+n.x*.07+n.y*.09)*1.25;
+   oval(n.x,n.y+n.size*.25,n.size*.27,n.size*.09,"#19181065");
+   oval(n.x,n.y+n.size*.25,n.size*.21,n.size*.055,n.c.color+"c0");
+   if(art.sprite(ctx,n.c.species,n.key,n.x,n.y+bob,n.size,a.facing===-1))rendered++;else fallback(n.x,n.y,n.size,n.key,n.c.color);
+   if(a.carry)art.prop(ctx,a.resource,n.x+(a.facing===-1?-1:1)*n.size*.29,n.y-n.size*.14,15);
+   if(n.key!=="queen"&&a.hp<a.max*.95)health(n.x,n.y+n.size*.31,n.size*.44,a.hp/a.max,n.c.color);
+   if(a.hit>0&&n.key==="guard")oval(n.x,n.y-n.size*.25,2.2,2.2,"#ffe387");
+  }
+  const chosen=items.find(n=>selected&&n.ref===selected.ref&&n.type===selected.type&&n.key===selected.key);
+  if(chosen){ctx.strokeStyle="#fff1b9";ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(chosen.x,chosen.y+chosen.size*.22,chosen.size*.34,chosen.size*.16,0,0,Math.PI*2);ctx.stroke();}
+  ctx.restore();
+  const st=art.status();
+  canvas.dataset.artStatus=st.loaded+"/"+st.total;
+  canvas.dataset.renderedSprites=String(rendered);
+  canvas.dataset.chambers=String(chamberCount);
+  $("artStatus").textContent=st.failed?"Artwork unavailable ("+st.loaded+"/"+st.total+"); letter markers are temporary.":st.loaded===st.total?"Illustrated habitat · "+rendered+" creatures":"Loading illustrations… "+st.loaded+"/"+st.total;
+ }
+ function selectAt(x,y){
+  const candidates=mapItems().filter(n=>Math.hypot(n.x-x,n.y-y)<Math.max(9,n.size*.38));
+  candidates.sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)||(a.type==="creature"?-1:1));
+  selected=candidates[0]||null;inspect();draw();
+ }
+ function inspect(){
+  const portrait=$("portrait"),pctx=portrait.getContext("2d"),art=globalThis.HiveArt;
+  pctx.clearRect(0,0,128,128);
+  const n=mapItems().find(n=>selected&&n.ref===selected.ref&&n.type===selected.type&&n.key===selected.key);
+  if(!n){selected=null;$("inspectTitle").textContent="Meet your colony";$("inspectInfo").textContent="Tap a creature, nest or resource to inspect it. Zoom in for a closer look; drag to explore the map.";art.sprite(pctx,colonies[0].species,"queen",64,64,124);return;}
+  const a=n.ref;let title="",info="";
+  if(n.type==="creature"){title=species[n.c.species].name+" "+roleNames[n.key];info=n.c.name+" · Health "+Math.ceil(a.hp)+"/"+a.max+" · "+roleDetails[n.key]+(a.carry?" Carrying "+Math.ceil(a.carry)+" "+a.resource+".":"");art.sprite(pctx,n.c.species,n.key,64,64,124);}
+  else{art.prop(pctx,n.key,64,64,124);title=propNames[n.key]||species[n.c.species].name+" nest";
+   if(n.type==="resource")info=(colonies[0].known.has(a.id)?"Discovered":"Undiscovered")+" · "+Math.ceil(a.amount)+"/"+a.max+" available. Workers gather automatically.";
+   else if(n.type==="nest"){title=species[n.c.species].name+(a===n.c?" royal nest":" satellite nest");info=n.c.name+" · Health "+Math.ceil(a.hp)+"/"+a.max+" · Shelters inhabitants and receives resources.";}
+   else if(n.type==="chamber")info=n.c.name+" · Visual chamber reflecting colony development (Tier "+["","I","II","III"][n.c.tier]+").";
+   else if(n.type==="hazard")info="Harmful area. Inhabitants lose health while inside the marked radius.";
+   else info="Connects the surface and underground. Agents travel through automatically.";
+  }
+  $("inspectTitle").textContent=title;$("inspectInfo").textContent=info;
+ }
+ function coordinates(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
  function renderUI(){const p=colonies[0],s=scenarios[scenario];$("objective").innerHTML="<strong>"+(campaignActive?"Campaign "+(mission+1)+"/"+campaign.length+" · ":"")+s.name+"</strong><span>"+s.task+"</span>";
-  $("stats").innerHTML=colonies.map(c=>{const own=ownAgents(c),count=r=>own.filter(a=>a.role===r).length;return '<div class="colony"><b style="color:'+c.color+'">'+c.name+' · '+species[c.species].name+'</b>Queen '+Math.max(0,Math.ceil(c.hp))+'/'+c.max+'<div class="meter"><i style="width:'+clamp(c.hp/c.max*100,0,100)+'%;background:'+c.color+'"></i></div><strong>Food '+Math.floor(c.stock)+'</strong> · Resin '+Math.floor(c.resin)+' · Mineral '+Math.floor(c.mineral)+'<div class="meter"><i style="width:'+clamp(c.stock/GOAL*100,0,100)+'%;background:#79d975"></i></div>● '+count("worker")+'　◇ '+count("scout")+'　▲ '+count("guard")+'　■ '+count("builder")+'　✚ '+count("medic")+'<br>Tier '+["","I","II","III"][c.tier]+' · Nests '+homes(c).length+' · Sites '+c.known.size+'/'+food.length+'<br>Territory '+Math.round(c.territory/(COLS*ROWS*2)*100)+'% · Tech '+c.tech.size+'</div>';}).join("");
+  $("stats").innerHTML=colonies.map(c=>{const own=ownAgents(c),count=r=>own.filter(a=>a.role===r).length;return '<div class="colony"><b style="color:'+c.color+'">'+c.name+' · '+species[c.species].name+'</b>Queen '+Math.max(0,Math.ceil(c.hp))+'/'+c.max+'<div class="meter"><i style="width:'+clamp(c.hp/c.max*100,0,100)+'%;background:'+c.color+'"></i></div><strong>Food '+Math.floor(c.stock)+'</strong> · Resin '+Math.floor(c.resin)+' · Mineral '+Math.floor(c.mineral)+'<div class="meter"><i style="width:'+clamp(c.stock/GOAL*100,0,100)+'%;background:#79d975"></i></div>Workers '+count("worker")+' · Scouts '+count("scout")+' · Soldiers '+count("guard")+' · Builders '+count("builder")+' · Medics '+count("medic")+'<br>Tier '+["","I","II","III"][c.tier]+' · Nests '+homes(c).length+' · Sites '+c.known.size+'/'+food.length+'<br>Territory '+Math.round(c.territory/(COLS*ROWS*2)*100)+'% · Tech '+c.tech.size+'</div>';}).join("");
   $("status").textContent=result||Math.floor(t)+"s"+(Number.isFinite(s.limit)?" / "+s.limit+"s":"")+" · "+(paused?"PAUSED":"ACTIVE")+" · "+biomes[biome].name+" · "+(layer?"Underground":"Surface");
   $("description").textContent=modes[p.mode][5];document.querySelectorAll("[data-mode]").forEach(b=>{b.classList.toggle("active",b.dataset.mode===p.mode);b.setAttribute("aria-pressed",String(b.dataset.mode===p.mode));b.disabled=!!result||!alive(p);});document.querySelectorAll("[data-layer]").forEach(b=>{b.classList.toggle("active",+b.dataset.layer===layer);b.setAttribute("aria-pressed",String(+b.dataset.layer===layer));});
   $("development").textContent="Evolution Tier "+["","I","II","III"][p.tier]+" · "+homes(p).length+" nests · "+p.tech.size+" research · "+ownAgents(p).length+"/"+(28+p.tier*12)+" agents";
   for(const b of $("techs").children){const id=b.dataset.tech,tech=techs[id],done=p.tech.has(id);b.disabled=done||!alive(p)||!!result||p.resin<tech.resin||p.mineral<tech.mineral;b.textContent=tech.name+(done?" ✓":" · "+tech.resin+"R / "+tech.mineral+"M");}
   $("ability").textContent=species[p.species].skill+(p.ability>0?" · ACTIVE "+Math.ceil(p.ability)+"s":p.cooldown>0?" · "+Math.ceil(p.cooldown)+"s":" · 12 food");$("ability").disabled=!!result||!alive(p)||p.cooldown>0||p.stock<12;$("abilityInfo").textContent=species[p.species].detail;$("pause").textContent=paused?"Resume":"Pause";$("pause").disabled=!!result;$("speed").textContent="Speed ×"+speed;$("nextMission").hidden=!campaignActive||outcome!=="victory"||mission>=campaign.length-1;$("log").textContent=logs.join("\n");if(campaignActive&&mission===campaign.length-1&&outcome==="victory")$("status").textContent="CAMPAIGN COMPLETE — All five colonies established!";
  }
- function frame(now){const dt=Math.min(.05,(now-(last||now))/1000);last=now;if(!paused&&!result)for(let i=0;i<speed;i++)update(dt);draw();uiClock+=dt;if(uiClock>.2){renderUI();uiClock=0;}requestAnimationFrame(frame);}
+ function frame(now){const dt=Math.min(.05,(now-(last||now))/1000);last=now;if(!paused&&!result)for(let i=0;i<speed;i++)update(dt);draw();uiClock+=dt;if(uiClock>.2){renderUI();inspect();uiClock=0;}requestAnimationFrame(frame);}
  document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(!result&&alive(colonies[0])){colonies[0].mode=b.dataset.mode;note("Directive: "+b.dataset.mode.toUpperCase());renderUI();}});
- document.querySelectorAll("[data-layer]").forEach(b=>b.onclick=()=>{layer=+b.dataset.layer;renderUI();draw();});
+ document.querySelectorAll("[data-layer]").forEach(b=>b.onclick=()=>{layer=+b.dataset.layer;selected=null;renderUI();inspect();draw();});
  Object.entries(techs).forEach(([id,tech])=>{const b=document.createElement("button");b.dataset.tech=id;b.title=tech.description;b.onclick=()=>{research(colonies[0],id);evolve(colonies[0]);renderUI();};$("techs").appendChild(b);});
- $("ability").onclick=()=>{activate(colonies[0]);renderUI();};$("pause").onclick=()=>{if(!result){paused=!paused;renderUI();}};$("speed").onclick=()=>{speed=speed===1?2:speed===2?4:1;renderUI();};$("reset").onclick=()=>reset();$("nextMission").onclick=()=>{if(campaignActive&&outcome==="victory"&&mission<campaign.length-1){mission++;reset(true);}};
- reset();requestAnimationFrame(frame);
+ $("ability").onclick=()=>{activate(colonies[0]);renderUI();};$("pause").onclick=()=>{if(!result){paused=!paused;renderUI();}};$("speed").onclick=()=>{speed=speed===1?2:speed===2?4:1;renderUI();};$("reset").onclick=()=>{reset();$("zoomValue").textContent="1×";inspect();};$("nextMission").onclick=()=>{if(campaignActive&&outcome==="victory"&&mission<campaign.length-1){mission++;reset(true);$("zoomValue").textContent="1×";inspect();}};
+ $("zoomIn").onclick=()=>zoom(camera.zoom+.4);$("zoomOut").onclick=()=>zoom(camera.zoom-.4);$("resetView").onclick=()=>{fit();zoom(1);};
+ canvas.addEventListener("pointerdown",e=>{const p=coordinates(e);drag={id:e.pointerId,start:p,x:camera.x,y:camera.y,moved:false};canvas.setPointerCapture(e.pointerId);});
+ canvas.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const p=coordinates(e),dx=p.x-drag.start.x,dy=p.y-drag.start.y;if(Math.hypot(dx,dy)>5)drag.moved=true;if(drag.moved){camera.x=drag.x-dx/camera.zoom;camera.y=drag.y-dy/camera.zoom;clampCamera();draw();}});
+ canvas.addEventListener("pointerup",e=>{if(!drag||drag.id!==e.pointerId)return;const p=coordinates(e);if(!drag.moved)selectAt(camera.x+(p.x-W/2)/camera.zoom,camera.y+(p.y-H/2)/camera.zoom);drag=null;});
+ canvas.addEventListener("pointercancel",()=>{drag=null;});
+ reset();inspect();requestAnimationFrame(frame);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();

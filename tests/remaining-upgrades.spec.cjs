@@ -51,3 +51,34 @@ test('Paradox campaign, earned medals, new mechanics and reproducible seed',asyn
  await page.locator('#mode').selectOption('daily');await expect(page.locator('#progress')).toContainText('Daily seed:');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);expect(errors).toEqual([]);
 });
+
+test('Hive illustrated habitat decodes every atlas and supports inspection and camera controls',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/games/hive-protocol/index.html');
+ const world=page.locator('#world');
+ await expect(world).toHaveAttribute('data-art-status','4/4',{timeout:15000});
+ await expect.poll(async()=>+(await world.getAttribute('data-rendered-sprites'))).toBeGreaterThan(0);
+ expect(await page.evaluate(()=>{
+  const c=document.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d');
+  for(const kind of ['ant','bee','termite','wasp'])for(const role of ['queen','worker','scout','guard','builder','medic']){
+   ctx.clearRect(0,0,128,128);if(!HiveArt.sprite(ctx,kind,role,64,64,128))return false;
+   const pixels=ctx.getImageData(0,0,128,128).data;let visible=0;for(let i=3;i<pixels.length;i+=4)if(pixels[i]>180)visible++;if(visible<500)return false;
+  }
+  return true;
+ })).toBe(true);
+ await page.locator('#pause').click();
+ await page.locator('#underground').click();
+ await expect.poll(async()=>+(await world.getAttribute('data-chambers'))).toBeGreaterThanOrEqual(4);
+ await page.locator('#zoomIn').click();await expect(page.locator('#zoomValue')).toHaveText('1.4×');
+ await page.locator('#resetView').click();await expect(page.locator('#zoomValue')).toHaveText('1×');
+ const box=await world.boundingBox();
+ await world.click({position:{x:box.width*.5,y:box.height*.25}});
+ await expect(page.locator('#inspectTitle')).not.toHaveText('Meet your colony');
+ await page.locator('#surface').click();await expect(world).toHaveAttribute('data-chambers','0');
+ for(const [kind,biome] of [['bee','forest'],['termite','desert'],['wasp','marsh']]){
+  await page.locator('#species').selectOption(kind);await page.locator('#biome').selectOption(biome);await page.locator('#reset').click();
+  await expect(world).toHaveAttribute('data-art-status','4/4');await expect.poll(async()=>+(await world.getAttribute('data-rendered-sprites'))).toBeGreaterThan(0);
+ }
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);
+ expect(errors).toEqual([]);
+});
