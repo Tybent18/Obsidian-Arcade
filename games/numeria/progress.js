@@ -1,5 +1,5 @@
 /* Numeria profile: checkpointed campaign, inventory, classes and replay-safe rewards. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.NumeriaProgress=api;})(typeof globalThis!=='undefined'?globalThis:this,()=>{
+(function(root,factory){const api=factory();if(typeof module==='object'&&module&&module.exports)module.exports=api;if(typeof root.document!=='undefined'||typeof module==='undefined')root.NumeriaProgress=api;})(typeof globalThis!=='undefined'?globalThis:this,()=>{
 'use strict';
 const roster=['arithmancer','geometer','algebrist','probabilist'],colors=['original','moon','ember','jade'];
 const items={potion:{name:'Life potion',price:6,desc:'+35 HP'},elixir:{name:'Energy elixir',price:8,desc:'+6 energy'},focus:{name:'Focus crystal',price:5,desc:'One extra hint'}};

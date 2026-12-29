@@ -1,8 +1,16 @@
 /* Numeria V0.3 — Dominion of Axioms. */
 (function(){
 'use strict';
+// SoloLearn and other editors may execute JavaScript before the HTML tab is parsed.
+function init(){
 const R=globalThis.NumeriaRules,P=globalThis.NumeriaProgress,$=id=>document.getElementById(id);
-const storage=globalThis.ObsidianStorage;
+if(!R||!P)throw new Error('The rules or progress code is missing. Paste every JavaScript part in order.');
+const localTour=new URLSearchParams(location.search).get('tour')==='1';
+const storage=globalThis.ObsidianStorage||{
+ keys:{numeriaProgressV3:'numeria-progress-v3',numeriaBest:'numeria-best-v1'},
+ read(k,f){if(localTour)return f;try{const v=localStorage.getItem(k);return v===null?f:JSON.parse(v);}catch{return f;}},
+ write(k,v){if(localTour||!(k==='numeria-progress-v3'?P.valid(v):k==='numeria-best-v1'&&Number.isSafeInteger(v)&&v>=0))return false;try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;}}
+};
 const key=storage.keys.numeriaProgressV3;
 let profile=storage.read(key,null);if(!P.valid(profile))profile=P.fresh(storage.read(storage.keys.numeriaBest,0));
 const modes={campaign:'100 stages • ten kingdoms • checkpoints after victories',endless:'Continuous battles • recover 24 HP after each victory',practice:'10 exact resonances • unlimited hints • no retaliation',daily:'Three deterministic battles per local day • first-clear rewards',bossrush:'Ten kingdom guardians • one continuous run',survival:'Continuous battles • no post-victory healing • one refresh',sandbox:'Explore any mathematical kingdom • no attacks or economy changes'};
@@ -12,11 +20,12 @@ const save=()=>{storage.write(key,profile);storage.write(storage.keys.numeriaBes
 const training=()=>c?.training;
 const encounterKey=()=>mode==='campaign'?'campaign:'+stage:mode==='daily'?'daily:'+day+':'+c.daily:null;
 const cap=(v,min,max)=>R.clamp(v,min,max);
-function clear(node){node.replaceChildren();}
+function replace(node,...children){if(typeof node.replaceChildren==='function')node.replaceChildren(...children);else{while(node.firstChild)node.removeChild(node.firstChild);for(const child of children)node.appendChild(child);}}
+function clear(node){replace(node);}
 function opt(value,label,disabled=false){const e=document.createElement('option');e.value=value;e.textContent=label;e.disabled=disabled;return e;}
 function btn(text,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.addEventListener('click',fn);return b;}
 function selected(b,on){b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));}
-function addLog(text){logs.unshift(text);logs=logs.slice(0,4);$('log').replaceChildren(...logs.map(t=>{const d=document.createElement('div');d.textContent=t;return d;}));}
+function addLog(text){logs.unshift(text);logs=logs.slice(0,4);replace($('log'),...logs.map(t=>{const d=document.createElement('div');d.textContent=t;return d;}));}
 function sprite(id,tile,name){const el=$(id);el.style.backgroundPosition=(tile%4)*100/3+'% '+Math.floor(tile/4)*100/3+'%';el.setAttribute('aria-label',name);el.dataset.tile=String(tile);}
 function animate(id,cls){const el=$(id);el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);}
 function fx(text){$('combatFx').textContent=text;animate('combatFx','flash');}
@@ -24,15 +33,15 @@ function bar(id,n,max){$(id).style.width=cap(100*n/Math.max(1,max),0,100)+'%';}
 function record(){if(!training()&&score>profile.best){profile.best=score;save();}}
 function updateProfileMenu(){
  const last=String(profile.unlocked),sel=$('stageSelect').value||last;
- $('stageSelect').replaceChildren(...Array.from({length:R.LIMIT},(_,i)=>opt(i+1,(i+1)+'. '+R.kingdoms[Math.floor(i/10)].name+(i%10===9?' • Guardian':'')+(profile.clears['campaign:'+(i+1)]?' ✓':''),i+1>profile.unlocked)));
+ replace($('stageSelect'),...Array.from({length:R.LIMIT},(_,i)=>opt(i+1,(i+1)+'. '+R.kingdoms[Math.floor(i/10)].name+(i%10===9?' • Guardian':'')+(profile.clears['campaign:'+(i+1)]?' ✓':''),i+1>profile.unlocked)));
  $('stageSelect').value=String(Math.min(profile.unlocked,Number(sel)||profile.unlocked));
- const ul=$('ultSelect'),old=Number(ul.value||profile.ultimate);ul.replaceChildren(opt(0,'Class ultimate'),opt(1,'Singularity • +12 damage',P.ultimateRank(profile)<1),opt(2,'Axiom Ascendant • +24 damage / pierce',P.ultimateRank(profile)<2));ul.value=String(Math.min(old,P.ultimateRank(profile)));
+ const ul=$('ultSelect'),old=Number(ul.value||profile.ultimate);replace(ul,opt(0,'Class ultimate'),opt(1,'Singularity • +12 damage',P.ultimateRank(profile)<1),opt(2,'Axiom Ascendant • +24 damage / pierce',P.ultimateRank(profile)<2));ul.value=String(Math.min(old,P.ultimateRank(profile)));
 }
 function modeMenu(){const m=$('mode').value;$('stageLabel').hidden=m!=='campaign';$('topicLabel').hidden=!['practice','sandbox'].includes(m);$('dailyLabel').hidden=m!=='daily';$('modeInfo').textContent=modes[m];const a=R.classes[$('heroSelect').value]||R.classes.arithmancer;$('classInfo').textContent=a.passive+' • '+a.ultimate+': '+a.detail+'.';}
 function fillSettings(){
- $('topicSelect').replaceChildren(...R.kingdoms.map((k,i)=>opt(i,k.name)));
- $('heroSelect').replaceChildren(...P.roster.map(id=>opt(id,R.classes[id].name)));$('heroSelect').value=profile.hero;$('colorSelect').value=profile.color;
- $('dailySelect').replaceChildren(...R.dailySchedule(R.localDay()).map((id,i)=>opt(i,'Trial '+(i+1)+' • '+R.kingdoms[id%10].name)));
+ replace($('topicSelect'),...R.kingdoms.map((k,i)=>opt(i,k.name)));
+ replace($('heroSelect'),...P.roster.map(id=>opt(id,R.classes[id].name)));$('heroSelect').value=profile.hero;$('colorSelect').value=profile.color;
+ replace($('dailySelect'),...R.dailySchedule(R.localDay()).map((id,i)=>opt(i,'Trial '+(i+1)+' • '+R.kingdoms[id%10].name)));
  updateProfileMenu();$('stageSelect').value=String(profile.unlocked);$('ultSelect').value=String(profile.ultimate);modeMenu();
 }
 function drawShop(){
@@ -50,9 +59,9 @@ function refreshGoal(){
 }
 function availableSpells(){const unlocked=training()||mode==='bossrush'||mode==='daily'?R.LIMIT:Math.max(profile.unlocked,mode==='campaign'?stage:Math.min(100,(stage-1)*5+1));return Object.keys(R.spells).filter(s=>s!=='siphon'&&s!=='nova'||s==='siphon'&&unlocked>=11||s==='nova'&&unlocked>=21);}
 function buildControls(){
- $('hand').replaceChildren(...hand.map((_,i)=>{const b=btn('',()=>{if(ended||rewardPending)return;if(picks.includes(i))picks=picks.filter(j=>j!==i);else if(picks.length===(chain?3:2))picks=[i];else picks.push(i);render();});b.dataset.rune=i;return b;}));
- for(const [id,j] of [['operators',0],['secondOperators',1]]){$(id).replaceChildren(...c.k.ops.map(o=>{const b=btn(o,()=>{if(!ended&&!rewardPending){operators[j]=o;render();}});b.title=R.opNames[o];b.dataset.op=o;return b;}));}
- $('spells').replaceChildren(...availableSpells().map(s=>{const meta=R.spells[s],b=btn('',()=>{if(!ended&&!rewardPending){spell=s;render();}});const icon=document.createElement('span');icon.textContent=meta.icon;b.append(icon,document.createTextNode(meta.name));b.dataset.spell=s;b.title=meta.desc;return b;}));
+ replace($('hand'),...hand.map((_,i)=>{const b=btn('',()=>{if(ended||rewardPending)return;if(picks.includes(i))picks=picks.filter(j=>j!==i);else if(picks.length===(chain?3:2))picks=[i];else picks.push(i);render();});b.dataset.rune=i;return b;}));
+ for(const [id,j] of [['operators',0],['secondOperators',1]]){replace($(id),...c.k.ops.map(o=>{const b=btn(o,()=>{if(!ended&&!rewardPending){operators[j]=o;render();}});b.title=R.opNames[o];b.dataset.op=o;return b;}));}
+ replace($('spells'),...availableSpells().map(s=>{const meta=R.spells[s],b=btn('',()=>{if(!ended&&!rewardPending){spell=s;render();}});const icon=document.createElement('span');icon.textContent=meta.icon;b.append(icon,document.createTextNode(meta.name));b.dataset.spell=s;b.title=meta.desc;return b;}));
 }
 function spawn(){
  c=R.config(mode,stage,topic,day,slot,difficulty);$('game').dataset.region=String(c.region);$('game').style.setProperty('--hue',c.k.hue);$('arena').style.setProperty('--scene-x',(-100/3*(c.region%3))+'%');$('arena').style.setProperty('--scene-y',(-25*Math.floor(c.region/3)-12.5)+'%');
@@ -90,7 +99,7 @@ function render(){
  $('potion').disabled=blocked||training()||profile.inventory.potion<=0||hp>=100;$('elixir').disabled=blocked||training()||profile.inventory.elixir<=0||energy>=12;
  $('ultimate').textContent='∞ '+(rank===2?'AXIOM ASCENDANT':rank===1?'SINGULARITY':R.classes[hero].ultimate.toUpperCase());$('ultimate').disabled=blocked||training()||energy<12;
  $('streak').textContent='Exact resonances: '+exact+' · Streak: '+streak+' · Best streak: '+maxStreak;
- $('masteryList').replaceChildren(...c.k.ops.map(o=>{const s=document.createElement('span');s.textContent=o+' '+Math.min(5,mastery[o]||0)+'/5';return s;}));
+ replace($('masteryList'),...c.k.ops.map(o=>{const s=document.createElement('span');s.textContent=o+' '+Math.min(5,mastery[o]||0)+'/5';return s;}));
  $('relics').textContent='Blessings: '+(Object.entries(relics).map(([k,v])=>blessings[k][0]+' ×'+v).join(', ')||'None yet');$('reward').hidden=!rewardPending;
 }
 function describe({x,match}){const parts=[];if(x.damage)parts.push(Math.max(0,x.damage-armor)+' damage');if(x.shield)parts.push('+'+Math.min(x.shield,60-shield)+' shield');if(x.heal)parts.push('+'+Math.min(x.heal,100-hp)+' HP');parts.push('+'+x.charge+' energy'+(x.cost?' (−'+x.cost+' cost)':''));if(match)parts.push('✦ EXACT RESONANCE!');if(x.bonus.length)parts.push(x.bonus.join(' · '));return parts.join(' • ');}
@@ -110,7 +119,7 @@ function cast(){const e=current();if(ended||rewardPending||!e)return;const {x,ma
  for(const i of picks)hand[i]=R.rune(c.k,rng);picks=[];finishCast(e.text+' • '+R.spells[spell].name+(dealt?' · '+dealt+' damage':'')+(match?' ✦':''));
 }
 function ultimate(){if(ended||rewardPending||training()||energy<12)return;const u=R.ultimate(hero,rank);energy=0;picks=[];animate('heroArt','cast');const dealt=damage(u.damage+c.region,u.pierce);hp=cap(hp+u.heal,0,100);shield=cap(shield+u.shield,0,60);fx('ULTIMATE −'+dealt);score+=50;finishCast('Ultimate • '+dealt+' damage.');}
-function renderBlessings(){$('rewardTitle').textContent='Victory! Choose a blessing';$('rewardText').textContent='Upgrade your run before stage '+(stage+1)+'.';$('blessings').replaceChildren(...Object.entries(blessings).map(([id,b])=>{const button=btn(b[0]+' · '+b[1],()=>chooseBlessing(id));button.dataset.blessing=id;return button;}));}
+function renderBlessings(){$('rewardTitle').textContent='Victory! Choose a blessing';$('rewardText').textContent='Upgrade your run before stage '+(stage+1)+'.';replace($('blessings'),...Object.entries(blessings).map(([id,b])=>{const button=btn(b[0]+' · '+b[1],()=>chooseBlessing(id));button.dataset.blessing=id;return button;}));}
 function chooseBlessing(id){if(!rewardPending||!blessings[id])return;relics[id]=(relics[id]||0)+1;if(id==='aegis')shield=cap(shield+12,0,60);if(id==='vitality')hp=cap(hp+15,0,100);rewardPending=false;stage++;if(mode==='campaign')$('stageSelect').value=String(stage);spawn();addLog('Stage '+stage+' • '+c.k.name);render();}
 function hint(){if(ended||rewardPending)return;const s=R.solve(hand,c.k,goal.result,chain);if(!s)return;
  if(!training()){const ek=encounterKey();if(ek){if(!P.takeHint(profile,ek))return;}else if(hintSpent<3)hintSpent++;else if(!P.use(profile,'focus'))return;hintUsed++;save();drawShop();}
@@ -130,4 +139,38 @@ $('menuToggle').addEventListener('click',()=>toggleMenu($('settings').hidden));$
 $('startTrial').addEventListener('click',begin);$('restart').addEventListener('click',begin);$('cast').addEventListener('click',cast);$('ultimate').addEventListener('click',ultimate);$('hint').addEventListener('click',hint);$('reroll').addEventListener('click',reroll);$('potion').addEventListener('click',()=>consume('potion'));$('elixir').addEventListener('click',()=>consume('elixir'));$('clear').addEventListener('click',()=>{picks=[];render();});
 $('chainToggle').addEventListener('change',()=>{if(ended||rewardPending||!c.k.chain)return;chain=$('chainToggle').checked;picks=[];refreshGoal();$('hintText').textContent='New target for '+(chain?3:2)+' runes.';render();});
 fillSettings();begin();
+}
+function showStartup(message){const el=document.getElementById('startupStatus');if(el){el.hidden=false;el.textContent=message;}}
+function startWhenReady(){
+ const root=document.getElementById('game');
+ // Restart is the final game control in the markup, so its presence avoids a partial parse.
+ if(!root||!document.getElementById('restart')||!document.getElementById('menuToggle'))return false;
+ if(['true','starting','error'].includes(root.dataset.numeriaReady))return true;
+ root.dataset.numeriaReady='starting';
+ try{
+  init();root.dataset.numeriaReady='true';
+  const status=document.getElementById('startupStatus');if(status)status.hidden=true;
+ }catch(err){
+  root.dataset.numeriaReady='error';
+  showStartup('Numeria could not start: '+(err&&err.message?err.message:'Unknown startup error')+'. Reload after replacing the HTML, CSS and all JavaScript.');
+  console.error('Numeria startup:',err);
+ }
+ return true;
+}
+function waitForMarkup(){
+ if(startWhenReady())return;
+ // Some editor previews insert the HTML after DOMContentLoaded.
+ let observer=null,interval=null,timeout=null;
+ const stop=()=>{if(observer)observer.disconnect();if(interval!==null)clearInterval(interval);if(timeout!==null)clearTimeout(timeout);};
+ const check=()=>{if(startWhenReady())stop();};
+ if(typeof MutationObserver==='function'){
+  observer=new MutationObserver(check);
+  observer.observe(document.documentElement||document,{childList:true,subtree:true});
+ }else interval=setInterval(check,100);
+ timeout=setTimeout(()=>{stop();showStartup('Numeria is waiting for the game HTML. Replace the full HTML tab, then run again.');},10000);
+ check();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',waitForMarkup,{once:true});
+else waitForMarkup();
 })();
+

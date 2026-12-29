@@ -68,3 +68,6 @@ summary{cursor:pointer;font-weight:750;font-size:13px;color:#e3ecfb}.lesson p{ma
 .landscape::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a13202e,#0a132010 35%,#071020c9 100%);pointer-events:none}
 .landscape i{display:none}
 .fighter strong,.fighter small{text-shadow:0 1px 3px #000,0 1px 6px #000}
+
+.startup-status{margin:4px 0 8px;padding:8px 10px;border:1px solid #856748;border-radius:9px;background:#30261b;color:#ffe1ab;font-size:12px;line-height:1.4}
+.quickstart{margin:0 0 8px;font-size:11px;line-height:1.35;color:#d5e2f4}.quickstart strong{color:var(--accent)}

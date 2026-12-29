@@ -34,11 +34,24 @@ test('Numeria practice: ten exact resonances, hints, mastery and rune refresh',a
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);expect(errors).toEqual([]);
 });
 
+test('Numeria boots when JavaScript precedes the separately pasted HTML',async({page})=>{
+ test.setTimeout(60000);const fs=require('node:fs'),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const bundle=['games/numeria/rules.js','games/numeria/progress.js','games/numeria/script.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n');
+ const html=fs.readFileSync('games/numeria/index.html','utf8').split('<body>')[1].split('<script src=')[0];
+ const css=fs.readFileSync('games/numeria/style.css','utf8');
+ // Editor-like conditions: code in head, a CommonJS shim, HTML appended later, and opaque-origin storage.
+ await page.goto('about:blank');await page.setContent('<!doctype html><html><head><style>'+css+'</style><script>window.module={exports:{}};'+bundle+'</script></head><body></body></html>');
+ await page.evaluate(markup=>document.body.insertAdjacentHTML('beforeend',markup),html);
+ await expect(page.locator('#game')).toHaveAttribute('data-numeria-ready','true');await expect(page.locator('#startupStatus')).toBeHidden();await expect(page.locator('.quickstart')).toBeVisible();
+ await expect(page.locator('#hand button')).toHaveCount(6);await page.locator('#menuToggle').click();await expect(page.locator('#settings')).toBeVisible();
+ await page.locator('#mode').selectOption('practice');await page.locator('#startTrial').click();await expect(page.locator('#intent')).toContainText('no retaliation');await page.locator('#hand button').nth(0).click();await page.locator('#hand button').nth(1).click();await expect(page.locator('#cast')).toBeEnabled();await page.locator('#cast').click();await expect(page.locator('#score')).not.toHaveText('0');expect(errors).toEqual([]);
+});
+
 test('Numeria illustrated classes, 100 levels, checkpoint reward, hints and equipment',async({page})=>{
  test.setTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/games/numeria/index.html');
  await expect(page.locator('#heroArt')).toHaveAttribute('data-tile','0');await expect(page.locator('#enemyIcon')).toHaveAttribute('data-tile','4');
  const art=await page.evaluate(async()=>{const url=getComputedStyle(document.querySelector('#heroArt')).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)[1];const img=new Image();img.src=url;await img.decode();return img.naturalWidth===img.naturalHeight&&img.naturalWidth>=400;});expect(art).toBe(true);
- await page.locator('#menuToggle').click();await expect(page.locator('#stageSelect option')).toHaveCount(100);await expect(page.locator('#stageSelect option').nth(1)).toBeDisabled();await page.locator('#heroSelect').selectOption('geometer');await page.locator('#colorSelect').selectOption('moon');await page.locator('#difficulty').selectOption('easy');await page.locator('#startTrial').click();await expect(page.locator('#heroArt')).toHaveAttribute('data-tile','1');await expect(page.locator('#game')).toHaveAttribute('data-color','moon');
+ await page.locator('#menuToggle').click();await expect(page.locator('#stageSelect option')).toHaveCount(100);await expect(page.locator('#stageSelect option').nth(1)).toHaveJSProperty('disabled',true);await page.locator('#heroSelect').selectOption('geometer');await page.locator('#colorSelect').selectOption('moon');await page.locator('#difficulty').selectOption('easy');await page.locator('#startTrial').click();await expect(page.locator('#heroArt')).toHaveAttribute('data-tile','1');await expect(page.locator('#game')).toHaveAttribute('data-color','moon');
  for(let n=0;n<8;n++){if(await page.locator('#reward').isVisible())break;
   const sol=await page.evaluate(()=>{const R=NumeriaRules,h=[...document.querySelectorAll('#hand button')].map(b=>R.rat(Number(b.textContent))),t=R.rat(Number(document.querySelector('#target').textContent));return R.solve(h,R.kingdoms[0],t,false);});
   expect(sol).not.toBeNull();for(const i of sol.picks)await page.locator('#hand button').nth(i).click();await page.locator('#operators').getByRole('button',{name:sol.ops[0],exact:true}).click();await page.locator('#cast').click();

@@ -1,5 +1,5 @@
 /* Numeria: exact arithmetic, deterministic encounters and attainable targets. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.NumeriaRules=api;})(typeof globalThis!=='undefined'?globalThis:this,()=>{
+(function(root,factory){const api=factory();if(typeof module==='object'&&module&&module.exports)module.exports=api;if(typeof root.document!=='undefined'||typeof module==='undefined')root.NumeriaRules=api;})(typeof globalThis!=='undefined'?globalThis:this,()=>{
 'use strict';
 const LIMIT=100, HINTS=3, DAILY_COUNT=51, MAX_HP=100, MAX_SHIELD=60, MAX_ENERGY=12;
 const kingdoms=[

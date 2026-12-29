@@ -2,8 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Numeria | Obsidian Arcade</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="../../assets/game-shell.css"></head>
 <body><nav class="arcade-nav" aria-label="Arcade navigation"><a href="../../index.html">← All games</a><span>OBSIDIAN ARCADE / V0.3</span></nav>
 <main id="game" data-region="0" data-color="original">
-<header><div><small>THE ARITHMETIC OF POWER</small><h1>NUMERIA</h1><p>DOMINION OF AXIOMS</p></div><button id="menuToggle" aria-expanded="false" aria-controls="settings">☰ Trial menu</button></header>
-<section class="panel setup" id="settings" hidden>
+<header><div><small>THE ARITHMETIC OF POWER</small><h1>NUMERIA</h1><p>DOMINION OF AXIOMS</p></div><button type="button" id="menuToggle" aria-expanded="true" aria-controls="settings">☰ Trial menu</button></header>
+<p id="startupStatus" class="startup-status" role="status">Loading Numeria… If this message remains, check that all three SoloLearn tabs contain the complete code.</p>
+<section class="panel setup" id="settings">
 <h2>Choose a trial</h2>
 <div class="trial-settings">
 <label>Mode<select id="mode"><option value="campaign">Campaign · 100 stages</option><option value="endless">Endless</option><option value="practice">Academy · 10 resonances</option><option value="daily">Daily trials</option><option value="bossrush">Boss rush · 10 guardians</option><option value="survival">Survival</option><option value="sandbox">Sandbox</option></select></label>
@@ -14,8 +15,9 @@
 <label>Character class<select id="heroSelect"></select></label>
 <label>Outfit<select id="colorSelect"><option value="original">Original</option><option value="moon">Moonlight</option><option value="ember">Ember</option><option value="jade">Jade</option></select></label>
 <label>Ultimate<select id="ultSelect"></select></label>
-</div><p id="classInfo"></p><p id="modeInfo"></p><button id="startTrial" class="primary">Begin trial</button>
+</div><p id="classInfo"></p><p id="modeInfo"></p><button type="button" id="startTrial" class="primary">Begin trial</button>
 </section>
+<p class="quickstart"><strong>How to play:</strong> Choose two runes → pick an operator → choose a spell → Cast. Match the target for bonus damage. Use the Trial menu to start a different mode.</p>
 <div class="stats"><span>STAGE <b id="stage">1</b></span><span>SCORE <b id="score">0</b></span><span>CRYSTALS <b id="credits">0</b></span><span>BEST <b id="best">0</b></span></div>
 <div class="game-grid">
 <section class="battle">
@@ -27,7 +29,7 @@
 <article class="fighter"><div class="portrait foe" id="enemyIcon" role="img" aria-label="Enemy"></div><strong id="enemyName"></strong><div class="meter"><i id="enemyBar"></i></div><small id="enemyText"></small><small id="enemyShield"></small></article>
 </div>
 <div class="intent" id="intent" aria-live="polite"></div><div class="trait" id="trait"></div>
-<div class="power"><div class="eyebrow">ULTIMATE <b id="energyText"></b></div><div class="meter"><i id="energyBar"></i></div><button id="ultimate">∞ INFINITY BREAK</button></div>
+<div class="power"><div class="eyebrow">ULTIMATE <b id="energyText"></b></div><div class="meter"><i id="energyBar"></i></div><button type="button" id="ultimate">∞ INFINITY BREAK</button></div>
 
 </section>
 <section class="craft">
@@ -40,9 +42,9 @@
 <div id="equation" aria-live="polite">? + ? = ?</div>
 <div class="eyebrow">CHOOSE YOUR SPELL</div><div id="spells" class="spells"></div>
 <div id="preview" aria-live="polite"></div>
-<div class="actions"><button id="clear">CLEAR</button><button class="primary" id="cast">CAST SPELL</button></div>
-<div class="support-actions"><button id="hint">Equation hint</button><button id="reroll">Refresh runes</button></div><div id="hintText" aria-live="polite"></div>
-<div class="items"><button id="potion">♥ Potion</button><button id="elixir">ϟ Elixir</button></div>
+<div class="actions"><button type="button" id="clear">CLEAR</button><button class="primary" id="cast">CAST SPELL</button></div>
+<div class="support-actions"><button type="button" id="hint">Equation hint</button><button type="button" id="reroll">Refresh runes</button></div><div id="hintText" aria-live="polite"></div>
+<div class="items"><button type="button" id="potion">♥ Potion</button><button type="button" id="elixir">ϟ Elixir</button></div>
 </section>
 <section class="panel" id="reward" hidden><h2 id="rewardTitle">Choose a blessing</h2><p id="rewardText">Pick one upgrade for this run.</p><div id="blessings"></div></section>
 <details class="panel lesson"><summary>Kingdom lesson &amp; explanation</summary><p id="lesson"></p><p id="explain"></p></details>
@@ -52,5 +54,5 @@
 <details class="panel" id="mastery"><summary>Mastery, streak &amp; blessings</summary><p id="streak"></p><div id="masteryList"></div><p id="relics"></p></details>
 <details class="panel" id="profilePanel"><summary>Character, equipment &amp; skill tree <span id="profileSummary"></span></summary><p>Spend earned crystals and mastery points. Loadout and skills apply when a new trial begins; consumables work immediately in a battle.</p><div class="profile-grid"><section><h3>Equipment</h3><div id="equipment"></div></section><section><h3>Skill tree</h3><div id="skills"></div></section><section><h3>Consumables</h3><div id="shop"></div></section></div><p id="shopStatus" aria-live="polite"></p></details>
 <details class="panel"><summary>Spellbook &amp; rules</summary><p>Choose distinct rune tiles, operators, and a spell. Match the attainable number at the top for bonus damage and energy. Read the enemy’s intent and weakness. All arithmetic uses exact fractions, with results bounded to ±256 (when allowed by the kingdom). Higher kingdoms unlock powers, roots, remainders, geometry, inverse equations and three-rune chains.</p><p>Campaign has 100 stages across ten kingdoms. Every tenth stage is a guardian. Clear stages to unlock the next; first clears reward crystals and every fifth stage awards one mastery point. Progress and purchased gear persist locally at stage checkpoints. Academy and Sandbox have no enemy retaliation or consumable cost; Academy ends after ten resonances. Daily offers three reproducible trials each local day. Boss Rush has ten guardians; Endless and Survival continue, but Survival gets no post-victory healing.</p><p>Combat gives three hints and three rune refreshes per encounter (one refresh in Survival). Campaign/daily hint allowances persist across retries; Focus crystals provide extra hints. Hints do not take a turn. Potion and elixir are consumed immediately. Casts and ultimates provoke enemy turns if the enemy survives. A gold clear uses no hints or consumables and earns at least one exact resonance. Blessings last for the current run.</p></details>
-<button id="restart">Restart trial</button><footer>EVERY NUMBER IS A POSSIBILITY.</footer>
+<button type="button" id="restart">Restart trial</button><footer>EVERY NUMBER IS A POSSIBILITY.</footer>
 </main><script src="../../assets/storage.js" defer></script><script src="../../assets/game-launch.js" defer></script><script src="rules.js" defer></script><script src="progress.js" defer></script><script src="script.js" defer></script></body></html>
