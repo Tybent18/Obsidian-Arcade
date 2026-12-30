@@ -24,7 +24,7 @@ function currentMedia(g){const m=media.get(g.slug);return m?.current&&m.version=
 function screenshot(g){return currentMedia(g)?.poster||g.cover;}
 function renderHero(){const root=$('heroScreens');root.replaceChildren(...['hive-protocol','spinfinity','evolutia'].map(bySlug).filter(Boolean).map(g=>{const a=anchor('',detailHref(g),'hero-screen');const img=node('img');img.alt=g.title+' gameplay';img.src=screenshot(g);img.addEventListener('error',()=>img.src=g.cover,{once:true});a.append(img,node('span','',g.title));return a;}));}
 
-const gameHref=g=>g.path+(tourMode?'?tour=1':'');
+const gameHref=g=>g.path+'?v='+encodeURIComponent(g.version)+(tourMode?'&tour=1':'');
 function playLink(g,label='Play →'){return anchor(label,gameHref(g),'play');}
 function setStar(b,g){b.textContent=favorites.has(g.slug)?'★':'☆';b.setAttribute('aria-label',(favorites.has(g.slug)?'Remove ':'Add ')+g.title+(favorites.has(g.slug)?' from favorites':' to favorites'));b.setAttribute('aria-pressed',String(favorites.has(g.slug)));}
 function star(g){const b=button('', 'favorite',()=>{if(favorites.has(g.slug))favorites.delete(g.slug);else favorites.add(g.slug);write('obsidian-favorites-v1',[...favorites]);if(!detailSlug&&$('favorites').checked)render();else document.querySelectorAll('.favorite').forEach(x=>{if(x.dataset.slug===g.slug)setStar(x,g);});renderAchievements();});b.dataset.slug=g.slug;setStar(b,g);return b;}
