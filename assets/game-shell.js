@@ -27,7 +27,9 @@
  for(const nav of document.querySelectorAll('.arcade-nav')){
   const old=nav.querySelector('a');if(old){old.href=home;old.textContent='↩ Exit to arcade';old.setAttribute('aria-label','Exit to arcade');}
   // Hive already has a feature-tested fullscreen button in its menu.
-  if(!$('worldFrame')){nav.append(fullscreen());nav.classList.add('arcade-shell-nav');}
+  if(!$('worldFrame')){nav.append(fullscreen());nav.classList.add('arcade-shell-nav');
+   if($('worldPanel')){const measure=()=>doc.style.setProperty('--arcade-nav-height',Math.ceil(nav.getBoundingClientRect().height)+'px');measure();if(typeof ResizeObserver==='function')new ResizeObserver(measure).observe(nav);window.addEventListener('resize',measure);}
+  }
  }
  const evo=$('worldHud');
  if(evo){const group=make('div','','arcade-world-actions');group.append(fullscreen(true,'worldFullscreen'),exit(true));evo.prepend(group);}

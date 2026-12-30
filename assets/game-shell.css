@@ -16,3 +16,6 @@ body[data-gym-session=true] .arcade-gym-tools{display:flex}
 body[data-arcade-fullscreen=true]{min-height:100dvh}
 body[data-arcade-fullscreen=true]>.arcade-shell-nav{max-width:none!important}
 @media(max-width:540px){.arcade-shell-nav span{font-size:9px;letter-spacing:0;text-align:center}.arcade-shell-nav a,.arcade-shell-nav button{font-size:10px;padding:5px 7px}.hive-world-actions{gap:2px}.hive-world-actions .arcade-fullscreen,.hive-world-actions .arcade-exit{min-width:26px;padding:3px}.hud-main:has(.hive-world-actions) .hud-heading h1{font-size:clamp(11px,3vw,17px)}#battleExitArcade{min-height:26px;font-size:14px;padding:3px 5px}}
+
+/* Evolutia already has sticky game tabs. Keep them below the shared exit bar. */
+.arcade-shell-nav + #game > .tabs{top:calc(var(--arcade-nav-height,48px) + 2px)}
