@@ -33,8 +33,13 @@ for(const [slug,root,play,secondary] of menuGames){
    // The entire square board and chain/ultimate controls must fit in a typical
    // monitor and laptop viewport, not simply fill the width and spill below.
    const fits=()=>page.evaluate(()=>{const ids=['board','commit','ultimate'],bounds=ids.map(id=>document.getElementById(id).getBoundingClientRect());return Math.abs(bounds[0].width-bounds[0].height)<2&&bounds.every(r=>r.top>=0&&r.bottom<=innerHeight+2);});
-   await expect.poll(fits).toBe(true);
-   await page.setViewportSize({width:1366,height:768});await expect.poll(fits).toBe(true);
+   const sharp=()=>page.locator('#battleFX').evaluate(c=>{
+    const {width,height}=c.getBoundingClientRect();
+    const scale=Math.min(devicePixelRatio,Math.sqrt(4194304/(width*height)),4096/Math.max(width,height));
+    return width>0&&Math.abs(c.width-width*scale)<1.1&&Math.abs(c.height-height*scale)<1.1;
+   });
+   await expect.poll(fits).toBe(true);await expect.poll(sharp).toBe(true);
+   await page.setViewportSize({width:1366,height:768});await expect.poll(fits).toBe(true);await expect.poll(sharp).toBe(true);
   }
   if(isMobile){await page.setViewportSize({width:844,height:390});await expect.poll(()=>noHorizontalOverflow(page)).toBe(true);}
   await button.click();await expect(button).toHaveAttribute('aria-pressed','false');
@@ -50,6 +55,10 @@ test('Spinfinity setup fullscreen remains usable when entering a battle',async({
  await expect(page.locator('#fullscreen')).toHaveAttribute('aria-pressed','true');
  const arena=page.locator('#arena');await expect(arena).toBeVisible();
  expect(await arena.evaluate(c=>{const r=c.getBoundingClientRect();return Math.abs(r.width-r.height)<2;})).toBe(true);
+ await expect.poll(()=>arena.evaluate(c=>{
+  const target=Math.max(900,Math.min(2048,c.getBoundingClientRect().width*devicePixelRatio));
+  return Math.abs(c.width-target)<1.1&&c.width===c.height;
+ })).toBe(true);
  await page.locator('#launch').click();
  await expect(page.locator('#launch')).toBeDisabled();
  await page.locator('#fullscreen').click();await expect(page.locator('#fullscreen')).toHaveAttribute('aria-pressed','false');
@@ -76,7 +85,10 @@ test('Hive device fullscreen from actual live tour keeps camera and paused colon
   await expect(button).toHaveAttribute('aria-pressed','true');await button.click();await expect(game).toHaveAttribute('data-fullscreen-mode','viewport');
  }else{await expect(preview.locator('#fullscreenNotice')).toBeVisible();await expect(preview.locator('#fullscreenStandalone')).toBeVisible();}
  await expect(world).toHaveAttribute('data-view','manual');await expect(preview.locator('#zoomValue')).toHaveText('1.4×');await expect(preview.locator('#pause')).toHaveText('Resume');
- expect(await world.evaluate(c=>[c.width,c.height])).toEqual([960,720]);
+ await expect.poll(()=>world.evaluate(c=>{
+  const target=Math.max(960,Math.min(2560,c.getBoundingClientRect().width*devicePixelRatio));
+  return Math.abs(c.width-target)<4.1&&c.width*3===c.height*4;
+ })).toBe(true);
 });
 test('Evolutia terrain does not select or drag on double clicks and movement still works',async({page,isMobile,browserName})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));

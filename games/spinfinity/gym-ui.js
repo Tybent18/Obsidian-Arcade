@@ -3,7 +3,7 @@
 'use strict';
 const C=root.SpinCatalog,G=root.SpinGyms,V=root.SpinVisuals,$=id=>document.getElementById(id);
 function create({getProfile,onReward,onExitMission,onContinueMission}){
- const board=$('gymBoard'),ctx=board.getContext('2d'),text=(id,v)=>{v=String(v);if($(id).textContent!==v)$(id).textContent=v;};
+ const board=$('gymBoard'),ctx=board.getContext('2d'),resolution=V.boardScale(board,720,1536),text=(id,v)=>{v=String(v);if($(id).textContent!==v)$(id).textContent=v;};
  let selected='atk',session=null,context=null,pointer=null,attempt=0;
  function face(){const p=getProfile(),core=p.core,face=p.loadouts[core].face;return {core,face,key:C.masteryKey(core,face),name:face==='native'?C.wheels[core].nativeName:C.items.face[face].name};}
  function overview(){
@@ -70,7 +70,7 @@ function create({getProfile,onReward,onExitMission,onContinueMission}){
  function line(a,b,color,w=2){ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
  function label(v,x,y,color='#e9f8ff',size=11){ctx.textAlign='center';ctx.font='700 '+size+'px system-ui';ctx.fillStyle=color;ctx.fillText(v,x,y);}
  function draw(){if(!session||!ctx)return;const s=session,d=s.d,color=d.color;
-  ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,360,360);ctx.fillStyle='#0a1726';ctx.fillRect(0,0,360,360);
+  const scale=resolution();ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,360,360);ctx.fillStyle='#0a1726';ctx.fillRect(0,0,360,360);
   const bg=V.load('arena',({atk:'foundry',mass:'nexus',drain:'glacier',dash:'nexus',guard:'foundry',lock:'glacier',spirit:'astral'})[d.gym]);if(V.ready(bg)){ctx.globalAlpha=.48;ctx.drawImage(bg,0,0,360,360);ctx.globalAlpha=1;}
   const g=ctx.createRadialGradient(180,180,10,180,180,180);g.addColorStop(0,'#101c2d30');g.addColorStop(.76,'#07122255');g.addColorStop(1,color+'78');ring(180,180,165,color,g,2);ring(180,180,138,color+'77',null);ring(180,180,96,color+'44',null);
   if(d.gym==='mass'){ring(180,180,94,'#87edc0','#79e9b21a',1.6);if(s.pulse>0)ring(180,180,145*(1-s.pulse/.4),color+'cc',null,4);}

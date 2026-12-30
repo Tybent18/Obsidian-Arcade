@@ -1,5 +1,9 @@
 # Changelog
 
+## Fullscreen rendering quality
+- Adapt Hive and Spinfinity drawing resolution to display size and pixel density, with bounded allocations. Preserve camera framing, simulation coordinates and controls.
+- Tile Evolutia terrain more densely and draw scalable paths. Resize Chainbound effects with the arena and limit enlargement of Numeria’s 200-pixel portraits.
+
 ## Final fullscreen & pointer polish
 - Reflow the six games for device fullscreen or expanded browser view, preserving the square puzzle cells and arena proportions.
 - Separate Hive Protocol’s map camera from device fullscreen; allow the live tour to request fullscreen and offer a standalone link when denied.

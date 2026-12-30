@@ -179,10 +179,10 @@ async function coverage(world,mode='fill'){
   const c=canvas.getBoundingClientRect(),s=canvas.closest('#worldFrame').getBoundingClientRect(),g=canvas.closest('#game').getBoundingClientRect();
   const stage=Math.abs(s.left-g.left)<2&&Math.abs(s.top-g.top)<2&&Math.abs(s.width-g.width)<2&&Math.abs(s.height-g.height)<2&&g.width>=innerWidth-3&&g.height>=innerHeight-3;
   const geometry=mode==='fill'?c.left<=s.left+2&&c.top<=s.top+2&&c.right>=s.right-2&&c.bottom>=s.bottom-2:c.width<=s.width+2&&c.height<=s.height+2;
-  return stage&&geometry&&canvas.width===960&&canvas.height===720&&Math.abs(c.width/c.height-4/3)<.01&&canvas.dataset.view===mode;
+  return stage&&geometry&&canvas.width>=960&&canvas.width<=2560&&canvas.width*3===canvas.height*4&&Math.abs(c.width/c.height-4/3)<.01&&canvas.dataset.view===mode;
  },mode);
 }
-test('Hive immersive world: fixed buffer, menu halts drawing, pan, fit and rotation',async({page})=>{
+test('Hive immersive world: adaptive buffer, menu halts drawing, pan, fit and rotation',async({page})=>{
  test.setTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.setViewportSize({width:390,height:844});
  await page.goto('/games/hive-protocol/index.html');
@@ -206,7 +206,7 @@ test('Hive immersive world: fixed buffer, menu halts drawing, pan, fit and rotat
  await expect(page.locator('#menuToggle')).toBeVisible();expect(errors).toEqual([]);
 });
 
-test('Hive optional device fullscreen never changes framing or backing resolution',async({page})=>{
+test('Hive optional device fullscreen preserves framing with adaptive resolution',async({page})=>{
  test.setTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/games/hive-protocol/index.html');
  const world=page.locator('#world'),game=page.locator('#game');
@@ -219,7 +219,10 @@ test('Hive optional device fullscreen never changes framing or backing resolutio
   await page.locator('#menuToggle').click();await page.locator('#fullscreen').click();await expect(game).toHaveAttribute('data-fullscreen-mode','viewport',{timeout:15000});
  }
  await expect(world).toHaveAttribute('data-view','manual');await expect(page.locator('#zoomValue')).toHaveText('1.4×');await expect(page.locator('#pause')).toHaveText('Resume');
- expect(await world.evaluate(c=>[c.width,c.height])).toEqual([960,720]);expect(errors).toEqual([]);
+ await expect.poll(()=>world.evaluate(c=>{
+  const target=Math.max(960,Math.min(2560,c.getBoundingClientRect().width*devicePixelRatio));
+  return Math.abs(c.width-target)<4.1&&c.width*3===c.height*4;
+ })).toBe(true);expect(errors).toEqual([]);
 });
 
 test('Hive embedded preview stays immersive when device fullscreen is denied',async({page})=>{

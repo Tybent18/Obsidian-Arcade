@@ -37,8 +37,20 @@ function partArt(slot,id){
  const key=slot+':'+id;if(partCache.has(key))return partCache.get(key);
  const c=document.createElement('canvas');c.width=c.height=144;const ctx=c.getContext('2d');ctx.translate(72,72);drawPart(ctx,slot,id,62);const url=c.toDataURL('image/png');partCache.set(key,url);return url;
 }
+// Track the CSS box outside the animation loop. Allocate only before a
+// visible frame, so a hidden tab never clears a board or changes physics.
+function boardScale(canvas,minimum,maximum){
+ let width=0;
+ if(root.ResizeObserver)new ResizeObserver(([entry])=>{width=entry.contentRect.width;}).observe(canvas);
+ return ()=>{
+  const css=root.ResizeObserver?width:canvas.clientWidth;
+  const size=Math.min(maximum,Math.max(minimum,Math.ceil(css*(root.devicePixelRatio||1))));
+  if(css>0&&canvas.width!==size)canvas.width=canvas.height=size;
+  return canvas.width/P.SIZE;
+ };
+}
 function create(canvas){
- const ctx=canvas.getContext('2d'),scale=canvas.width/P.SIZE;
+ const ctx=canvas.getContext('2d'),resolution=boardScale(canvas,900,2048);
  let sparks=[],waves=[],trails={player:[],rival:[]},shake=0,flash=0,floating=[],spirits=[],lastTrail=0;
  function reset(){sparks=[];waves=[];trails={player:[],rival:[]};shake=flash=0;floating=[];spirits=[];lastTrail=0;}
  function particles(x,y,color,n,power=1){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(26+Math.random()*95)*power;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.25+Math.random()*.34,max:.59,color,r:1+2*Math.random()});}if(sparks.length>220)sparks.splice(0,sparks.length-220);}
@@ -85,7 +97,7 @@ function create(canvas){
   ctx.restore();ctx.globalAlpha=1;ctx.shadowBlur=0;
  }
  function draw(s,dt,aim,targetAim){
-  if(!s||!ctx)return;ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,360,360);
+  if(!s||!ctx)return;const scale=resolution();ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,360,360);
   ctx.fillStyle='#0a1321';ctx.fillRect(0,0,360,360);const bg=load('arena',s.arena.art);
   if(ready(bg))ctx.drawImage(bg,0,0,360,360);else{const g=ctx.createRadialGradient(180,180,0,180,180,170);g.addColorStop(0,'#26384c');g.addColorStop(.86,'#172b3c');g.addColorStop(1,s.arena.color);ctx.fillStyle=g;circle(180,180,168);ctx.fill();}
   if(s.arena.variant){const a=s.arena,col=a.color,n=5+a.variant%9;ctx.save();const glow=ctx.createRadialGradient(180,180,25,180,180,180);glow.addColorStop(0,'#0b112110');glow.addColorStop(.65,col+'22');glow.addColorStop(1,col+'8a');ctx.fillStyle=glow;ctx.fillRect(0,0,360,360);ctx.translate(180,180);ctx.strokeStyle=col;ctx.fillStyle=col+'22';ctx.shadowColor=col;ctx.shadowBlur=6;ctx.lineWidth=1.4;ctx.globalAlpha=.7;
@@ -126,7 +138,7 @@ function create(canvas){
  }
  return {draw,consume,reset};
 }
-root.SpinVisuals={path,load,ready,create,partArt};
+root.SpinVisuals={path,load,ready,create,partArt,boardScale};
 })(globalThis);
 
 

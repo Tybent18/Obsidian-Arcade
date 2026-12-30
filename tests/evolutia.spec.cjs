@@ -123,7 +123,10 @@ test('Evolutia walk-up facilities craft food, switch companions, breed and hatch
 test('Evolutia expanded terrain scrolls, creatures animate, and scenic discoveries save without cluttering the field',async({page},info)=>{
  test.setTimeout(90000);const touch=Boolean(info.project.use.hasTouch),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(url);await tap(page,page.locator('#worldTab'),touch);
  await expect(page.locator('#worldAreaIntro')).toBeVisible();await expect(page.locator('#worldAreaIntro')).toBeHidden({timeout:6000});await expect(page.locator('#worldVitals')).toBeHidden();
- const terrain=page.locator('.terrain-region.current');await expect(terrain.locator('.ground-tiles img')).toHaveCount(9);await expect(terrain.locator('.scenery-prop')).toHaveCount(41);
+ const terrain=page.locator('.terrain-region.current');await expect(terrain.locator('svg.terrain-trails path').first()).toBeAttached();
+ const tiles=terrain.locator('.ground-tiles img');
+ expect(await tiles.count()).toBeGreaterThanOrEqual(9);
+ expect((await tiles.first().boundingBox()).width).toBeLessThanOrEqual(Math.max(442,(await terrain.boundingBox()).width/13+2));await expect(terrain.locator('.scenery-prop')).toHaveCount(41);
  expect(await page.locator('#worldSurface').evaluate(el=>el.getBoundingClientRect().width>Math.max(innerWidth,innerHeight)*2.5)).toBe(true);
  await expect.poll(()=>terrain.locator('.ground-tiles img').first().evaluate(el=>el.complete&&el.naturalWidth>0)).toBe(true);
  await tap(page,page.locator('#worldMapToggle'),touch);await expect(page.locator('#worldPanel')).toHaveAttribute('data-camera','fit');
