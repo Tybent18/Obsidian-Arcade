@@ -67,3 +67,22 @@ test('illustrated lobby worlds, player-safe source navigation, and theme audio r
  await page.locator('button[data-mode="developer"]').click();await expect(page.locator('.nav .developer-only')).toBeVisible();
  await page.locator('button[data-mode="player"]').click();await expect(page.locator('.nav .developer-only')).toBeHidden();
 });
+
+test('illustrated backgrounds cover both pages without repeating in any theme',async({page})=>{
+ const ids=['retro','cyber','steam','future','aether','cosmic','obsidian','monolith'];
+ for(const route of ['/','/showcase.html']){
+  await page.goto(route);
+  await expect(page.locator('#theme option')).toHaveCount(ids.length);
+  for(const id of ids){
+   await page.locator('#theme').selectOption(id);
+   await expect(page.locator('html')).toHaveAttribute('data-theme',id);
+   const styles=await page.locator('body').evaluate(body=>{
+    const css=getComputedStyle(body);
+    return {image:css.backgroundImage,sizes:css.backgroundSize.split(',').map(x=>x.trim()),repeats:css.backgroundRepeat.split(',').map(x=>x.trim())};
+   });
+   expect(styles.image,route+' / '+id+' art').toContain('worlds/'+id+'.webp');
+   expect(styles.sizes.every(x=>x==='cover'),route+' / '+id+' sizes').toBe(true);
+   expect(styles.repeats.every(x=>x==='no-repeat'),route+' / '+id+' repeat').toBe(true);
+  }
+ }
+});
