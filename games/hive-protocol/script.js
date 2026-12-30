@@ -107,6 +107,12 @@ function init(){
   }
   if(!view||next.x!==view.x||next.y!==view.y)surface.style.transform="translate("+next.x+"px,"+next.y+"px)";
   view=next;camera.x=view.centerX;camera.y=view.centerY;camera.zoom=view.zoom;cameraUI();
+  // Four-by-three pixel blocks retain the exact map aspect ratio. Never
+  // reallocate on pan. Redraw once even when paused, since resizing clears pixels.
+  const blocks=Math.min(640,Math.max(240,Math.ceil(next.width*(window.devicePixelRatio||1)/4)));
+  if(canvas.width!==blocks*4||canvas.height!==blocks*3){
+   canvas.width=blocks*4;canvas.height=blocks*3;draw();
+  }
  }
  function cameraUI(){
   $("zoomValue").textContent=Number(camera.zoom.toFixed(1))+"×";
@@ -161,7 +167,6 @@ function init(){
  function fallback(x,y,size,key,color){oval(x,y,size*.32,size*.26,"#172920dd");ctx.fillStyle=color||"#e9cc8c";ctx.font="bold "+Math.max(10,size*.38)+"px Arial";ctx.textAlign="center";ctx.fillText(key[0].toUpperCase(),x,y+3);}
  function draw(){
   const art=globalThis.HiveArt,profile=biomes[biome];
-  // Fixed 960 × 720 backing surface; only its CSS position and size ever change.
   ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
   ctx.clearRect(0,0,W,H);ctx.save();
   ctx.imageSmoothingEnabled=true;

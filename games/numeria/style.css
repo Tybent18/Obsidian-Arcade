@@ -77,7 +77,7 @@ body[data-arcade-expanded=true] #game{max-width:none}
 @media(min-width:901px){
  body[data-arcade-expanded=true] .game-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,2vw,28px)}
  body[data-arcade-expanded=true] .arena{min-height:clamp(250px,36dvh,460px)}
- body[data-arcade-expanded=true] .portrait{max-width:clamp(190px,28dvh,360px)}
+ body[data-arcade-expanded=true] .portrait{max-width:clamp(190px,28dvh,220px)}
  body[data-arcade-expanded=true] .fighter strong{font-size:clamp(14px,1.3vw,20px)}
  body[data-arcade-expanded=true] .fighter small,body[data-arcade-expanded=true] .spells button,body[data-arcade-expanded=true] .support-actions button{font-size:14px}
  body[data-arcade-expanded=true] .hand button{min-height:clamp(52px,7dvh,85px);font-size:clamp(20px,2vw,30px)}
