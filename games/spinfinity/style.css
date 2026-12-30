@@ -230,3 +230,6 @@ body[data-screen=battle][data-immersive=true],html:fullscreen body[data-screen=b
  .ability-rail .function-action{min-height:42px;padding:3px 2px;gap:2px;margin-top:3px;line-height:1.05}
  .ability-rail .function-action b{font-size:8px;line-height:1.05}
 }
+
+/* Task completion choices stay attached to the result, including in fullscreen. */
+.result-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}.result-actions button{min-height:38px;white-space:normal;font-size:12px;padding:6px;line-height:1.2}.gym-result-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;grid-column:1/-1}.gym-result-actions[hidden],.gym-result-actions button[hidden]{display:none!important}.gym-result-actions #gymContinue{grid-column:1/-1;white-space:normal}.gym-result-actions #gymRetry{grid-column:auto!important}.gym-result-actions button{white-space:normal;line-height:1.25}.result{z-index:5}@media(max-height:520px) and (orientation:landscape){.result-actions{margin-top:6px;gap:4px}.result-actions button{font-size:10px;min-height:28px;padding:4px}}
