@@ -202,7 +202,7 @@ function init(){
   }
   $('enemyDarkMark').hidden=match.e.b.type!=='dark';
   const module=C.items.function[own.function];$('functionAction').hidden=false;$('functionArt').hidden=!module?.cost;
-  if(module?.cost){image('functionArt','module',own.function,module.name);text('functionName',module.name);$('functionAction').style.setProperty('--module-color',module.color);$('functionAction').title=module.desc;}else{text('functionName','Not equipped');text('functionHint','Equip in Workshop');text('functionState','Locked');$('functionAction').disabled=true;$('functionAction').title='Equip a Special Ability module in the Workshop';}
+  if(module?.cost){image('functionArt','module',own.function,module.name);text('functionName',module.name);$('functionAction').style.setProperty('--module-color',module.color);$('functionAction').title=module.desc;}else{text('functionName','Not equipped');text('functionHint','Equip in Workshop');text('functionState','Locked');$('functionAction').disabled=true;$('functionAction').dataset.ready='false';$('functionAction').dataset.active='false';$('functionAction').classList.remove('active');$('functionAction').style.removeProperty('--module-color');$('functionAction').title='Equip a Special Ability module in the Workshop';}
   const enemyModule=C.items.function[match.e.b.function];$('enemyFunction').hidden=!enemyModule?.cost;
   if(enemyModule?.cost){image('enemyFunctionArt','module',match.e.b.function,enemyModule.name);text('enemyFunctionName',enemyModule.name);$('enemyFunction').style.setProperty('--module-color',enemyModule.color);$('enemyFunction').title=enemyModule.desc;}
   compare();renderJourney();

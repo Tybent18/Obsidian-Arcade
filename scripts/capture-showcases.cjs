@@ -38,7 +38,9 @@ async function record(browser,slug,url,actions){
  console.log('CAPTURED',slug,videos[slug]);
 }
 async function interfaceScene(p){
- await p.locator('#games article').first().waitFor();await p.locator('#games .cover img').first().evaluate(img=>img.decode());await poster(p,'arcade-interface');
+ await p.locator('#games article').first().waitFor();await p.locator('#games .cover img').first().evaluate(img=>img.decode());
+ assert(await p.locator('#games .play').evaluateAll(links=>links.length===6&&links.every(a=>a.getBoundingClientRect().bottom<=innerHeight+1)), 'All six Play buttons must be visible in the desktop lobby');
+ await poster(p,'arcade-interface');
  for(const theme of ['cyber','steam','future','retro','aether','cosmic','monolith','obsidian']){await p.locator('#theme').selectOption(theme);await pause(p,800);}
  await p.locator('#library').scrollIntoViewIfNeeded();await pause(p,800);
  await clickAndPause(p,'button[data-layout="cabinet"]',1300);

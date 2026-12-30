@@ -27,7 +27,7 @@ Player mode hides the source-navigation links; Developer mode merely displays pu
 
 [Full walkthrough](demos/arcade-interface.mp4) · [Interactive tour](https://tybent18.github.io/Obsidian-Arcade/showcase.html#tour)
 
-Eight visual themes (luxury, cyberpunk, steampunk, futuristic, retro, fantasy, cosmic and minimalist), three catalog layouts, Player and Developer modes, search, category filters, favorites, recent launches, local milestones and optional synthesized ambience in the playable arcade. Showcase recordings are silent; select the GIF to open its MP4. The live arcade uses current gameplay screenshots and versioned recordings on every game card.
+Eight visual themes (luxury, cyberpunk, steampunk, futuristic, retro, fantasy, cosmic and minimalist), three catalog layouts, Player and Developer modes, search, category filters, favorites, recent launches, local milestones and optional original theme-specific music in the playable arcade. Showcase recordings are silent; select the GIF to open its MP4. The live arcade uses current gameplay screenshots and versioned recordings on every game card.
 
 ## Game index
 
