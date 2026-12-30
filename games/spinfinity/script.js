@@ -272,7 +272,8 @@ function init(){
     else if(journeyWin){const next=C.nextJourneyBattle(profile.stage,matchStage);text('resultReward',replay?'Replay complete · no repeat rewards · Next battle '+next:'Journey complete · no additional rewards');}
     else text('resultReward',mode==='duel'?'Return stronger in the next attempt.':'Practice / exhibition · no credits');
     $('battlePanel').dataset.journeyWin=String(journeyWin);text('reset',journeyWin?'Exit to Journey':'Reset bout');
-    $('launch').disabled=false;text('launch',journeyWin?'Next match':e.result==='lose'?'Retry bout':'New bout');$('setupFields').disabled=false;$('garageFields').disabled=false;$('abilityFields').disabled=false;renderGarage();renderShop();renderJourney();
+    $('launch').disabled=false;text('launch',journeyWin?'Next match':e.result==='lose'?'Retry bout':'New bout');
+    text('resultContinue',journeyWin?'Next battle →':e.result==='lose'?'Retry bout':mode==='training'?'Continue practice':'New bout');text('resultExit',mode==='duel'?'Exit to Journey':'Exit to setup');$('resultContinue').focus({preventScroll:true});$('setupFields').disabled=false;$('garageFields').disabled=false;$('abilityFields').disabled=false;renderGarage();renderShop();renderJourney();
    }
   }
  }
@@ -283,6 +284,8 @@ function init(){
  if(match.state==='ready')start(dx,dy,strength);else if(match.state==='battle'&&P.dash(match,dx,dy)){actionEvents();ui();}}
  $('launch').onclick=()=>{if(match.state==='end'){if(mode==='duel'&&match.result==='win')continueJourney();else setup();return;}start();};
  $('reset').onclick=()=>{if(mode==='duel'&&match.result==='win')exitJourney();else setup();};
+ $('resultContinue').onclick=()=>{if(match.state==='end')$('launch').click();};
+ $('resultExit').onclick=()=>{if(match.state!=='end')return;if(mode==='duel')exitJourney();else{setup();tab('setup',true);}};
  function selectAim(x,y){if(!pendingDive)return;const p=P.aimTarget(match,x,y);if(!p)return;Object.assign(pendingDive,p,{selected:true});$('confirmAim').disabled=false;canvas.dataset.aimX=p.x;canvas.dataset.aimY=p.y;text('status','Landing point set. Adjust or confirm your descent.');}
  function cancelAim(){pendingDive=null;pointer=null;$('aimPanel').hidden=true;text('status','Aim cancelled.');ui();}
  function confirmAim(){if(!pendingDive?.selected)return;const {x,y}=pendingDive;
@@ -345,7 +348,7 @@ function init(){
   const dir=directions[e.key.toLowerCase()];if(dir&&match.state!=='end'){e.preventDefault();move(...dir);}
  });
  function frame(now){const dt=Math.min(.05,(now-(last||now))/1000);last=now;if(activeTab==='battle'){if(match.state==='battle'&&!pendingDive){P.tick(match,dt);actionEvents();ui();}visual.draw(match,dt,aim,pendingDive);}else if(activeTab==='gyms')gymUI.frame(dt);requestAnimationFrame(frame);}
- const gymUI=globalThis.SpinGymUI.create({getProfile:()=>profile,onReward:()=>{save();setup();},onExitMission:()=>tab('journey',true)});
+ const gymUI=globalThis.SpinGymUI.create({getProfile:()=>profile,onReward:()=>{save();setup();},onExitMission:()=>tab('journey',true),onContinueMission:()=>{prepareJourney();tab('battle');$('launch').focus();}});
  setup();tab(query.get('screen')==='battle'?'battle':query.get('screen')==='journey'?'journey':query.get('screen')==='gyms'?'gyms':'setup');requestAnimationFrame(frame);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 const C=root.SpinCatalog,G=root.SpinGyms,V=root.SpinVisuals,$=id=>document.getElementById(id);
-function create({getProfile,onReward,onExitMission}){
+function create({getProfile,onReward,onExitMission,onContinueMission}){
  const board=$('gymBoard'),ctx=board.getContext('2d'),text=(id,v)=>{v=String(v);if($(id).textContent!==v)$(id).textContent=v;};
  let selected='atk',session=null,context=null,pointer=null,attempt=0;
  function face(){const p=getProfile(),core=p.core,face=p.loadouts[core].face;return {core,face,key:C.masteryKey(core,face),name:face==='native'?C.wheels[core].nativeName:C.items.face[face].name};}
@@ -19,13 +19,13 @@ function create({getProfile,onReward,onExitMission}){
  const actionLabel={atk:'Strike',mass:'Brace',drain:'Dash',dash:'Dash',guard:'Raise barrier',lock:'Launch',spirit:'Synchronize'};
  const guidance={atk:'Tap crystals or position the cursor and Strike. Every strike costs spin.',mass:'Steer back toward the inner circle and Brace immediately after knockback pulses. Counter the required number before time expires.',drain:'Collect the required energy orbs and survive until time expires. Avoid red friction fields.',dash:'Tap or steer through the numbered gates in order. Use Dash to beat the clock.',guard:'Raise the barrier just before each incoming projectile reaches the top.',lock:'Position the aim anchor. Watch the moving crosshair and launch when it covers the mark.',spirit:'Synchronize when the moving pulse enters the highlighted focus window.'};
  function open(gym,level,mission=null){
-  context={...face(),gym,level,mission};reset();$('gymOverview').hidden=true;$('gymSession').hidden=false;document.body.dataset.gymSession='true';window.scrollTo({top:0,behavior:'auto'});board.focus({preventScroll:true});
+  if(!mission)selected=gym;context={...face(),gym,level,mission};reset();$('gymOverview').hidden=true;$('gymSession').hidden=false;document.body.dataset.gymSession='true';window.scrollTo({top:0,behavior:'auto'});board.focus({preventScroll:true});
  }
  function reset(){
   if(!context)return;session=G.create(context.gym,context.level,(context.mission?.stage||context.level*71)+Math.imul(++attempt,619));pointer=null;
   text('gymTitle',session.d.title);text('gymMission',context.mission?context.mission.name:context.gym==='spirit'&&context.core==='dark'?'DARK GYM':C.gyms[context.gym].name);
   text('gymObjective',guidance[context.gym]+' '+(context.mission?'First clear: +'+context.mission.credits+' credits and +'+context.mission.points+' points.':'First clear: '+session.d.bonus+'.'));
-  text('gymAction',actionLabel[context.gym]);$('gymDirection').hidden=!['atk','mass','drain','dash','lock'].includes(context.gym);$('gymResult').hidden=true;$('gymRetry').hidden=true;$('gymStart').hidden=false;$('gymAction').hidden=true;hud();draw();
+  text('gymAction',actionLabel[context.gym]);$('gymDirection').hidden=!['atk','mass','drain','dash','lock'].includes(context.gym);$('gymResult').hidden=true;$('gymResultActions').hidden=true;$('gymContinue').hidden=true;$('gymRetry').hidden=true;$('gymStart').hidden=false;$('gymAction').hidden=true;hud();draw();
  }
  function show(){leave();overview();}
  function leave(){delete document.body.dataset.gymSession;session=null;context=null;pointer=null;$('gymSession').hidden=true;$('gymOverview').hidden=false;}
@@ -33,13 +33,38 @@ function create({getProfile,onReward,onExitMission}){
  function hud(){if(!session)return;const s=session,d=s.d;
   text('gymScore',s.score+' / '+d.goal);text('gymTime',Math.max(0,d.time-s.elapsed).toFixed(1)+'s');text('gymSpinLabel',['mass','guard'].includes(d.gym)?'Integrity':'Spin');text('gymSpin',Math.max(0,Math.ceil(['mass','guard'].includes(d.gym)?s.integrity:s.spin))+'%');text('gymFeedback',s.feedback);$('gymAction').disabled=s.status!=='active'||s.cooldown>0;
  }
+ function nextDrill(){
+  if(!context||context.mission)return null;
+  const p=getProfile(),{key,gym,level}=context;
+  if(level<10&&C.gymUnlocked(p,key,gym,level+1))return {gym,level:level+1};
+  // At a gym boundary, find the next unfinished gym, wrapping once if needed.
+  const order=Object.keys(C.gyms),i=order.indexOf(gym);
+  for(let offset=1;offset<order.length;offset++){
+   const id=order[(i+offset)%order.length],next=C.masteryProgress(p,key,id)+1;
+   if(next<=10&&C.gymUnlocked(p,key,id,next))return {gym:id,level:next};
+  }
+  return null;
+ }
+ function exitDrill(){const mission=context?.mission;leave();if(mission)onExitMission();else overview();}
+ function continueDrill(){
+  if(session?.status!=='passed'||!context)return;
+  if(context.mission){leave();onContinueMission();return;}
+  const next=nextDrill();if(next)open(next.gym,next.level);
+ }
  function reward(){
   const s=session,p=getProfile(),c=context;if(!s||!c||s.reported)return;s.reported=true;
   let msg;if(s.status==='passed'){let awarded=c.mission?C.completeMission(p,c.mission.stage):C.completeGym(p,c.core,c.face,c.gym,c.level);
    msg=awarded?(c.mission?'Bonus trial cleared! +'+c.mission.credits+' credits · +'+c.mission.points+' tuning points.':'Drill cleared! Permanent '+s.d.bonus+' for '+c.name+'.'):'Drill cleared again! Mastery / rewards already earned.';
    if(awarded)onReward();overview();
   }else msg='Drill failed. '+s.feedback;
-  $('gymResult').dataset.status=s.status;text('gymResult',msg);$('gymResult').hidden=false;$('gymAction').hidden=true;$('gymRetry').hidden=false;
+  const passed=s.status==='passed',next=passed?nextDrill():null,canContinue=passed&&!!(c.mission||next);
+  if(passed&&!c.mission&&!next)msg+=' All 70 drills mastered for this faceplate!';
+  $('gymResult').dataset.status=s.status;text('gymResult',msg);$('gymResult').hidden=false;$('gymAction').hidden=true;$('gymDirection').hidden=true;
+  $('gymResultActions').hidden=false;$('gymContinue').hidden=!canContinue;
+  if(canContinue)text('gymContinue',c.mission?'Continue journey →':next.gym===c.gym?'Next drill → '+G.drill(next.gym,next.level).title:'Next gym → '+C.gyms[next.gym].name);
+  text('gymRetry',passed?'Replay drill':'Retry drill');$('gymRetry').hidden=false;
+  text('gymResultExit',c.mission?'Exit to Journey':'Exit to gyms');
+  $(canContinue?'gymContinue':'gymRetry').focus();
  }
  function ring(x,y,r,stroke,fill,w=1.5){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.lineWidth=w;ctx.strokeStyle=stroke;ctx.stroke();}}
  function line(a,b,color,w=2){ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
@@ -62,7 +87,7 @@ function create({getProfile,onReward,onExitMission}){
  function frame(dt){if(!session)return;if(session.status==='active')G.tick(session,dt);hud();draw();if(['passed','failed'].includes(session.status))reward();}
  function action(){if(session){G.action(session);hud();}}
  $('gymStart').onclick=()=>{if(G.begin(session)){$('gymStart').hidden=true;$('gymAction').hidden=false;board.focus({preventScroll:true});hud();}};
- $('gymAction').onclick=action;$('gymRetry').onclick=reset;$('gymExit').onclick=()=>{const mission=context?.mission;leave();if(mission)onExitMission();else overview();};
+ $('gymAction').onclick=action;$('gymRetry').onclick=()=>{reset();$('gymStart').focus();};$('gymExit').onclick=$('gymResultExit').onclick=exitDrill;$('gymContinue').onclick=continueDrill;
  function pos(e){const r=board.getBoundingClientRect();return [(e.clientX-r.left)*360/r.width,(e.clientY-r.top)*360/r.height];}
  board.addEventListener('pointerdown',e=>{if(!session||e.button!==0)return;pointer=e.pointerId;board.setPointerCapture(pointer);G.point(session,...pos(e));});
  board.addEventListener('pointermove',e=>{if(session&&pointer===e.pointerId&&session.d.gym!=='atk')G.point(session,...pos(e));});
