@@ -3,7 +3,7 @@
     "slug": "arcade-interface",
     "title": "Obsidian Arcade — Interface & Navigation",
     "kind": "Arcade walkthrough",
-    "description": "Explore the actual arcade: switch themes and layouts, filter games and browse current version information.",
+    "description": "Explore the actual arcade: eight visual styles, three layouts, current gameplay thumbnails, theme selection and game filtering.",
     "cover": "assets/obsidian.svg",
     "video": "demos/arcade-interface.mp4",
     "preview": "demos/previews/arcade-interface.gif",
@@ -82,13 +82,13 @@
   {
     "slug": "spinfinity",
     "title": "Spinfinity",
-    "kind": "Spinning-top battle simulator · V0.9.0",
-    "description": "24 stadiums, 166 battles per expedition, customizable spinning tops, seven practice gyms and animated special moves.",
+    "kind": "Spinning-top battle simulator · V0.9.1",
+    "description": "24 stadiums, customizable tops, animated special moves, responsive WASD, arrows and mouse controls, plus an immersive fullscreen battle view.",
     "cover": "assets/covers/spinfinity.svg",
     "details": "index.html?game=spinfinity",
     "video": "demos/spinfinity.mp4",
     "preview": "demos/previews/spinfinity.gif",
     "poster": "demos/posters/spinfinity.jpg",
-    "version": "0.9.0"
+    "version": "0.9.1"
   }
 ]

@@ -59,7 +59,7 @@ test('Spinfinity battle controls, stats, and rivals fit compact portrait and lan
  await page.locator('#setupTab').click();await page.locator('#enterBattle').click();
  for(const [width,height] of [[320,568],[390,844],[568,320],[667,375],[844,390],[915,412],[1280,720]]){
   await page.setViewportSize({width,height});
-  const overflow=await page.evaluate(()=>{const ids=['arena','playerCard','enemyCard','playerStats','enemyStats','playerSpirit','enemySpirit','darkAwaken','special','dark','raw','functionAction','enemyBurst','enemyDark','enemyRaw','enemyFunction','launch','reset','leaveBattle'];return ids.map(id=>{const r=document.getElementById(id).getBoundingClientRect();return {id,x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};}).filter(r=>r.width<=0||r.height<=0||r.x<-.5||r.y<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5);});
+  const overflow=await page.evaluate(()=>{const ids=['arena','playerCard','enemyCard','playerStats','enemyStats','playerSpirit','enemySpirit','darkAwaken','special','dark','raw','functionAction','enemyBurst','enemyDark','enemyRaw','enemyFunction','launch','reset','fullscreen','leaveBattle'];return ids.map(id=>{const r=document.getElementById(id).getBoundingClientRect();return {id,x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};}).filter(r=>r.width<=0||r.height<=0||r.x<-.5||r.y<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5);});
   expect(overflow,`Controls outside ${width}×${height}`).toEqual([]);
   const sides=await page.evaluate(()=>{const a=document.querySelector('#arena').getBoundingClientRect(),p=document.querySelector('#special').getBoundingClientRect(),e=document.querySelector('#enemyBurst').getBoundingClientRect();return p.right<=a.left+1&&e.left>=a.right-1;});expect(sides).toBe(true);
  }
@@ -140,4 +140,37 @@ test('Spinfinity practice gyms show ten sequenced drills and award persistent ma
  for(let i=0;i<4;i++){await expect.poll(()=>page.evaluate(()=>window.__gym.cooldown)).toBe(0);const o=await page.evaluate(()=>window.__gym.objects[0]);const b=await page.locator('#gymBoard').boundingBox();await page.locator('#gymBoard').click({position:{x:o.x*b.width/360,y:o.y*b.height/360}});}
  await expect(page.locator('#gymResult')).toContainText('Permanent');await page.locator('#gymExit').click();await expect(page.locator('.gym-drill[data-level="2"]')).toBeEnabled();await expect(page.locator('#gymMastery')).toHaveText('1/70 mastery');
  await page.reload();await expect(page.locator('#gymMastery')).toHaveText('1/70 mastery');await page.locator('#garageTab').click();await expect(page.locator('#masterySummary')).toContainText('1/70');
+});
+
+test('Spinfinity desktop WASD, arrows, and pointer work even after button focus',async({page})=>{
+ await page.goto(url+'?tour=1&mode=training&core=control&arena=astral');
+ await page.locator('#enterBattle').click();
+ await expect(page.locator('#launch')).toBeFocused();
+ await page.keyboard.press('d');await expect(page.locator('#readyPrompt')).toBeHidden();
+ await page.locator('#reset').focus();await page.keyboard.press('ArrowRight');await expect(page.locator('#dashes')).toHaveText('1');
+ await expect(page.locator('#dashStatus')).toHaveText('Dash ready');
+ await page.keyboard.press('a');await expect(page.locator('#dashes')).toHaveText('2');
+ await expect(page.locator('#dashStatus')).toHaveText('Dash ready');
+ const arena=page.locator('#arena'),box=await arena.boundingBox();
+ await arena.click({position:{x:box.width*.5,y:box.height*.5}});await expect(page.locator('#dashes')).toHaveText('3');
+ await page.locator('#reset').click();await expect(page.locator('#readyPrompt')).toBeVisible();
+ await arena.click({position:{x:box.width*.70,y:box.height*.35}});await expect(page.locator('#readyPrompt')).toBeHidden();
+});
+test('Spinfinity fullscreen fallback preserves live battle and exits without reset',async({page})=>{
+ await page.addInitScript(()=>Object.defineProperty(HTMLElement.prototype,'requestFullscreen',{configurable:true,value:()=>Promise.reject(new Error('Fullscreen blocked'))}));
+ await page.goto(url+'?tour=1&mode=training&core=control&arena=astral');await page.locator('#enterBattle').click();
+ await page.keyboard.press('d');await page.keyboard.press('ArrowRight');await expect(page.locator('#dashes')).toHaveText('1');
+ await page.locator('#fullscreen').click();await expect(page.locator('body')).toHaveAttribute('data-immersive','true');await expect(page.locator('#fullscreen')).toHaveAttribute('aria-pressed','true');
+ await page.keyboard.press('Escape');await expect(page.locator('#fullscreen')).toHaveAttribute('aria-pressed','false');
+ await expect(page.locator('#dashes')).toHaveText('1');await expect(page.locator('#readyPrompt')).toBeHidden();
+});
+
+test('Spinfinity fullscreen toggle uses native fullscreen when available or immersive fallback',async({page})=>{
+ await page.goto(url+'?tour=1&mode=training&core=control&arena=astral');
+ await page.locator('#enterBattle').click();await page.locator('#fullscreen').click();
+ await expect(page.locator('#fullscreen')).toHaveAttribute('aria-pressed','true');
+ expect(await page.evaluate(()=>Boolean(document.fullscreenElement)||document.body.dataset.immersive==='true')).toBe(true);
+ await expect(page.locator('#readyPrompt')).toBeVisible();await page.locator('#fullscreen').click();
+ await expect(page.locator('#fullscreen')).toHaveAttribute('aria-pressed','false');
+ await expect(page.locator('#readyPrompt')).toBeVisible();
 });

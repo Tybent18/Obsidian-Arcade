@@ -29,3 +29,21 @@ test('mobile catalog stays within viewport',async({page})=>{
   await page.setViewportSize({width:390,height:844});await page.goto('/');await expect(page.locator('#games article')).toHaveCount(games.length);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
+
+test('all eight themes persist across arcade and showcase; current screenshots and videos are linked',async({page})=>{
+ await page.goto('/');await expect(page.locator('#games article')).toHaveCount(6);
+ const themes=['obsidian','cyber','steam','future','retro','aether','cosmic','monolith'];
+ await expect(page.locator('#theme option')).toHaveCount(themes.length);
+ for(const theme of themes){await page.locator('#theme').selectOption(theme);await expect(page.locator('html')).toHaveAttribute('data-theme',theme);}
+ await page.locator('#theme').selectOption('steam');
+ await expect(page.locator('#games [aria-label^="Watch demo:"]')).toHaveCount(6);
+ await expect(page.locator('#games .cover img').first()).toHaveAttribute('src',/demos\/posters\/.*\.jpg\?rev=/);
+ await page.locator('#games [aria-label="Watch demo: Spinfinity"]').click();
+ await expect(page.locator('#videoDialog')).toBeVisible();
+ await expect(page.locator('#video')).toHaveAttribute('poster',/spinfinity\.jpg\?rev=/);
+ await expect(page.locator('#video')).toHaveAttribute('src',/spinfinity\.mp4\?rev=/);
+ await page.locator('#closeVideo').click();
+ await page.goto('/showcase.html');await expect(page.locator('#theme')).toHaveValue('steam');
+ await page.locator('#theme').selectOption('future');
+ await page.goto('/');await expect(page.locator('#theme')).toHaveValue('future');
+});

@@ -32,14 +32,14 @@ async function record(browser,slug,url,actions){
   assert.deepEqual(errors,[],slug+' JS errors');assert.deepEqual(missing,[],slug+' missing assets');
  } finally {await context.close();}
  const input=await video.path(),output=path.join(out,slug+'.mp4');
- ff(['-i',input,'-an','-vf','scale=1152:720:flags=lanczos,fps=20,setsar=1','-c:v','libx264','-threads','2','-preset','fast','-crf','24','-pix_fmt','yuv420p','-movflags','+faststart',output]);
+ ff(['-ss','1.0','-i',input,'-an','-vf','scale=1152:720:flags=lanczos,fps=20,setsar=1','-c:v','libx264','-threads','2','-preset','fast','-crf','24','-pix_fmt','yuv420p','-movflags','+faststart',output]);
  const meta=probe(output);assert(Number(meta.format.duration)>4,slug+' capture too short');
  videos[slug]={seconds:Number(meta.format.duration),bytes:statSync(output).size};
  console.log('CAPTURED',slug,videos[slug]);
 }
 async function interfaceScene(p){
  await p.locator('#games article').first().waitFor();await poster(p,'arcade-interface');
- await p.locator('#theme').selectOption('cyber');await pause(p,850);
+ for(const theme of ['cyber','steam','future','retro','aether','cosmic','monolith','obsidian']){await p.locator('#theme').selectOption(theme);await pause(p,800);}
  await p.locator('#library').scrollIntoViewIfNeeded();await pause(p,800);
  await clickAndPause(p,'[data-layout="cabinet"]',1300);
  await clickAndPause(p,'[data-layout="library"]',800);
@@ -104,8 +104,15 @@ async function spinfinity(p){
  await p.locator('#buildArt').evaluate(img=>img.decode());
  await p.locator('#build').selectOption('control');await p.locator('#pilot').selectOption('noa');await p.locator('#burstSelect').selectOption('pulse');
  await pause(p,1100);await clickAndPause(p,'#setupTab',650);await clickAndPause(p,'#enterBattle',900);
- await poster(p,'spinfinity');await clickAndPause(p,'#launch',950);await clickAndPause(p,'#special',2000);
- await p.keyboard.down('ArrowRight');await pause(p,1500);await p.keyboard.up('ArrowRight');await pause(p,1400);
+ await poster(p,'spinfinity');await p.keyboard.press('d');await p.locator('#readyPrompt').waitFor({state:'hidden'});await pause(p,400);await clickAndPause(p,'#special',1000);
+ await p.keyboard.press('ArrowRight');await pause(p,250);
+ assert.equal(await p.locator('#dashes').textContent(),'1','Arrow dash did not trigger');
+ await p.waitForFunction(()=>document.getElementById('dashStatus').textContent==='Dash ready');
+ await p.locator('#arena').click({position:{x:100,y:100}});await pause(p,650);
+ assert.equal(await p.locator('#dashes').textContent(),'2','Mouse dash did not trigger');
+ await p.waitForFunction(()=>document.getElementById('dashStatus').textContent==='Dash ready');
+ await p.keyboard.press('s');await pause(p,600);
+ assert.equal(await p.locator('#dashes').textContent(),'3','WASD dash did not trigger');
  assert.equal(await p.locator('#abilities').textContent(),'1');
 }
 function buildTrailer(){

@@ -1,56 +1,56 @@
 {
-  "sourceCommit": "b447fcd63493664b5d8fcbfa24e27cd742fddddc",
-  "capturedAt": "2026-12-29T23:41:33.322Z",
+  "sourceCommit": "16434498c85c509818b4b0feeddeca11f61dd817",
+  "capturedAt": "2026-12-30T01:18:46.203Z",
   "audio": "none",
   "method": "Playwright Chromium browser gameplay",
   "recordings": [
     {
       "slug": "arcade-interface",
       "version": null,
-      "seconds": 11.5,
-      "bytes": 546920
+      "seconds": 14.6,
+      "bytes": 1132417
     },
     {
       "slug": "arcade-collection",
       "version": null,
       "seconds": 35,
-      "bytes": 2238464
+      "bytes": 2124233
     },
     {
       "slug": "chainbound",
       "version": "0.3",
-      "seconds": 13.35,
-      "bytes": 1759347
+      "seconds": 13.1,
+      "bytes": 1724391
     },
     {
       "slug": "evolutia",
       "version": "0.6.1",
-      "seconds": 14.3,
-      "bytes": 1580430
+      "seconds": 13.25,
+      "bytes": 1483124
     },
     {
       "slug": "hive-protocol",
       "version": "0.5",
-      "seconds": 17.1,
-      "bytes": 2362490
+      "seconds": 15.95,
+      "bytes": 2295290
     },
     {
       "slug": "numeria",
       "version": "0.3",
-      "seconds": 10,
-      "bytes": 583290
+      "seconds": 9.1,
+      "bytes": 504817
     },
     {
       "slug": "paradox",
       "version": "0.3",
-      "seconds": 11.95,
-      "bytes": 347248
+      "seconds": 11,
+      "bytes": 256549
     },
     {
       "slug": "spinfinity",
-      "version": "0.9.0",
-      "seconds": 13.8,
-      "bytes": 1051487
+      "version": "0.9.1",
+      "seconds": 10.3,
+      "bytes": 867549
     }
   ]
 }
