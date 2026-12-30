@@ -32,7 +32,7 @@ for(const [slug,root,play,secondary] of menuGames){
   if(!isMobile&&slug==='chainbound'){
    // The entire square board and chain/ultimate controls must fit in a typical
    // monitor and laptop viewport, not simply fill the width and spill below.
-   const fits=()=>page.evaluate(()=>['board','commit','ultimate'].every(id=>{const r=document.getElementById(id).getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+2;}));
+   const fits=()=>page.evaluate(()=>{const ids=['board','commit','ultimate'],bounds=ids.map(id=>document.getElementById(id).getBoundingClientRect());return Math.abs(bounds[0].width-bounds[0].height)<2&&bounds.every(r=>r.top>=0&&r.bottom<=innerHeight+2);});
    await expect.poll(fits).toBe(true);
    await page.setViewportSize({width:1366,height:768});await expect.poll(fits).toBe(true);
   }
@@ -83,7 +83,7 @@ test('Evolutia terrain does not select or drag on double clicks and movement sti
  await page.goto('/games/evolutia/index.html');await page.locator('#worldTab').click();
  const stage=page.locator('#worldStage'),player=page.locator('#worldPlayer');
  await expect(stage).toBeVisible();await expect(page.locator('#worldTerrain .ground-tiles img').first()).toBeAttached();
- await expect.poll(()=>stage.evaluate(e=>getComputedStyle(e).userSelect)).toBe('none');
+ await expect.poll(()=>stage.evaluate(e=>{const style=getComputedStyle(e);return style.getPropertyValue('user-select')||style.getPropertyValue('-webkit-user-select');})).toBe('none');
  const image=page.locator('#worldTerrain .ground-tiles img').first();
  expect(await image.evaluate(e=>e.dispatchEvent(new Event('dragstart',{bubbles:true,cancelable:true})))).toBe(false);
  const r=await stage.boundingBox(),pos=()=>player.evaluate(e=>e.style.left+':'+e.style.top);

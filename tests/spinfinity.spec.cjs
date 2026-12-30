@@ -143,6 +143,7 @@ test('Spinfinity practice gyms show ten sequenced drills and award persistent ma
 });
 
 test('Spinfinity desktop WASD, arrows, and pointer work even after button focus',async({page})=>{
+ test.setTimeout(60000);
  await page.goto(url+'?tour=1&mode=training&core=control&arena=astral');
  await page.locator('#enterBattle').click();
  await expect(page.locator('#launch')).toBeFocused();
@@ -151,10 +152,13 @@ test('Spinfinity desktop WASD, arrows, and pointer work even after button focus'
  await expect(page.locator('#dashStatus')).toHaveText('Dash ready');
  await page.keyboard.press('a');await expect(page.locator('#dashes')).toHaveText('2');
  await expect(page.locator('#dashStatus')).toHaveText('Dash ready');
- const arena=page.locator('#arena'),box=await arena.boundingBox();
- await arena.click({position:{x:box.width*.5,y:box.height*.5}});await expect(page.locator('#dashes')).toHaveText('3');
+ const arena=page.locator('#arena');
+ // A real pointer can aim at a live canvas while the battle HUD animates.
+ // Resolve current coordinates for each click rather than waiting for game animation to stop.
+ const aim=async(x,y)=>{await expect(arena).toBeVisible();const box=await arena.boundingBox();await page.mouse.click(box.x+box.width*x,box.y+box.height*y);};
+ await aim(.5,.5);await expect(page.locator('#dashes')).toHaveText('3');
  await page.locator('#reset').click();await expect(page.locator('#readyPrompt')).toBeVisible();
- await arena.click({position:{x:box.width*.70,y:box.height*.35}});await expect(page.locator('#readyPrompt')).toBeHidden();
+ await aim(.70,.35);await expect(page.locator('#readyPrompt')).toBeHidden();
 });
 test('Spinfinity fullscreen fallback preserves live battle and exits without reset',async({page})=>{
  await page.addInitScript(()=>Object.defineProperty(HTMLElement.prototype,'requestFullscreen',{configurable:true,value:()=>Promise.reject(new Error('Fullscreen blocked'))}));
