@@ -57,7 +57,7 @@ test('illustrated lobby worlds, player-safe source navigation, and theme audio r
  await page.locator('#sound').click();await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','true');
  for(const id of ids){
   await page.locator('#theme').selectOption(id);await expect(page.locator('html')).toHaveAttribute('data-theme',id);
-  await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.body).backgroundImage)).toContain('worlds/'+id+'.webp');
+  await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.body,getComputedStyle(document.body,'::before').position==='fixed'?'::before':null).backgroundImage)).toContain('worlds/'+id+'.webp');
   expect((await request.get('/assets/worlds/'+id+'.webp')).ok()).toBe(true);
   expect((await request.get('/assets/music/'+id+'.mp3')).ok()).toBe(true);
   await expect.poll(()=>page.evaluate(()=>window.musicEvents.filter(x=>x[0]==='play').at(-1)?.[1])).toBe('assets/music/'+id+'.mp3');
@@ -77,7 +77,8 @@ test('illustrated backgrounds cover both pages without repeating in any theme',a
    await page.locator('#theme').selectOption(id);
    await expect(page.locator('html')).toHaveAttribute('data-theme',id);
    const styles=await page.locator('body').evaluate(body=>{
-    const css=getComputedStyle(body);
+    const layer=getComputedStyle(body,'::before');
+    const css=layer.position==='fixed'?layer:getComputedStyle(body);
     return {image:css.backgroundImage,sizes:css.backgroundSize.split(',').map(x=>x.trim()),repeats:css.backgroundRepeat.split(',').map(x=>x.trim())};
    });
    expect(styles.image,route+' / '+id+' art').toContain('worlds/'+id+'.webp');
@@ -85,4 +86,19 @@ test('illustrated backgrounds cover both pages without repeating in any theme',a
    expect(styles.repeats.every(x=>x==='no-repeat'),route+' / '+id+' repeat').toBe(true);
   }
  }
+});
+
+test('mobile scenes stay sharp as the library grows and the phone rotates',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/');
+ await expect(page.locator('#games article')).toHaveCount(6);
+ const scene=()=>page.evaluate(()=>{
+  const art=getComputedStyle(document.body,'::before');
+  return [art.position,parseFloat(art.height),art.pointerEvents];
+ });
+ expect(await scene()).toEqual(['fixed',390,'none']);
+ await page.evaluate(()=>{document.body.style.minHeight='5000px';window.scrollTo(0,1800);});
+ expect(await scene()).toEqual(['fixed',390,'none']);
+ await page.setViewportSize({width:740,height:360});
+ await expect.poll(scene).toEqual(['fixed',360,'none']);
 });
