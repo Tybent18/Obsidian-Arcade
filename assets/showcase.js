@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const link=(text,href,cls)=>{const a=el('a',cls,text);a.href=href;return a;};
 ObsidianThemes.populate();
+document.documentElement.dataset.mode=ObsidianStorage.read('obsidian-preferences-v2',{})?.mode==='developer'?'developer':'player';
 ObsidianThemes.apply(ObsidianStorage.read('obsidian-preferences-v2',{})?.theme);
 $('theme').onchange=()=>{const prefs=ObsidianStorage.read('obsidian-preferences-v2',{})||{};const theme=ObsidianThemes.key($('theme').value);ObsidianStorage.write('obsidian-preferences-v2',{...prefs,theme});ObsidianThemes.apply(theme);};
 let step=0, serial=0;
@@ -19,7 +20,7 @@ const frame=$('tourFrame');
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function go(n){step=Math.max(0,Math.min(steps.length-1,n));const id=++serial,s=steps[step];$('stepTitle').textContent=s.title;$('stepText').textContent=s.text;$('stepCount').textContent='Step '+(step+1)+' of '+steps.length;$('prev').disabled=step===0;$('nextStep').disabled=step===steps.length-1;try{let d=frame.contentDocument;if(!d?.getElementById('hero')||new URL(frame.contentWindow.location.href).searchParams.get('tour')!=='1'||new URL(frame.contentWindow.location.href).searchParams.has('game')){frame.src='index.html?tour=1';}
 for(let t=0;t<40;t++){if(id!==serial)return;d=frame.contentDocument;if(d?.getElementById('count')?.textContent)break;await delay(100);}
-if(id!==serial)return;if(!d?.getElementById('search'))throw Error('Arcade did not load');const theme=d.getElementById('theme');theme.value='obsidian';theme.dispatchEvent(new Event('change'));d.querySelector('[data-layout="showcase"]').click();d.querySelector('[data-mode="player"]').click();const search=d.getElementById('search');search.value='';search.dispatchEvent(new Event('input'));const cat=d.getElementById('category');cat.value='';cat.dispatchEvent(new Event('change'));const fav=d.getElementById('favorites');fav.checked=false;fav.dispatchEvent(new Event('change'));s.act(d);
+if(id!==serial)return;if(!d?.getElementById('search'))throw Error('Arcade did not load');const theme=d.getElementById('theme');theme.value='retro';theme.dispatchEvent(new Event('change'));d.querySelector('[data-layout="showcase"]').click();d.querySelector('[data-mode="player"]').click();const search=d.getElementById('search');search.value='';search.dispatchEvent(new Event('input'));const cat=d.getElementById('category');cat.value='';cat.dispatchEvent(new Event('change'));const fav=d.getElementById('favorites');fav.checked=false;fav.dispatchEvent(new Event('change'));s.act(d);
 }catch{$('stepText').textContent=s.text+' (Preview not ready. Select Restart to reload.)';}}
 $('prev').onclick=()=>go(step-1);$('nextStep').onclick=()=>go(step+1);$('restartTour').onclick=()=>{frame.src='index.html?tour=1';setTimeout(()=>go(0),350);};
 frame.addEventListener('load',()=>{if(step===0&&frame.contentDocument?.getElementById('hero'))go(0);});go(0);

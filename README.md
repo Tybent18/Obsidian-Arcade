@@ -8,6 +8,13 @@ An independent browser-game portfolio by [Ty Bentley (@Tybent18)](https://github
 
 [Launch arcade](https://tybent18.github.io/Obsidian-Arcade/) · [Showcase gallery](https://tybent18.github.io/Obsidian-Arcade/showcase.html) · [Game index](#game-index) · [Engineering highlights](#engineering-highlights) · [Run locally](#run-locally)
 
+### Virtual arcade worlds
+Choose from eight illustrated lobbies: Retro Genesis, Cyber Nexus, Brass Frontier, Orbital Horizon, Aether Grove, Void Atlas, Obsidian Elite and Monolith. Cabinet layout is the default; Library and Showcase remain available. Each background is original environment art, with real live game cards and current gameplay thumbnails over it. Select **Audio** to start the lobby's original instrumental soundtrack; use the adjacent volume slider. Audio requires a user gesture and pauses while a video is open or the tab is hidden. Switching themes switches the soundtrack.
+
+Every game provides **Fullscreen** and **Exit to arcade** actions, including compact buttons in the immersive world or battle interface. Unsupported native fullscreen falls back to the game's existing viewport or keeps the page usable. Spinfinity exposes Burst (Q), Dark (E), Raw (R), and Special Ability (F) actions at all times during battle. Availability, cost, cooldown and eligibility remain governed by the existing mechanics.
+
+Player mode hides the source-navigation links; Developer mode merely displays public read-only GitHub links. GitHub collaborator and branch permissions are unchanged.
+
 ## Showcase gallery
 
 [![Animated collection trailer](demos/previews/arcade-collection.gif)](demos/arcade-collection.mp4)
@@ -31,7 +38,7 @@ Eight visual themes (luxury, cyberpunk, steampunk, futuristic, retro, fantasy, c
 | [Hive Protocol](#hive-protocol-demo) | 0.5 | Autonomous colony simulator | Illustrated fantasy insect civilizations, 24 creature sprites, surface and underground habitats, autonomous agents, territory, research and adaptive rivals. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/hive-protocol/index.html) · [Source](games/hive-protocol/) · [Original](https://sololearn.com/compiler-playground/WX9dTJZldV6s/) |
 | [Numeria](#numeria-demo) | 0.3 | Mathematical combat RPG | 100 campaign stages, ten mathematical kingdoms, exact rational arithmetic, four mage classes, equipment, skills, and seven modes. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/numeria/index.html) · [Source](games/numeria/) · [Original](https://sololearn.com/compiler-playground/WfVL4ty67jrj/) |
 | [Paradox](#paradox-demo) | 0.3 | Gravity puzzle | 1,000 solver-verified campaign levels, 51 rotating daily puzzles, turn-based Sentinels, stateful obstacles, persistent crystal economy and reversible snapshots. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/paradox/index.html) · [Source](games/paradox/) · [Original](https://sololearn.com/compiler-playground/WEQoyMiKj12B/) |
-| [Spinfinity](#spinfinity-demo) | 0.9.1 | Spinning-top battle simulator | Vector motion, inverse-mass collision impulses, exponential friction and Canvas rendering. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/spinfinity/index.html) · [Source](games/spinfinity/) · [Original](https://sololearn.com/compiler-playground/Wsk4FGwXqThV/) |
+| [Spinfinity](#spinfinity-demo) | 0.9.2 | Spinning-top battle simulator | Vector motion, inverse-mass collision impulses, exponential friction and Canvas rendering. | [Play](https://tybent18.github.io/Obsidian-Arcade/games/spinfinity/index.html) · [Source](games/spinfinity/) · [Original](https://sololearn.com/compiler-playground/Wsk4FGwXqThV/) |
 
 ## Individual gameplay videos (A–Z)
 
@@ -88,7 +95,7 @@ Four fantasy species and biomes, autonomous colonies, surface and underground ma
 
 ### Spinfinity demo
 
-**V0.9.1 — The Physics Of Power**
+**V0.9.2 — The Physics Of Power**
 
 [![Spinfinity animated gameplay preview](demos/previews/spinfinity.gif)](demos/spinfinity.mp4)
 

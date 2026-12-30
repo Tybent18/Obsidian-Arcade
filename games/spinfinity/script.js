@@ -195,14 +195,14 @@ function init(){
   text('playerPilot',C.pilots[profile.pilot].name);text('enemyPilot',mode==='training'?'Training dummy':'Rival · '+enemyPilot.name);text('playerName',own.name);text('enemyName',match.e.b.name);text('playerType',C.types[own.type].label);text('enemyType',C.types[match.e.b.type].label);$('playerCard').style.setProperty('--faction',own.color);
   text('arenaName',match.arena.name);text('modeName',mode==='duel'?(isReplay()?'Replay · ':'')+'Battle '+matchStage+(j.gate?' · Gatekeeper':''):C.modes[mode].label);document.querySelector('.arena-wrap').style.setProperty('--arena-color',match.arena.color);
   text('status',mode==='training'?'Train against a passive rival. Full charge at launch.':'Click, tap, drag, or use WASD / arrows to launch.');
-  text('burstName',C.styles[own.burst].name);text('rawName',C.styles[own.raw].name);text('darkName',own.dark?C.styles[own.dark].name:'');$('dark').hidden=own.type!=='dark';$('darkMark').hidden=own.type!=='dark';
+  text('burstName',C.styles[own.burst].name);text('rawName',C.styles[own.raw].name);text('darkName',own.dark?C.styles[own.dark].name:'Locked');$('dark').hidden=false;$('darkMark').hidden=own.type!=='dark';
   for(const category of ['burst','dark','raw']){
    const cap=category[0].toUpperCase()+category.slice(1),card=$('enemy'+cap),style=match.e.b[category];
    card.hidden=!style;text('enemy'+cap+'Name',style?C.styles[style].name:'');card.dataset.active='false';card.dataset.ready='false';
   }
   $('enemyDarkMark').hidden=match.e.b.type!=='dark';
-  const module=C.items.function[own.function];$('functionAction').hidden=!module?.cost;
-  if(module?.cost){image('functionArt','module',own.function,module.name);text('functionName',module.name);$('functionAction').style.setProperty('--module-color',module.color);$('functionAction').title=module.desc;}
+  const module=C.items.function[own.function];$('functionAction').hidden=false;$('functionArt').hidden=!module?.cost;
+  if(module?.cost){image('functionArt','module',own.function,module.name);text('functionName',module.name);$('functionAction').style.setProperty('--module-color',module.color);$('functionAction').title=module.desc;}else{text('functionName','Not equipped');text('functionHint','Equip in Workshop');text('functionState','Locked');$('functionAction').disabled=true;$('functionAction').title='Equip a Special Ability module in the Workshop';}
   const enemyModule=C.items.function[match.e.b.function];$('enemyFunction').hidden=!enemyModule?.cost;
   if(enemyModule?.cost){image('enemyFunctionArt','module',match.e.b.function,enemyModule.name);text('enemyFunctionName',enemyModule.name);$('enemyFunction').style.setProperty('--module-color',enemyModule.color);$('enemyFunction').title=enemyModule.desc;}
   compare();renderJourney();
@@ -214,6 +214,7 @@ function init(){
   for(const category of ['burst','dark','raw']){
    const cap=category[0].toUpperCase()+category.slice(1),card=enemy?$('enemy'+cap):$(category==='burst'?'special':category);
    if(card.hidden)continue;
+   if(!t.b[category]){card.disabled=true;card.dataset.active='false';card.dataset.ready='false';text(category+'Hint','Dark-class only');card.title='Dark Move requires a Dark-class top';continue;}
    const tier=P.tiers[category],staminaCost=P.abilityCost(match,category,side),recover=t.b[category]==='recover',cd=category==='burst'?meter.burstCD:category==='raw'?meter.rawCD:0;
    const ready=P.canUse(match,category,side),using=t.lastAction===category&&t.actionTime>0,cost=tier.charge+'ch · '+staminaCost+'st';
    let hint=cost;
@@ -293,7 +294,7 @@ function init(){
  $('functionAction').onclick=()=>{if(activeTab!=='battle'||pendingDive)return;if(P.useFunction(match)){actionEvents();ui();}};
  $('cancelAim').onclick=cancelAim;$('confirmAim').onclick=()=>confirmAim();
  for(const [id,cat] of [['special','burst'],['raw','raw'],['dark','dark']])$(id).onclick=()=>{
-  if(!P.canUse(match,cat)||activeTab!=='battle')return;
+  if(pendingDive||!P.canUse(match,cat)||activeTab!=='battle')return;
   if(match.p.b[cat]==='dive'){pendingDive={category:cat,x:match.p.x,y:match.p.y,selected:false};pointer=null;aim=null;$('confirmAim').disabled=true;delete canvas.dataset.aimX;delete canvas.dataset.aimY;$('aimPanel').hidden=false;canvas.focus({preventScroll:true});text('status','Click, tap or drag to aim (or use WASD / arrows), then confirm. Battle paused.');ui();return;}
   P.ability(match,cat);actionEvents();ui();
  };
@@ -340,6 +341,7 @@ function init(){
   if(e.key==='Escape'&&document.body.dataset.immersive==='true'){e.preventDefault();exitImmersive();return;}
   if(e.target?.isContentEditable||['SELECT','INPUT','TEXTAREA'].includes(e.target?.tagName))return;
   if(pendingDive&&['Enter',' '].includes(e.key)&&e.target?.tagName!=='BUTTON'){e.preventDefault();confirmAim();return;}
+  const action={q:'special',e:'dark',r:'raw',f:'functionAction'}[e.key.toLowerCase()];if(action&&!pendingDive&&!e.repeat){e.preventDefault();if(!$(action).disabled)$(action).click();return;}
   const dir=directions[e.key.toLowerCase()];if(dir&&match.state!=='end'){e.preventDefault();move(...dir);}
  });
  function frame(now){const dt=Math.min(.05,(now-(last||now))/1000);last=now;if(activeTab==='battle'){if(match.state==='battle'&&!pendingDive){P.tick(match,dt);actionEvents();ui();}visual.draw(match,dt,aim,pendingDive);}else if(activeTab==='gyms')gymUI.frame(dt);requestAnimationFrame(frame);}

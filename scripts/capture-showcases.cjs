@@ -38,7 +38,7 @@ async function record(browser,slug,url,actions){
  console.log('CAPTURED',slug,videos[slug]);
 }
 async function interfaceScene(p){
- await p.locator('#games article').first().waitFor();await poster(p,'arcade-interface');
+ await p.locator('#games article').first().waitFor();await p.locator('#games .cover img').first().evaluate(img=>img.decode());await poster(p,'arcade-interface');
  for(const theme of ['cyber','steam','future','retro','aether','cosmic','monolith','obsidian']){await p.locator('#theme').selectOption(theme);await pause(p,800);}
  await p.locator('#library').scrollIntoViewIfNeeded();await pause(p,800);
  await clickAndPause(p,'[data-layout="cabinet"]',1300);
@@ -103,7 +103,8 @@ async function spinfinity(p){
  await p.locator('#stadium').selectOption('astral');await clickAndPause(p,'#garageTab',900);
  await p.locator('#buildArt').evaluate(img=>img.decode());
  await p.locator('#build').selectOption('control');await p.locator('#pilot').selectOption('noa');await p.locator('#burstSelect').selectOption('pulse');
- await pause(p,1100);await clickAndPause(p,'#setupTab',650);await clickAndPause(p,'#enterBattle',900);
+ await pause(p,1100);await clickAndPause(p,'#shopTab',500);await p.getByRole('button',{name:'Buy and equip Aero Wings'}).click();await clickAndPause(p,'#setupTab',650);await clickAndPause(p,'#enterBattle',900);
+ for(const id of ['special','dark','raw','functionAction'])assert(await p.locator('#'+id).isVisible(),id+' missing');
  await poster(p,'spinfinity');await p.keyboard.press('d');await p.locator('#readyPrompt').waitFor({state:'hidden'});await pause(p,400);await clickAndPause(p,'#special',1000);
  await p.keyboard.press('ArrowRight');await pause(p,250);
  assert.equal(await p.locator('#dashes').textContent(),'1','Arrow dash did not trigger');
@@ -114,6 +115,7 @@ async function spinfinity(p){
  await p.keyboard.press('s');await pause(p,600);
  assert.equal(await p.locator('#dashes').textContent(),'3','WASD dash did not trigger');
  assert.equal(await p.locator('#abilities').textContent(),'1');
+ await p.locator('#functionAction').click();await pause(p,700);
 }
 function buildTrailer(){
  const parts=[],font='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf';
@@ -149,13 +151,19 @@ async function main(){
   for(let i=0;i<60;i++){try{if((await fetch(base)).ok)break;}catch{};if(i===59)throw Error('HTTP server did not start');await sleep(250);}
   const browser=await chromium.launch({headless:true});
   try{
-   await record(browser,'arcade-interface','/?tour=1',interfaceScene);
    await record(browser,'chainbound','/games/chainbound/index.html?tour=1',chainbound);
    await record(browser,'evolutia','/games/evolutia/index.html?tour=1',evolutia);
    await record(browser,'hive-protocol','/games/hive-protocol/index.html?tour=1',hive);
    await record(browser,'numeria','/games/numeria/index.html?tour=1',numeria);
    await record(browser,'paradox','/games/paradox/index.html?tour=1',paradox);
    await record(browser,'spinfinity','/games/spinfinity/index.html?tour=1&mode=training',spinfinity);
+   // Publish the newly captured game posters to the temporary checkout before recording
+   // the lobby, never display a previous Spinfinity version in the new interface.
+   const source=process.env.GITHUB_SHA||execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
+   mkdirSync(path.join(root,'demos','posters'),{recursive:true});
+   for(const g of games){copyFileSync(path.join(out,'posters',g.slug+'.jpg'),path.join(root,'demos','posters',g.slug+'.jpg'));}
+   writeFileSync(path.join(root,'demos','recordings.json'),JSON.stringify({sourceCommit:source,recordings:games.map(g=>({slug:g.slug,version:g.version,...videos[g.slug]}))}));
+   await record(browser,'arcade-interface','/?tour=1',interfaceScene);
   }finally{await browser.close();}
   buildTrailer();previews();
   const source=process.env.GITHUB_SHA||execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();

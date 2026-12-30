@@ -2,7 +2,7 @@ name: Capture current showcases
 on:
   workflow_dispatch:
   push:
-    branches: [feature/arcade-desktop-themes]
+    branches: [feature/virtual-worlds]
     paths:
       - scripts/capture-showcases.cjs
       - .github/workflows/capture-showcases.yml
@@ -48,11 +48,11 @@ jobs:
       # Never push to main. The explicitly named user-approved portfolio branch
       # receives a generated-media commit; subsequent PR CI validates the exact head.
       - name: Commit capture to portfolio review branch
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/arcade-desktop-themes' && github.repository == 'Tybent18/Obsidian-Arcade'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/virtual-worlds' && github.repository == 'Tybent18/Obsidian-Arcade'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add demos/*.mp4 demos/previews/*.gif demos/posters/*.jpg demos/recordings.json
           git diff --cached --quiet && exit 0
           git commit -m "Record current arcade gameplay and regenerate showcase media"
-          git push origin HEAD:refs/heads/feature/arcade-desktop-themes
+          git push origin HEAD:refs/heads/feature/virtual-worlds

@@ -47,3 +47,23 @@ test('all eight themes persist across arcade and showcase; current screenshots a
  await page.locator('#theme').selectOption('future');
  await page.goto('/');await expect(page.locator('#theme')).toHaveValue('future');
 });
+
+test('illustrated lobby worlds, player-safe source navigation, and theme audio routing',async({page,request})=>{
+ const ids=['retro','cyber','steam','future','aether','cosmic','obsidian','monolith'];
+ await page.addInitScript(()=>{window.musicEvents=[];window.Audio=class{constructor(src){this.src=src;this.paused=true;window.musicEvents.push(['new',src]);}play(){this.paused=false;window.musicEvents.push(['play',this.src]);return Promise.resolve();}pause(){this.paused=true;window.musicEvents.push(['pause',this.src]);}}});
+ await page.goto('/');await expect(page.locator('#games article')).toHaveCount(6);
+ await expect(page.locator('html')).toHaveAttribute('data-layout','cabinet');await expect(page.locator('#theme')).toHaveValue('retro');
+ await expect(page.locator('.nav .developer-only')).toBeHidden();
+ await page.locator('#sound').click();await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','true');
+ for(const id of ids){
+  await page.locator('#theme').selectOption(id);await expect(page.locator('html')).toHaveAttribute('data-theme',id);
+  await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.body).backgroundImage)).toContain('worlds/'+id+'.webp');
+  expect((await request.get('/assets/worlds/'+id+'.webp')).ok()).toBe(true);
+  expect((await request.get('/assets/music/'+id+'.mp3')).ok()).toBe(true);
+  await expect.poll(()=>page.evaluate(()=>window.musicEvents.filter(x=>x[0]==='play').at(-1)?.[1])).toBe('assets/music/'+id+'.mp3');
+ }
+ await page.locator('#sound').click();await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','false');
+ expect(await page.evaluate(()=>window.musicEvents.at(-1)[0])).toBe('pause');
+ await page.locator('[data-mode="developer"]').click();await expect(page.locator('.nav .developer-only')).toBeVisible();
+ await page.locator('[data-mode="player"]').click();await expect(page.locator('.nav .developer-only')).toBeHidden();
+});

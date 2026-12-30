@@ -82,13 +82,13 @@
   {
     "slug": "spinfinity",
     "title": "Spinfinity",
-    "kind": "Spinning-top battle simulator · V0.9.1",
-    "description": "24 stadiums, customizable tops, animated special moves, responsive WASD, arrows and mouse controls, plus an immersive fullscreen battle view.",
+    "kind": "Spinning-top battle simulator · V0.9.2",
+    "description": "24 stadiums, customizable tops, animated special moves, responsive WASD, arrows and mouse controls, plus an immersive fullscreen battle view. Four dedicated ability buttons and Q/E/R/F combat shortcuts.",
     "cover": "assets/covers/spinfinity.svg",
     "details": "index.html?game=spinfinity",
     "video": "demos/spinfinity.mp4",
     "preview": "demos/previews/spinfinity.gif",
     "poster": "demos/posters/spinfinity.jpg",
-    "version": "0.9.1"
+    "version": "0.9.2"
   }
 ]
