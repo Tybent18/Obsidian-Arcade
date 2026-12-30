@@ -202,3 +202,26 @@
    battlefield still animate independently, including on touch devices. */
 #board .tile:active:not(:disabled),#resultPanel button:active:not(:disabled){transform:none}
 #resultPanel button,#ultimate,.board-actions button{touch-action:manipulation}
+
+/* Fullscreen: use a height-aware puzzle column and give the battle the remaining area. */
+body[data-arcade-expanded=true] #game{max-width:none}
+body[data-arcade-expanded=true] .combat-dock{top:calc(var(--arcade-nav-height,48px) + 6px)}
+@media(min-width:901px){
+ body[data-arcade-expanded=true] .masthead{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 0 4px;margin:0 0 4px}
+ body[data-arcade-expanded=true] .masthead h1{font-size:clamp(26px,2.4vw,40px);margin:0}
+ body[data-arcade-expanded=true] .masthead::before,body[data-arcade-expanded=true] .masthead::after{display:none}
+ body[data-arcade-expanded=true] .setup:not([open]){padding:4px 12px;margin-bottom:5px}
+ body[data-arcade-expanded=true] .region.panel{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;padding:5px 12px;margin-bottom:8px}
+ body[data-arcade-expanded=true] .region-title h2{font-size:20px;margin:0}
+ body[data-arcade-expanded=true] .region .map-toggle{grid-column:3;grid-row:1;margin:0}
+ body[data-arcade-expanded=true] .region .map-toggle[open]{grid-column:1/-1;grid-row:2}
+ body[data-arcade-expanded=true] .playfield{grid-template-columns:minmax(0,1fr) minmax(0,min(49%,max(340px,calc(100dvh - 310px))))}
+ body[data-arcade-expanded=true] .board-wrap{max-width:min(100%,max(265px,calc(100dvh - 430px)))}
+ body[data-arcade-expanded=true] .combat-dock .arena{--portrait-h:clamp(155px,calc(100dvh - 470px),420px)}
+ body[data-arcade-expanded=true] .combat-dock .fighter h3{font-size:clamp(16px,1.4vw,24px)}
+ body[data-arcade-expanded=true] .combat-dock .fighter small,body[data-arcade-expanded=true] .combat-dock .fighter p,body[data-arcade-expanded=true] #message{font-size:13px}
+ body[data-arcade-expanded=true] .combat-dock #ultimate{font-size:14px;min-height:44px}
+}
+@media(max-width:800px) and (max-height:540px){
+ body[data-arcade-expanded=true] .combat-dock{position:relative;top:auto}
+}

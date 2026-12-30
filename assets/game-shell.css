@@ -19,3 +19,14 @@ body[data-arcade-fullscreen=true]>.arcade-shell-nav{max-width:none!important}
 
 /* Evolutia already has sticky game tabs. Keep them below the shared exit bar. */
 .arcade-shell-nav + #game > .tabs{top:calc(var(--arcade-nav-height,48px) + 2px)}
+
+
+/* Native fullscreen and expanded-view fallback use the same responsive layout.
+   Do not scale the document: pointer coordinates, focus, and text remain native. */
+body[data-arcade-expanded=true] > main { width:100%; max-width:none; }
+body[data-arcade-expanded=true] > .arcade-shell-nav { width:100%; max-width:none!important; }
+@media(min-width:901px){
+ body[data-arcade-expanded=true] > main:not([aria-label^="Hive Protocol"]) {
+  padding-inline:clamp(14px,2vw,36px);
+ }
+}

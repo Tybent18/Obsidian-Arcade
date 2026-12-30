@@ -65,6 +65,9 @@ function create(api){
  function openLandmark(o){if(!active||o?.kind!=='landmark'||distance(player,o)>=T.REACH+.009)return;modal('facility',o.id);}
  function transit(g){if(!g||!R.unlocked(s,g.to))return false;pendingArrival=T.transfer(player,g.direction);const next=g.to;if(!api.cross(next)){pendingArrival=null;return false;}lastBorder=performance.now();return true;}
  function doAction(b){const o=objects.get(selected);if(!b||b.disabled||!o||distance(player,o)>=T.REACH+.009)return;if(o.kind==='landmark')openLandmark(o);else if(o.kind==='gate')setRoute(o);else if(o.kind==='vista')api.discover(o.id);else api.action(selected,b.dataset.worldAction);}
+ // The world contains a DOM tile mosaic, sprites and labels. Keep native selection
+ // and image dragging from painting the field blue during repeated mouse/touch input.
+ for(const type of ['selectstart','dragstart'])stage.addEventListener(type,e=>e.preventDefault());
  stage.addEventListener('click',e=>{if(e.target.closest('[data-world-id]')||menuOpen||facility)return;const rect=surface.getBoundingClientRect();const raw={x:(e.clientX-rect.left)/rect.width,y:(e.clientY-rect.top)/rect.height};if(raw.x<0||raw.x>1||raw.y<0||raw.y>1){const direction=raw.x<0?'west':raw.x>1?'east':raw.y<0?'north':'south',g=H.neighbors(habitat).find(x=>x.direction===direction);if(g)choose(g.id);return;}target(C.toWorld(rect,e.clientX,e.clientY));});
  const movements={ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0],ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1]};
  document.addEventListener('keydown',e=>{if(!active)return;const k=e.key.length===1?e.key.toLowerCase():e.key,editing=['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName);
@@ -83,8 +86,14 @@ function create(api){
  for(const [id,tab] of [['worldGenome','genome'],['worldLineage','lineage'],['worldJournal','journal'],['worldGuide','guide']])$(id).onclick=()=>api.tab(tab);
  $('worldMenuToggle').onclick=()=>modal('menu');$('worldResume').onclick=$('worldMenuClose').onclick=$('worldMenuShade').onclick=$('facilityClose').onclick=()=>modal(null);
  $('worldMapToggle').onclick=$('worldViewToggle').onclick=toggleCamera;$('worldContextClose').onclick=()=>{clear();player.tx=player.x;player.ty=player.y;};
- $('worldFullscreen').onclick=async()=>{modal(null);try{if(document.fullscreenElement)await document.exitFullscreen();else if(panel.requestFullscreen)await panel.requestFullscreen();else notify('Full viewport is active. Native fullscreen is unavailable on this browser.');}catch{notify('Full viewport is active. Native fullscreen is unavailable.');}};
- document.addEventListener('fullscreenchange',()=>{$('worldFullscreenLabel').textContent=document.fullscreenElement?'Exit full screen':'Full screen';if(active)camera();});
+ const fullElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ $('worldFullscreen').onclick=async()=>{modal(null);try{
+  if(fullElement()){const leave=document.exitFullscreen||document.webkitExitFullscreen;await leave.call(document);}
+  else if(document.body.dataset.arcadeFullscreen==='true'){delete document.body.dataset.arcadeFullscreen;document.dispatchEvent(new Event('arcadefullscreenchange'));}
+  else {const enter=panel.requestFullscreen||panel.webkitRequestFullscreen;if(!enter)throw Error('Unavailable');await enter.call(panel);}
+ }catch{notify('Full viewport is active. Native fullscreen is unavailable on this browser.');}};
+ function fullChanged(){$('worldFullscreenLabel').textContent=fullElement()||document.body.dataset.arcadeFullscreen==='true'?'Exit full screen':'Full screen';viewWidth=viewHeight=0;lastTransform='';visibleRegionKey='';if(active)camera();}
+ document.addEventListener('fullscreenchange',fullChanged);document.addEventListener('webkitfullscreenchange',fullChanged);document.addEventListener('arcadefullscreenchange',fullChanged);
  const joystick=$('worldJoystick');
  function joystickMove(e){const r=joystick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=r.width*.30,len=Math.hypot(dx,dy),scale=len>max?max/len:1;joy.x=dx*scale/max;joy.y=dy*scale/max;$('worldStick').style.transform='translate('+dx*scale+'px,'+dy*scale+'px)';}
  joystick.addEventListener('pointerdown',e=>{if(!active||menuOpen||facility||joy.id!==null)return;e.preventDefault();if(selected)clear();else cancelRoute();keys.clear();joy.id=e.pointerId;joystick.setPointerCapture?.(e.pointerId);joystickMove(e);$('worldDestination').hidden=true;});
@@ -198,7 +207,7 @@ function create(api){
    return '<article><strong>'+esc(R.habitats[h].name)+' · '+b.animals.length+' residents · '+E.health(b)+'% health</strong><p>'+esc(known.length?known.map(a=>a.name+' ('+E.relationship(a)+')').join(' · '):'No residents studied yet')+'</p>'+(families.length?'<p class="family">'+esc(families.map(a=>a.name+' · child of '+a.parents.map(id=>b.animals.find(x=>x.id===id)?.name||'Unknown').join(' & ')).join(' | '))+'</p>':'')+'</article>';}).join('');
   $('ecosystemNews').innerHTML=w.events.length?w.events.slice(0,20).map(e=>'<div>'+esc(e)+'</div>').join(''):'<div>No field events yet.</div>';
  }
- function sync(state,visible){const entered=visible&&!active,leaving=active&&!visible;if(leaving&&s===state)checkpoint(true);if(s&&s!==state){storedPositions={};habitat='';selected=null;near=false;objects.clear();pendingArrival=null;cancelRoute();lastSavedPoint=null;}s=state;active=visible;document.body.classList.toggle('world-view',visible);if(visible){if(entered){viewWidth=viewHeight=0;lastTransform='';visibleRegionKey='';modal(null);panel.dataset.camera=cameraMode;}refreshWorld();if(entered&&$('worldAreaIntro').hidden)announceArea();}else{if(leaving){clearTimeout(areaTimer);$('worldAreaIntro').hidden=true;modal(null);if(document.fullscreenElement===panel)document.exitFullscreen?.().catch(()=>{});}stop();}home();journal();}
+ function sync(state,visible){const entered=visible&&!active,leaving=active&&!visible;if(leaving&&s===state)checkpoint(true);if(s&&s!==state){storedPositions={};habitat='';selected=null;near=false;objects.clear();pendingArrival=null;cancelRoute();lastSavedPoint=null;}s=state;active=visible;document.body.classList.toggle('world-view',visible);if(visible){if(entered){viewWidth=viewHeight=0;lastTransform='';visibleRegionKey='';modal(null);panel.dataset.camera=cameraMode;}refreshWorld();if(entered&&$('worldAreaIntro').hidden)announceArea();}else{if(leaving){clearTimeout(areaTimer);$('worldAreaIntro').hidden=true;modal(null);if(fullElement()===panel){const leave=document.exitFullscreen||document.webkitExitFullscreen;if(leave)Promise.resolve(leave.call(document)).catch(()=>{});}}stop();}home();journal();}
  return Object.freeze({sync,notify,navigate:id=>{if(active&&objects.has(id))choose(id);}});
 }
 root.EvolutiaWorldUI={create};

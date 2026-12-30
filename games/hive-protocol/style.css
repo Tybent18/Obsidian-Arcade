@@ -74,3 +74,9 @@ select{width:100%;padding:10px 7px;font-size:12px;min-width:0}
 .menu-shade,.game-menu{backdrop-filter:none;-webkit-backdrop-filter:none}
 @media(max-width:650px){.inspector{bottom:calc(102px + env(safe-area-inset-bottom))}.fullscreen-notice{bottom:calc(110px + env(safe-area-inset-bottom))}}
 @media(max-height:430px) and (orientation:landscape){.hud-heading p{display:none}#artStatus{top:72px}.inspector{bottom:56px}.fullscreen-notice{bottom:56px}}
+
+/* Device fullscreen feedback is actionable, separate from the map camera. */
+.fullscreen-notice{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.fullscreen-notice a,.standalone-link{color:#f8ecd0;text-decoration:underline;text-underline-offset:3px}
+.fullscreen-notice button{min-height:30px;padding:3px 9px}
+.standalone-link{display:block;text-align:center;padding:8px}

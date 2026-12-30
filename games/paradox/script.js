@@ -15,7 +15,7 @@ function save(){if(shared){shared.write(shared.keys.paradoxProgressV3,progress);
 function key(){return mode==='campaign'?'campaign:'+level:mode==='daily'?'daily:'+dailyDate+':'+dailyIds[dailySlot]:'seeded:'+challengeSeed;}
 function say(text){$('status').textContent=text;}
 function buildBoard(){
- board.style.gridTemplateColumns='repeat('+L.w+',minmax(0,1fr))';board.dataset.layout=L.a;board.dataset.width=String(L.w);board.dataset.height=String(L.h);
+ board.style.gridTemplateColumns='repeat('+L.w+',minmax(0,1fr))';board.style.setProperty('--board-ratio',String(L.w/L.h));board.dataset.layout=L.a;board.dataset.width=String(L.w);board.dataset.height=String(L.h);
  const frag=document.createDocumentFragment();cells=[];
  for(let i=0;i<L.a.length;i++){const el=document.createElement('div');el.className='cell';el.setAttribute('role','gridcell');const tile=document.createElement('span');tile.className='tile';el.appendChild(tile);frag.appendChild(el);cells.push({el,tile,signature:''});}
  player=document.createElement('div');player.className='player';player.setAttribute('aria-hidden','true');player.dataset.facing='right';
