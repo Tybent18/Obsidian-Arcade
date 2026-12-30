@@ -1,5 +1,11 @@
 # Changelog
 
+## Final fullscreen & pointer polish
+- Reflow the six games for device fullscreen or expanded browser view, preserving the square puzzle cells and arena proportions.
+- Separate Hive Protocol’s map camera from device fullscreen; allow the live tour to request fullscreen and offer a standalone link when denied.
+- Prevent native text/image selection and drag on Evolutia’s terrain during rapid pointer input without disabling game controls.
+- Cover fullscreen, resize, embedded permissions, input and progress preservation with browser regressions.
+
 ## Virtual worlds & immersive arcade controls
 - Eight illustrated lobby environments and eight original theme-specific instrumental loops, with opt-in audio, volume and pause controls.
 - Live, theme-matched arcade cabinets with current gameplay captures; Retro Genesis is the new default for fresh preferences.

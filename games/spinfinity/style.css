@@ -233,3 +233,21 @@ body[data-screen=battle][data-immersive=true],html:fullscreen body[data-screen=b
 
 /* Task completion choices stay attached to the result, including in fullscreen. */
 .result-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}.result-actions button{min-height:38px;white-space:normal;font-size:12px;padding:6px;line-height:1.2}.gym-result-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;grid-column:1/-1}.gym-result-actions[hidden],.gym-result-actions button[hidden]{display:none!important}.gym-result-actions #gymContinue{grid-column:1/-1;white-space:normal}.gym-result-actions #gymRetry{grid-column:auto!important}.gym-result-actions button{white-space:normal;line-height:1.25}.result{z-index:5}@media(max-height:520px) and (orientation:landscape){.result-actions{margin-top:6px;gap:4px}.result-actions button{font-size:10px;min-height:28px;padding:4px}}
+
+/* Menu, battle and gym layouts share the expanded viewport; the stadium stays square. */
+body[data-arcade-expanded=true] #game{max-width:none}
+@media(min-width:1150px){
+ body[data-arcade-expanded=true][data-screen=setup] #setupPanel{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:14px;align-items:start}
+ body[data-arcade-expanded=true] #setupPanel>.section-head,body[data-arcade-expanded=true] #setupJourney{grid-column:1/-1}
+ body[data-arcade-expanded=true] #setupPanel .setup-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+ body[data-arcade-expanded=true] #setupPanel .setup-art{height:clamp(170px,26dvh,350px)}
+ body[data-arcade-expanded=true] #setupPanel .match-comparison{margin-top:0}
+ body[data-arcade-expanded=true] #setupPanel .comparison-grid{grid-template-columns:1fr}
+ body[data-arcade-expanded=true] #setupPanel .comparison-card{padding:clamp(10px,1vw,20px)}
+ body[data-arcade-expanded=true] #setupPanel .comparison-head h3{font-size:20px}
+}
+@media(min-width:901px) and (min-height:600px){
+ body[data-arcade-expanded=true][data-screen=battle] .battle-grid{grid-template-columns:minmax(175px,1fr) minmax(0,min(62%,calc(100dvh - 130px))) minmax(175px,1fr)}
+ body[data-arcade-expanded=true][data-screen=battle] .battle-grid .arena-wrap{width:min(100%,max(180px,calc(100dvh - 160px)))}
+ body[data-arcade-expanded=true][data-gym-session=true] .gym-game canvas{width:min(100%,max(240px,calc(100dvh - 220px)))}
+}

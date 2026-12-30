@@ -292,7 +292,7 @@ function init(){
  function embeddedPreview(){return window.self!==window.top;}
  function canNativeFullscreen(){
   const game=$("game");
-  return !embeddedPreview()&&((typeof game.requestFullscreen==="function"&&document.fullscreenEnabled!==false)||(typeof game.webkitRequestFullscreen==="function"&&document.webkitFullscreenEnabled!==false));
+  return ((typeof game.requestFullscreen==="function"&&document.fullscreenEnabled!==false)||(typeof game.webkitRequestFullscreen==="function"&&document.webkitFullscreenEnabled!==false));
  }
  function fullscreenUI(){
   const native=fullElement()===$("game");
@@ -302,21 +302,25 @@ function init(){
   $("fullscreen").setAttribute("aria-pressed",String(native));
  }
  function announceFullscreen(message){
-  clearTimeout(noticeTimer);const n=$("fullscreenNotice");n.textContent=message;n.hidden=false;noticeTimer=setTimeout(()=>{n.hidden=true;},5000);
+  clearTimeout(noticeTimer);const n=$("fullscreenNotice");$("fullscreenMessage").textContent=message;n.hidden=false;$("fullscreenStandalone").hidden=!embeddedPreview();if(!embeddedPreview())noticeTimer=setTimeout(()=>{n.hidden=true;},5000);
  }
  async function toggleFullscreen(){
   const game=$("game"),native=fullElement()===game;setMenu(false);
   if(!native&&!canNativeFullscreen()){
-   announceFullscreen(embeddedPreview()?"Game already fills this preview. Open the standalone game for device fullscreen.":"Game already fills the available browser viewport.");return;
+   announceFullscreen(embeddedPreview()?"Device fullscreen is unavailable in this preview. Open the game in a separate tab.":"Device fullscreen is unavailable; the immersive viewport remains active.");return;
   }
   try{
    if(native){const exit=document.exitFullscreen||document.webkitExitFullscreen;await exit.call(document);}
    else {const enter=game.requestFullscreen||game.webkitRequestFullscreen;await enter.call(game);}
-  }catch{announceFullscreen("Browser fullscreen unavailable; the immersive viewport remains active.");}
+  }catch{announceFullscreen(embeddedPreview()?"Browser denied device fullscreen in this preview. Open the game in a separate tab.":"Browser fullscreen unavailable; the immersive viewport remains active.");}
   fullscreenUI();layoutCamera();
  }
- function nativeChanged(){drag=null;fullscreenUI();layoutCamera();}
+ function nativeChanged(){drag=null;if(fullElement())$("fullscreenNotice").hidden=true;fullscreenUI();layoutCamera();}
  $("fullscreen").onclick=toggleFullscreen;
+ $("fullscreenDismiss").onclick=()=>{$("fullscreenNotice").hidden=true;clearTimeout(noticeTimer);};
+ const standalone=new URL(location.href); // Keep tour isolation when opening a preview in its own tab.
+ for(const id of ["fullscreenStandalone","menuStandalone"]){$(id).href=standalone.href;}
+ $("menuStandalone").hidden=!embeddedPreview();
  document.addEventListener("fullscreenchange",nativeChanged);document.addEventListener("webkitfullscreenchange",nativeChanged);
  document.addEventListener("visibilitychange",()=>{if(document.hidden)stopLoop();else beginLoop();});
  reset();layoutCamera();fullscreenUI();inspect();draw();

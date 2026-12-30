@@ -222,14 +222,15 @@ test('Hive optional device fullscreen never changes framing or backing resolutio
  expect(await world.evaluate(c=>[c.width,c.height])).toEqual([960,720]);expect(errors).toEqual([]);
 });
 
-test('Hive embedded preview is immersive from the first frame with no native fullscreen dependency',async({page})=>{
+test('Hive embedded preview stays immersive when device fullscreen is denied',async({page})=>{
  test.setTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{Object.defineProperty(Element.prototype,'requestFullscreen',{configurable:true,value:()=>Promise.reject(new Error('Fullscreen denied'))});});
  await page.setViewportSize({width:390,height:844});await page.goto('/');
  await page.evaluate(()=>{const frame=document.createElement('iframe');frame.id='hivePreview';frame.src='/games/hive-protocol/index.html';frame.setAttribute('sandbox','allow-scripts allow-same-origin');frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999';document.body.appendChild(frame);});
  const preview=page.frameLocator('#hivePreview'),world=preview.locator('#world'),game=preview.locator('#game');
  await expect(world).toHaveAttribute('data-art-status','4/4',{timeout:15000});
  await expect.poll(()=>coverage(world)).toBe(true);
- await preview.locator('#menuToggle').click();await preview.locator('#fullscreen').click();await expect(game).toHaveAttribute('data-fullscreen-mode','viewport');await expect(preview.locator('#fullscreenNotice')).toContainText('already fills this preview');
+ await preview.locator('#menuToggle').click();await preview.locator('#fullscreen').click();await expect(game).toHaveAttribute('data-fullscreen-mode','viewport');await expect(preview.locator('#fullscreenNotice')).toContainText('preview');await expect(preview.locator('#fullscreenStandalone')).toBeVisible();await expect(preview.locator('#fullscreenStandalone')).toHaveAttribute('href',/games\/hive-protocol\/index\.html$/);await preview.locator('#fullscreenDismiss').click();
  expect(await world.evaluate(()=>!document.fullscreenElement&&!document.webkitFullscreenElement)).toBe(true);
  await page.setViewportSize({width:844,height:390});await expect.poll(()=>coverage(world)).toBe(true);
  await preview.locator('#underground').click();await expect(preview.locator('#status')).toContainText('Underground');

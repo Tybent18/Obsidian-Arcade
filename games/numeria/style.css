@@ -71,3 +71,16 @@ summary{cursor:pointer;font-weight:750;font-size:13px;color:#e3ecfb}.lesson p{ma
 
 .startup-status{margin:4px 0 8px;padding:8px 10px;border:1px solid #856748;border-radius:9px;background:#30261b;color:#ffe1ab;font-size:12px;line-height:1.4}
 .quickstart{margin:0 0 8px;font-size:11px;line-height:1.35;color:#d5e2f4}.quickstart strong{color:var(--accent)}
+
+/* Expand the battle and forge together, keeping the original square sprite atlas. */
+body[data-arcade-expanded=true] #game{max-width:none}
+@media(min-width:901px){
+ body[data-arcade-expanded=true] .game-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,2vw,28px)}
+ body[data-arcade-expanded=true] .arena{min-height:clamp(250px,36dvh,460px)}
+ body[data-arcade-expanded=true] .portrait{max-width:clamp(190px,28dvh,360px)}
+ body[data-arcade-expanded=true] .fighter strong{font-size:clamp(14px,1.3vw,20px)}
+ body[data-arcade-expanded=true] .fighter small,body[data-arcade-expanded=true] .spells button,body[data-arcade-expanded=true] .support-actions button{font-size:14px}
+ body[data-arcade-expanded=true] .hand button{min-height:clamp(52px,7dvh,85px);font-size:clamp(20px,2vw,30px)}
+ body[data-arcade-expanded=true] .operators button{min-height:44px;font-size:18px}
+ body[data-arcade-expanded=true] .spells button{min-height:48px}
+}

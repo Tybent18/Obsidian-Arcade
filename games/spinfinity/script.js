@@ -328,16 +328,17 @@ function init(){
  canvas.addEventListener('lostpointercapture',e=>{if(e.pointerId===pointer)clearPointer();});
  window.addEventListener('blur',clearPointer);
  const directions={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
- function immersive(){return !!document.fullscreenElement||document.body.dataset.immersive==='true';}
+ const nativeFull=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ function immersive(){return !!nativeFull()||document.body.dataset.immersive==='true'||document.body.dataset.arcadeFullscreen==='true';}
  function syncFullscreen(){const active=immersive(),b=$('fullscreen');b.setAttribute('aria-pressed',String(active));b.innerHTML=active?'⛶ <span>Exit fullscreen</span>':'⛶ <span>Fullscreen</span>';b.setAttribute('aria-label',active?'Exit fullscreen':'Fullscreen');}
- function exitImmersive(){delete document.body.dataset.immersive;if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});syncFullscreen();}
+ function exitImmersive(){delete document.body.dataset.immersive;delete document.body.dataset.arcadeFullscreen;const leave=document.exitFullscreen||document.webkitExitFullscreen;if(nativeFull()&&leave)Promise.resolve(leave.call(document)).catch(()=>{});syncFullscreen();document.dispatchEvent(new Event('arcadefullscreenchange'));}
  $('fullscreen').onclick=async()=>{
   if(immersive()){exitImmersive();return;}
-  try{if(!document.documentElement.requestFullscreen)throw Error('Unsupported');await document.documentElement.requestFullscreen();}
+  try{const el=document.documentElement,enter=el.requestFullscreen||el.webkitRequestFullscreen;if(!enter)throw Error('Unsupported');await enter.call(el);}
   catch{if(activeTab==='battle')document.body.dataset.immersive='true';}
-  if(activeTab!=='battle'){exitImmersive();return;}syncFullscreen();canvas.focus({preventScroll:true});
+  if(activeTab!=='battle'){exitImmersive();return;}syncFullscreen();document.dispatchEvent(new Event('arcadefullscreenchange'));canvas.focus({preventScroll:true});
  };
- document.addEventListener('fullscreenchange',syncFullscreen);
+ document.addEventListener('fullscreenchange',syncFullscreen);document.addEventListener('webkitfullscreenchange',syncFullscreen);document.addEventListener('arcadefullscreenchange',syncFullscreen);
  window.addEventListener('keydown',e=>{
   if(activeTab!=='battle'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
   if(pendingDive&&e.key==='Escape'){e.preventDefault();cancelAim();return;}
