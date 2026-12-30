@@ -16,7 +16,7 @@ Six independent games, catalog, showcases, local milestones and static hosting.
 | Hive Protocol | 0.5 | Illustrated autonomous societies, dual layers, immersive battlefield and seven objectives |
 | Numeria | 0.3 | 100 stages, ten kingdoms, seven modes, progression and hardened SoloLearn startup |
 | Paradox | 0.3 | 1,000 campaign levels, 51 daily puzzles, animated traveler, extensive solver validation |
-| Spinfinity | 0.9.0 | 24 arenas, 166-battle expeditions, modular builds and 70 mastery drills |
+| Spinfinity | 0.9.1 | 24 arenas, 166-battle expeditions, modular builds and 70 mastery drills |
 
 The first major title-by-title upgrade is complete. Per-game version numbers are independent of the arcade package version.
 

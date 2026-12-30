@@ -20,7 +20,7 @@ test('Paradox moves and rewinds',async({page})=>{
  await page.goto('/games/paradox/index.html');await page.locator('[data-dir="2"]').click();await expect(page.locator('#undo')).toBeEnabled();await page.locator('#undo').click();await expect(page.locator('#moves')).toHaveText('0');
 });
 test('gallery does not report failed media requests as published',async({page})=>{
- await page.route('**/demos/*.mp4',route=>route.abort());await page.goto('/showcase.html');await expect(page.getByText('Availability unknown',{exact:true})).toHaveCount(8);await expect(page.locator('#videoCount')).toHaveText('0 of 8 videos published');
+ await page.route(/\/demos\/[^/]+\.mp4(?:\?.*)?$/,route=>route.abort());await page.goto('/showcase.html');await expect(page.getByText('Availability unknown',{exact:true})).toHaveCount(8);await expect(page.locator('#videoCount')).toHaveText('0 of 8 videos published');
 });
 test('reset local storage with confirmation',async({page})=>{
  await page.goto('/');await page.locator('#theme').selectOption('cyber');page.once('dialog',d=>d.accept());await page.locator('#resetStorage').click();await expect(page.locator('#theme')).toHaveValue('obsidian');

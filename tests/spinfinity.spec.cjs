@@ -141,3 +141,26 @@ test('Spinfinity practice gyms show ten sequenced drills and award persistent ma
  await expect(page.locator('#gymResult')).toContainText('Permanent');await page.locator('#gymExit').click();await expect(page.locator('.gym-drill[data-level="2"]')).toBeEnabled();await expect(page.locator('#gymMastery')).toHaveText('1/70 mastery');
  await page.reload();await expect(page.locator('#gymMastery')).toHaveText('1/70 mastery');await page.locator('#garageTab').click();await expect(page.locator('#masterySummary')).toContainText('1/70');
 });
+
+test('Spinfinity desktop WASD, arrows, and pointer work even after button focus',async({page})=>{
+ await page.goto(url+'?tour=1&mode=training');
+ await page.locator('#enterBattle').click();
+ await expect(page.locator('#launch')).toBeFocused();
+ await page.keyboard.press('d');await expect(page.locator('#readyPrompt')).toBeHidden();
+ await page.locator('#reset').focus();await page.keyboard.press('ArrowDown');await expect(page.locator('#dashes')).toHaveText('1');
+ await expect(page.locator('#dashStatus')).toHaveText('Dash ready');
+ await page.keyboard.press('w');await expect(page.locator('#dashes')).toHaveText('2');
+ await expect(page.locator('#dashStatus')).toHaveText('Dash ready');
+ const arena=page.locator('#arena'),box=await arena.boundingBox();
+ await arena.click({position:{x:box.width*.72,y:box.height*.35}});await expect(page.locator('#dashes')).toHaveText('3');
+ await page.locator('#reset').click();await expect(page.locator('#readyPrompt')).toBeVisible();
+ await arena.click({position:{x:box.width*.70,y:box.height*.35}});await expect(page.locator('#readyPrompt')).toBeHidden();
+});
+test('Spinfinity fullscreen fallback preserves live battle and exits without reset',async({page})=>{
+ await page.addInitScript(()=>Object.defineProperty(HTMLElement.prototype,'requestFullscreen',{configurable:true,value:()=>Promise.reject(new Error('Fullscreen blocked'))}));
+ await page.goto(url+'?tour=1&mode=training');await page.locator('#enterBattle').click();
+ await page.keyboard.press('d');await page.keyboard.press('ArrowUp');await expect(page.locator('#dashes')).toHaveText('1');
+ await page.locator('#fullscreen').click();await expect(page.locator('body')).toHaveAttribute('data-immersive','true');await expect(page.locator('#fullscreen')).toHaveAttribute('aria-pressed','true');
+ await page.keyboard.press('Escape');await expect(page.locator('#fullscreen')).toHaveAttribute('aria-pressed','false');
+ await expect(page.locator('#dashes')).toHaveText('1');await expect(page.locator('#readyPrompt')).toBeHidden();
+});

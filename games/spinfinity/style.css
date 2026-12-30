@@ -199,3 +199,14 @@ body[data-gym-session=true] .gym-game canvas{width:min(100%,520px,max(240px,calc
 @media(max-height:520px) and (orientation:landscape){body[data-gym-session=true] .gym-game{grid-template-columns:minmax(0,1fr) minmax(160px,36%);gap:8px}body[data-gym-session=true] .gym-game canvas{width:min(100%,max(160px,calc(100dvh - 150px)));min-width:0}body[data-gym-session=true] .gym-hud div{padding:3px 6px}body[data-gym-session=true] .gym-hud strong{font-size:16px}body[data-gym-session=true] .gym-hud{margin:5px 0}body[data-gym-session=true] .gym-session-controls{padding:5px;gap:4px}body[data-gym-session=true] .gym-session-controls button{min-height:32px}body[data-gym-session=true] .gym-session-controls p{min-height:0;font-size:11px}body[data-gym-session=true] #gymObjective{font-size:10px}body[data-gym-session=true] .pane{padding:7px}}
 .region-card img{filter:sepia(.12) saturate(1.1) drop-shadow(0 0 4px var(--region-color))}
 .region-card[data-state=locked] img{filter:brightness(.8) saturate(.65)}
+
+/* Desktop input and an immersive view that also works without the native API. */
+.battle-header-actions{display:flex;align-items:center;justify-self:end;gap:5px;white-space:nowrap}
+.battle-header-actions button{padding:4px 9px;min-height:34px}
+#fullscreen[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}
+#arena{cursor:crosshair;touch-action:none}
+body[data-screen=battle][data-immersive=true] #game,html:fullscreen body[data-screen=battle] #game{max-width:none;width:100%}
+body[data-screen=battle][data-immersive=true],html:fullscreen body[data-screen=battle]{min-height:100dvh}
+@media(max-width:650px){.battle-header-actions{gap:3px}.battle-header-actions button{min-height:30px;font-size:10px;padding:3px 5px}.battle-heading{grid-template-columns:auto minmax(0,1fr) auto}.battle-heading .arena-top{min-width:0}}
+@media(max-height:360px) and (orientation:landscape){.battle-header-actions button{min-height:26px;padding:2px 5px;font-size:10px}}
+@media(max-width:380px){#fullscreen span{display:none}.battle-header-actions button{padding:3px 5px}}

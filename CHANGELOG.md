@@ -1,5 +1,11 @@
 # Changelog
 
+## Desktop & showcase polish
+
+- Spinfinity V0.9.1: WASD and arrow controls, click/tap navigation, drag input, reliable focus and fullscreen with an immersive fallback.
+- Eight selectable, persistent arcade art directions with themed panels, live gameplay screenshots, and demos on every game card.
+- Re-recorded gameplay and interface showcases; versioned media URLs, poster frames and direct MP4 links.
+
 ## Portfolio refresh
 
 - Align README, game guide, showcase registry, developer and media documentation with the six current game versions.
