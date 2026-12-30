@@ -41,10 +41,10 @@ async function interfaceScene(p){
  await p.locator('#games article').first().waitFor();await p.locator('#games .cover img').first().evaluate(img=>img.decode());await poster(p,'arcade-interface');
  for(const theme of ['cyber','steam','future','retro','aether','cosmic','monolith','obsidian']){await p.locator('#theme').selectOption(theme);await pause(p,800);}
  await p.locator('#library').scrollIntoViewIfNeeded();await pause(p,800);
- await clickAndPause(p,'[data-layout="cabinet"]',1300);
- await clickAndPause(p,'[data-layout="library"]',800);
+ await clickAndPause(p,'button[data-layout="cabinet"]',1300);
+ await clickAndPause(p,'button[data-layout="library"]',800);
  await p.locator('#search').fill('Paradox');await pause(p,1100);
- await p.locator('#search').fill('');await clickAndPause(p,'[data-mode="developer"]',1200);
+ await p.locator('#search').fill('');await clickAndPause(p,'button[data-mode="developer"]',1200);
  await p.locator('#theme').selectOption('obsidian');await pause(p,900);
 }
 async function chainbound(p){
@@ -68,7 +68,7 @@ async function evolutia(p){
 async function hive(p){
  await p.waitForFunction(()=>document.querySelector('#artStatus').hidden);await poster(p,'hive-protocol');
  await pause(p,2800);await clickAndPause(p,'#underground',2500);
- await clickAndPause(p,'#menuToggle',800);await clickAndPause(p,'[data-mode="expand"]',1000);await clickAndPause(p,'#menuClose',850);
+ await clickAndPause(p,'#menuToggle',800);await clickAndPause(p,'button[data-mode="expand"]',1000);await clickAndPause(p,'#menuClose',850);
  await clickAndPause(p,'#surface',2200);await clickAndPause(p,'#speed',1300);
 }
 async function numeria(p){

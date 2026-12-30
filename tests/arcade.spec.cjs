@@ -6,7 +6,7 @@ test('catalog, themes, layouts and favorites',async({page})=>{
   await page.locator('#theme').selectOption('cyber');await expect(page.locator('html')).toHaveAttribute('data-theme','cyber');
   await page.locator('#search').fill('Paradox');await expect(page.locator('#games article')).toHaveCount(1);
   await page.locator('#search').fill('');await expect(page.locator('#games article')).toHaveCount(games.length);
-  await page.locator('[data-layout="library"]').click();await page.locator('#games .favorite').first().click();
+  await page.locator('button[data-layout="library"]').click();await page.locator('#games .favorite').first().click();
   await page.locator('#favorites').check();await expect(page.locator('#games article')).toHaveCount(1);
   await page.reload();await expect(page.locator('#theme')).toHaveValue('cyber');
   expect(errors).toEqual([]);
@@ -52,7 +52,7 @@ test('illustrated lobby worlds, player-safe source navigation, and theme audio r
  const ids=['retro','cyber','steam','future','aether','cosmic','obsidian','monolith'];
  await page.addInitScript(()=>{window.musicEvents=[];window.Audio=class{constructor(src){this.src=src;this.paused=true;window.musicEvents.push(['new',src]);}play(){this.paused=false;window.musicEvents.push(['play',this.src]);return Promise.resolve();}pause(){this.paused=true;window.musicEvents.push(['pause',this.src]);}}});
  await page.goto('/');await expect(page.locator('#games article')).toHaveCount(6);
- await expect(page.locator('html')).toHaveAttribute('data-layout','cabinet');await expect(page.locator('#theme')).toHaveValue('retro');
+ await expect(page.locator('html')).toHaveAttribute('data-lobby-layout','cabinet');await expect(page.locator('#theme')).toHaveValue('retro');
  await expect(page.locator('.nav .developer-only')).toBeHidden();
  await page.locator('#sound').click();await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','true');
  for(const id of ids){
@@ -64,6 +64,6 @@ test('illustrated lobby worlds, player-safe source navigation, and theme audio r
  }
  await page.locator('#sound').click();await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','false');
  expect(await page.evaluate(()=>window.musicEvents.at(-1)[0])).toBe('pause');
- await page.locator('[data-mode="developer"]').click();await expect(page.locator('.nav .developer-only')).toBeVisible();
- await page.locator('[data-mode="player"]').click();await expect(page.locator('.nav .developer-only')).toBeHidden();
+ await page.locator('button[data-mode="developer"]').click();await expect(page.locator('.nav .developer-only')).toBeVisible();
+ await page.locator('button[data-mode="player"]').click();await expect(page.locator('.nav .developer-only')).toBeHidden();
 });
