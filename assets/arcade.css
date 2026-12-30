@@ -17,12 +17,6 @@ html[data-theme=retro]{--texture:repeating-linear-gradient(0deg,#0000 0 3px,#000
 html[data-theme=aether]{--bg:#101d17;--panel:#203328;--raised:#2b4232;--accent:#c4e5a1;--fg:#f8f8dd;--muted:#bdd0b4;--line:#526e4e;--hero:#426343;--on-accent:#182a17;--glow:#c4e5a136;--radius:30px;--display:Georgia,serif;--texture:radial-gradient(ellipse at 15% 5%,#b9dc7e10,transparent 45%);--panel-shadow:0 14px 35px #08160b80}
 html[data-theme=cosmic]{--bg:#160d2c;--panel:#251b40;--raised:#392554;--accent:#d4c5ff;--fg:#fcf3ff;--muted:#c2b2dc;--line:#6b568f;--hero:#4d286d;--on-accent:#1c1133;--glow:#c29bff38;--radius:19px;--texture:radial-gradient(circle at 12% 17%,#f3dfff88 1px,transparent 2px),radial-gradient(circle at 79% 42%,#bcf9ff66 1px,transparent 1.5px);--panel-shadow:0 0 32px #9b62ec17}
 html[data-theme=monolith]{--radius:0px;--display:system-ui,sans-serif;--panel-shadow:none;--heading-spacing:-.025em}
-body{background-image:var(--texture),radial-gradient(ellipse at 75% 0,var(--hero),var(--bg) 58%);background-attachment:fixed;background-size:44px 44px,cover}
-html[data-theme=cyber] body{background-size:42px 42px,42px 42px,cover}
-html[data-theme=cosmic] body{background-size:151px 139px,191px 173px,cover}
-html[data-theme=aether] body,html[data-theme=obsidian] body,html[data-theme=future] body{background-size:cover}
-html[data-theme=steam] body{background-size:32px 32px,cover}
-html[data-theme=retro] body{background-size:auto,cover}
 .nav{gap:12px}.nav nav{gap:14px;flex-wrap:wrap;justify-content:flex-end}.theme-picker{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.theme-picker select{width:auto;max-width:240px;min-height:36px;padding:6px 8px;font-size:12px}
 .hero{grid-template-columns:1.05fr .95fr;gap:clamp(18px,3.5vw,45px);min-height:400px;padding:42px 0}.hero h1,.show-hero h1{font-family:var(--display);letter-spacing:var(--heading-spacing);font-size:clamp(44px,6.4vw,86px);line-height:1.02}
 .hero-art{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible;align-items:stretch;place-items:stretch}.hero-screen{position:relative;overflow:hidden;display:block;min-width:0;aspect-ratio:1.6;background:var(--panel);border:1px var(--frame) var(--line);border-radius:var(--radius);box-shadow:var(--panel-shadow);text-decoration:none}.hero-screen:first-child{grid-column:1/-1;aspect-ratio:1.95}.hero-screen img{width:100%;height:100%;object-fit:cover;display:block}.hero-screen span{position:absolute;left:0;right:0;bottom:0;padding:9px 12px;background:linear-gradient(transparent,#08090de8);font-size:12px;font-weight:750;color:white;letter-spacing:.03em}.hero-screen:hover{border-color:var(--accent)}
@@ -46,7 +40,8 @@ html[data-theme=aether]{--world-art:url('worlds/aether.webp');--cabinet-surface:
 html[data-theme=cosmic]{--world-art:url('worlds/cosmic.webp');--cabinet-surface:#221838;--cabinet-edge:#d5c0ff;--cabinet-trim:#7553bf;--cabinet-shadow:#150c29}
 html[data-theme=obsidian]{--world-art:url('worlds/obsidian.webp');--cabinet-surface:#101419;--cabinet-edge:#e9c680;--cabinet-trim:#83643f;--cabinet-shadow:#090b10}
 html[data-theme=monolith]{--world-art:url('worlds/monolith.webp');--cabinet-surface:#21252b;--cabinet-edge:#eff3f8;--cabinet-trim:#777e86;--cabinet-shadow:#11151a}
-body{background-image:linear-gradient(180deg,#080b1480 0%,#080b1433 26%,#080b147d 78%,var(--bg) 100%),var(--world-art);background-size:cover,cover;background-position:center,center;background-attachment:fixed}
+/* The illustrated world and its contrast overlay fill the viewport once, never tile. */
+body{background-image:linear-gradient(180deg,#080b1480 0%,#080b1433 26%,#080b147d 78%,var(--bg) 100%),var(--world-art);background-size:cover,cover;background-repeat:no-repeat,no-repeat;background-position:center,center;background-attachment:fixed,fixed}
 .nav{position:relative;padding-top:10px;padding-bottom:10px;min-height:67px;background:#080b15d9;border:1px solid #ffffff25;border-top:0;border-radius:0 0 14px 14px;backdrop-filter:blur(14px);color:#fff}
 .nav nav a,.theme-picker{color:#e9eaf3}.nav nav{gap:12px}
 .sound-controls{display:flex;align-items:center;gap:6px}.volume-label{display:flex;align-items:center}.volume-label input{width:64px;accent-color:var(--accent)}
