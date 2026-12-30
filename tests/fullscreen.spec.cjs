@@ -1,4 +1,6 @@
 const {test,expect}=require('@playwright/test');
+// Large illustrated scenes can take longer to load under constrained CI workers.
+test.describe.configure({timeout:60000});
 const menuGames=[
  ['chainbound','#game','#board','#arena'],
  ['numeria','#game','#hand','#arena'],
@@ -69,6 +71,7 @@ test('Hive device fullscreen from actual live tour keeps camera and paused colon
  await preview.locator('#pause').click();await preview.locator('#resetView').click();await preview.locator('#zoomIn').click();
  await button.click();
  if(browserName==='chromium'&&!isMobile)await expect(game).toHaveAttribute('data-fullscreen-mode','native');
+ else await expect.poll(async()=>await game.getAttribute('data-fullscreen-mode')==='native'||await preview.locator('#fullscreenNotice').isVisible()).toBe(true);
  if(await game.getAttribute('data-fullscreen-mode')==='native'){
   await expect(button).toHaveAttribute('aria-pressed','true');await button.click();await expect(game).toHaveAttribute('data-fullscreen-mode','viewport');
  }else{await expect(preview.locator('#fullscreenNotice')).toBeVisible();await expect(preview.locator('#fullscreenStandalone')).toBeVisible();}

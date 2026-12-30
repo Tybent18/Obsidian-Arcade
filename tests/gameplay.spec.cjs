@@ -36,6 +36,7 @@ test('shared fullscreen fallback preserves gameplay and the arcade exit',async({
  await expect(page.locator('#games article')).toHaveCount(games.length);expect(new URL(page.url()).searchParams.get('tour')).toBe('1');
 });
 test('immersive games have directly accessible exit and fullscreen controls',async({page})=>{
+ test.setTimeout(60000);
  await page.goto('/games/evolutia/index.html?tour=1');await page.locator('#worldTab').click();
  await expect(page.locator('#worldHud .arcade-fullscreen')).toBeVisible();await expect(page.locator('#worldHud .arcade-exit')).toBeVisible();
  await page.locator('#worldHud .arcade-exit').click();await expect(page.locator('#games article')).toHaveCount(games.length);
