@@ -1,9 +1,11 @@
-# Spinfinity: World Circuit (V0.9.1)
+# Spinfinity: World Circuit (V0.9.2)
 
-## Desktop controls (V0.9.1)
+## Desktop controls (V0.9.2)
 
 - WASD and arrows launch or dash, even when battle buttons have keyboard focus.
 - Click/tap in the arena to move toward that point; drag to aim and adjust launch power. Dashes still consume spin and have a cooldown.
+- The four permanent action slots are Burst (Q), Dark (E), Raw (R), and Special Ability (F). Locked slots explain why they are unavailable.
+- Use the return-to-arcade arrow in the battle header to leave at any time.
 - Fullscreen expands the battle without resetting it. If native fullscreen is blocked, the game uses a viewport-filling fallback. Escape or the same button exits.
 
 An original spinning-top combat game. Real mechanical toys inform the *functions* of parts, not the appearance, names, branded designs or exact product assemblies. The pilots, chassis, arena designs, names and fantasy move families are original; no Koma story names or characters are used.

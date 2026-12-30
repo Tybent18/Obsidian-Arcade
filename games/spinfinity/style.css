@@ -210,3 +210,23 @@ body[data-screen=battle][data-immersive=true],html:fullscreen body[data-screen=b
 @media(max-width:650px){.battle-header-actions{gap:3px}.battle-header-actions button{min-height:30px;font-size:10px;padding:3px 5px}.battle-heading{grid-template-columns:auto minmax(0,1fr) auto}.battle-heading .arena-top{min-width:0}}
 @media(max-height:360px) and (orientation:landscape){.battle-header-actions button{min-height:26px;padding:2px 5px;font-size:10px}}
 @media(max-width:380px){#fullscreen span{display:none}.battle-header-actions button{padding:3px 5px}}
+
+/* Stable, dedicated combat actions, including visibly locked slots. */
+.ability-rail .ability-actions button:disabled,.ability-rail .function-action:disabled{opacity:.82;color:#c8d1df;cursor:not-allowed}
+.ability-rail .ability-actions button kbd,.ability-rail .function-action kbd{display:inline-block;font:700 9px/1 system-ui,sans-serif;color:#cbd4e6;background:#0b1424b8;border:1px solid #b0c0d563;border-radius:3px;padding:2px 3px;margin-left:1px}
+.ability-rail .ability-actions button[data-ready=true],.ability-rail .function-action[data-ready=true]{opacity:1;border-color:#d0f8ff;box-shadow:inset 0 0 10px #b5f6ff17,0 0 10px #a9e5ff25}
+@media(max-width:540px){.ability-rail .ability-actions button kbd,.ability-rail .function-action kbd{font-size:7px;padding:1px 2px}}
+
+/* Compact touch battle: keyboard legends belong on larger screens, while
+   every action itself stays visible and usable in the narrow side rails. */
+@media(max-width:700px) and (orientation:portrait),(max-height:540px) and (orientation:landscape){
+ .ability-rail .ability-actions button kbd,.ability-rail .function-action kbd{display:none}
+}
+@media(max-width:400px) and (orientation:portrait){
+ .ability-rail .ability-actions button,.ability-rail .rival-action{padding:3px 2px;min-height:42px;line-height:1.05}
+ .ability-rail .ability-actions button span,.ability-rail .rival-action span,.ability-rail .function-action span{font-size:8px;line-height:1.05;letter-spacing:0}
+ .ability-rail .ability-actions button strong,.ability-rail .rival-action strong,.ability-rail .function-action strong{font-size:10px;line-height:1.05;margin:1px 0}
+ .ability-rail .ability-actions button small,.ability-rail .rival-action small,.ability-rail .function-action small{font-size:8px;line-height:1.05}
+ .ability-rail .function-action{min-height:42px;padding:3px 2px;gap:2px;margin-top:3px;line-height:1.05}
+ .ability-rail .function-action b{font-size:8px;line-height:1.05}
+}

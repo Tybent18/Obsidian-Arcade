@@ -6,7 +6,7 @@ test('catalog, themes, layouts and favorites',async({page})=>{
   await page.locator('#theme').selectOption('cyber');await expect(page.locator('html')).toHaveAttribute('data-theme','cyber');
   await page.locator('#search').fill('Paradox');await expect(page.locator('#games article')).toHaveCount(1);
   await page.locator('#search').fill('');await expect(page.locator('#games article')).toHaveCount(games.length);
-  await page.locator('[data-layout="library"]').click();await page.locator('#games .favorite').first().click();
+  await page.locator('button[data-layout="library"]').click();await page.locator('#games .favorite').first().click();
   await page.locator('#favorites').check();await expect(page.locator('#games article')).toHaveCount(1);
   await page.reload();await expect(page.locator('#theme')).toHaveValue('cyber');
   expect(errors).toEqual([]);
@@ -46,4 +46,24 @@ test('all eight themes persist across arcade and showcase; current screenshots a
  await page.goto('/showcase.html');await expect(page.locator('#theme')).toHaveValue('steam');
  await page.locator('#theme').selectOption('future');
  await page.goto('/');await expect(page.locator('#theme')).toHaveValue('future');
+});
+
+test('illustrated lobby worlds, player-safe source navigation, and theme audio routing',async({page,request})=>{
+ const ids=['retro','cyber','steam','future','aether','cosmic','obsidian','monolith'];
+ await page.addInitScript(()=>{window.musicEvents=[];window.Audio=class{constructor(src){this.src=src;this.paused=true;window.musicEvents.push(['new',src]);}play(){this.paused=false;window.musicEvents.push(['play',this.src]);return Promise.resolve();}pause(){this.paused=true;window.musicEvents.push(['pause',this.src]);}}});
+ await page.goto('/');await expect(page.locator('#games article')).toHaveCount(6);
+ await expect(page.locator('html')).toHaveAttribute('data-lobby-layout','cabinet');await expect(page.locator('#theme')).toHaveValue('retro');
+ await expect(page.locator('.nav .developer-only')).toBeHidden();
+ await page.locator('#sound').click();await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','true');
+ for(const id of ids){
+  await page.locator('#theme').selectOption(id);await expect(page.locator('html')).toHaveAttribute('data-theme',id);
+  await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.body).backgroundImage)).toContain('worlds/'+id+'.webp');
+  expect((await request.get('/assets/worlds/'+id+'.webp')).ok()).toBe(true);
+  expect((await request.get('/assets/music/'+id+'.mp3')).ok()).toBe(true);
+  await expect.poll(()=>page.evaluate(()=>window.musicEvents.filter(x=>x[0]==='play').at(-1)?.[1])).toBe('assets/music/'+id+'.mp3');
+ }
+ await page.locator('#sound').click();await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','false');
+ expect(await page.evaluate(()=>window.musicEvents.at(-1)[0])).toBe('pause');
+ await page.locator('button[data-mode="developer"]').click();await expect(page.locator('.nav .developer-only')).toBeVisible();
+ await page.locator('button[data-mode="player"]').click();await expect(page.locator('.nav .developer-only')).toBeHidden();
 });

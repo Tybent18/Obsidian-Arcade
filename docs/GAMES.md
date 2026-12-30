@@ -78,7 +78,7 @@ Shift gravity across 1,000 unique campaign realities, including the original 21.
 
 ### Spinfinity
 
-**Spinning-top battle simulator · V0.9.1 — World Circuit**
+**Spinning-top battle simulator · V0.9.2 — World Circuit**
 
 Seven original chassis and pilots, 24 themed stadiums (four original painted backgrounds), Rival Duel, Exhibition, Training and seven Practice Gyms. Build a top with a collectible faceplate, contact ring, weight disc, height coupler, drive tip and optional function mount. Five physical components including the chassis are separate from fantasy move families. Earn workshop credits and stat points by winning Rival Duels; all starters are free, and no purchases use real money.
 

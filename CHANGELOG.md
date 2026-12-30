@@ -1,5 +1,13 @@
 # Changelog
 
+## Virtual worlds & immersive arcade controls
+- Eight illustrated lobby environments and eight original theme-specific instrumental loops, with opt-in audio, volume and pause controls.
+- Live, theme-matched arcade cabinets with current gameplay captures; Retro Genesis is the new default for fresh preferences.
+- Fullscreen and return-to-arcade actions throughout all six games, including immersive modes.
+- Spinfinity v0.9.2: dedicated Burst, Dark, Raw and Special Ability controls with Q/E/R/F shortcuts and visible locked states.
+- Developer mode exposes public source links; no changes to repository permissions.
+
+
 ## Desktop & showcase polish
 
 - Spinfinity V0.9.1: WASD and arrow controls, click/tap navigation, drag input, reliable focus and fullscreen with an immersive fallback.

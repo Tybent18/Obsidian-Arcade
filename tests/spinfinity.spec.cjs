@@ -9,8 +9,8 @@ test('Spinfinity separate screens, starter picks, and training abilities',async(
  await page.locator('#build').selectOption('control');await page.locator('#pilot').selectOption('noa');await expect(page.locator('#darkSelect')).toBeHidden();
  await page.locator('#burstSelect').selectOption('pulse');await page.locator('#setupTab').click();await page.locator('#enterBattle').click();
  await expect(page.locator('#playerName')).toHaveText('Prism Warden');await expect(page.locator('#playerPilot')).toHaveText('Noa Vey');await expect(page.locator('#arenaName')).toHaveText('Astral Ring');
- await expect(page.locator('#garagePanel')).toBeHidden();await expect(page.locator('#shopTab')).toBeHidden();await expect(page.locator('#dark')).toBeHidden();
- await page.locator('#launch').click();await expect(page.locator('#special')).toBeEnabled();await page.locator('#special').click();await expect(page.locator('#abilities')).toHaveText('1');await expect(page.locator('#raw')).toBeDisabled();await expect(page.locator('#functionAction')).toBeHidden();
+ await expect(page.locator('#garagePanel')).toBeHidden();await expect(page.locator('#shopTab')).toBeHidden();await expect(page.locator('#dark')).toBeVisible();await expect(page.locator('#dark')).toBeDisabled();await expect(page.locator('#darkHint')).toHaveText('Dark-class only');
+ await page.locator('#launch').click();await expect(page.locator('#special')).toBeEnabled();await page.keyboard.press('q');await expect(page.locator('#abilities')).toHaveText('1');await expect(page.locator('#raw')).toBeDisabled();await expect(page.locator('#functionAction')).toBeVisible();await expect(page.locator('#functionAction')).toBeDisabled();await expect(page.locator('#functionState')).toHaveText('Locked');
  await page.locator('#leaveBattle').click();await expect(page.locator('#setupPanel')).toBeVisible();await expect(page.locator('#battlePanel')).toBeHidden();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);expect(errors).toEqual([]);
 });
@@ -40,7 +40,7 @@ test('Spinfinity equipped functions launch ready without building charge and can
  await page.goto(url+'?tour=1');await page.locator('#shopTab').click();await page.getByRole('button',{name:'Buy and equip Aero Wings'}).click();
  await page.locator('#setupTab').click();await page.locator('#enterBattle').click();await expect(page.locator('#functionAction')).toBeVisible();await expect(page.locator('#functionName')).toHaveText('Aero Wings');await expect(page.locator('#functionAction')).toBeDisabled();
  await page.locator('#launch').click();await expect(page.locator('#functionAction')).toBeEnabled();await expect(page.locator('#raw')).toBeDisabled();
- await page.locator('#functionAction').click();await expect(page.locator('#functionAction')).toBeDisabled();await expect(page.locator('#functionState')).toContainText('Active');await expect(page.locator('#cutinCategory')).toHaveText('SPECIAL FUNCTION');
+ await page.keyboard.press('f');await expect(page.locator('#functionAction')).toBeDisabled();await expect(page.locator('#functionState')).toContainText('Active');await expect(page.locator('#cutinCategory')).toHaveText('SPECIAL FUNCTION');
  await page.locator('#reset').click();await expect(page.locator('#functionState')).toHaveText('On launch');
 });
 
@@ -59,7 +59,7 @@ test('Spinfinity battle controls, stats, and rivals fit compact portrait and lan
  await page.locator('#setupTab').click();await page.locator('#enterBattle').click();
  for(const [width,height] of [[320,568],[390,844],[568,320],[667,375],[844,390],[915,412],[1280,720]]){
   await page.setViewportSize({width,height});
-  const overflow=await page.evaluate(()=>{const ids=['arena','playerCard','enemyCard','playerStats','enemyStats','playerSpirit','enemySpirit','darkAwaken','special','dark','raw','functionAction','enemyBurst','enemyDark','enemyRaw','enemyFunction','launch','reset','fullscreen','leaveBattle'];return ids.map(id=>{const r=document.getElementById(id).getBoundingClientRect();return {id,x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};}).filter(r=>r.width<=0||r.height<=0||r.x<-.5||r.y<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5);});
+  const overflow=await page.evaluate(()=>{const ids=['arena','playerCard','enemyCard','playerStats','enemyStats','playerSpirit','enemySpirit','darkAwaken','special','dark','raw','functionAction','enemyBurst','enemyDark','enemyRaw','enemyFunction','launch','reset','fullscreen','leaveBattle','battleExitArcade'];return ids.map(id=>{const r=document.getElementById(id).getBoundingClientRect();return {id,x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};}).filter(r=>r.width<=0||r.height<=0||r.x<-.5||r.y<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5);});
   expect(overflow,`Controls outside ${width}×${height}`).toEqual([]);
   const sides=await page.evaluate(()=>{const a=document.querySelector('#arena').getBoundingClientRect(),p=document.querySelector('#special').getBoundingClientRect(),e=document.querySelector('#enemyBurst').getBoundingClientRect();return p.right<=a.left+1&&e.left>=a.right-1;});expect(sides).toBe(true);
  }
